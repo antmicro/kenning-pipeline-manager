@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2024 Antmicro <www.antmicro.com>
+ * Copyright (c) 2022-2026 Antmicro <www.antmicro.com>
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -45,17 +45,60 @@ export function hideUnconnectedInterfaces(interfaces) {
  *
  * @param interfaces list of interfaces to show.
  */
-export function showHiddenInterfaces(interfaces) {
-    interfaces.forEach(
-        (i) => {
-            if (i.port === true) {
-                i.hidden = false; // eslint-disable-line no-param-reassign
-            } else if (i.isBusEmpty()) {
-                i.hidden = false; // eslint-disable-line no-param-reassign
-            }
-        },
+export function showHiddenInterfaces(node) {
+    let hiddenInterfaces = [...Object.values(node.inputs),
+        ...Object.values(node.outputs)];
+    hiddenInterfaces = hiddenInterfaces.filter(
+        (intf) => intf.port === true || intf.bus !== undefined);
+    hiddenInterfaces = hiddenInterfaces.filter(
+        (intf) => intf.hidden);
+    hiddenInterfaces.forEach((intf) => {
+        if (intf.sidePosition >= 0) {
+            intf.hidden = false; // eslint-disable-line no-param-reassign
+        }
+    });
+    hiddenInterfaces = hiddenInterfaces.filter((intf) =>
+        intf.hidden);
+    hiddenInterfaces.forEach((intf) => {
+    // eslint-disable-next-line no-param-reassign
+        intf.sidePosition = intf.sidePosition * (-1) - 1;
+    });
+    hiddenInterfaces.sort((a, b) => a.sidePosition - b.sidePosition);
+    hiddenInterfaces.forEach((intf) =>
+        showInterface(node, intf)
     );
 }
+
+export const showInterface = (nodeToShow, intf) => {
+    const { side } = intf;
+    const wantedPosition = intf.sidePosition;
+
+    let interfaces = [...Object.values(nodeToShow.inputs), ...Object.values(nodeToShow.outputs)];
+    interfaces = interfaces.filter((io) => !io.hidden);
+
+    interfaces = interfaces.filter((io) => io.side === side);
+    const occupiedPositions = interfaces.map((io) => io.sidePosition);
+    if (!occupiedPositions.includes(wantedPosition)) {
+        intf.hidden = false;
+        return;
+    }
+
+    interfaces = interfaces.sort((a, b) => a.sidePosition - b.sidePosition);
+    let prevS = -1;
+    interfaces.forEach((io) => {
+        if (io.sidePosition >= wantedPosition) {
+            if (prevS === -1) {
+                prevS = io.sidePosition;
+                io.sidePosition += 1;
+            } else if (io.sidePosition - prevS === 1) {
+                io.sidePosition += 1; // eslint-disable-line no-param-reassign
+                prevS += 1;
+            }
+        }
+    });
+    intf.hidden = false; // eslint-disable-line no-param-reassign
+};
+
 /**
  * Updates a side and optionally a sidePosition of an interface
  *

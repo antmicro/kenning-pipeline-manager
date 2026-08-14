@@ -700,6 +700,7 @@ export default class PipelineManagerEditor extends Editor {
                         }
                     });
                 });
+                state = this.hooks.load.execute(state);
             }
         });
         return result;
@@ -1570,7 +1571,7 @@ export default class PipelineManagerEditor extends Editor {
                     if (['left', 'right'].includes(newSide)) {
                         const sidePosition = this.getPosition(
                             node.interfaces.filter(
-                                (el) => el.side === newSide &&
+                                (el) => el.sidePosition >= 0 && el.side === newSide &&
                                     el !== intf,
                             ).map(
                                 (el) => el.sidePosition,

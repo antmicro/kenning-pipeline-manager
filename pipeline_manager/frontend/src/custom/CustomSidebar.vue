@@ -204,6 +204,8 @@ import Visible from '../icons/Visible.vue';
 import Tooltip from '../components/Tooltip.vue';
 import EditorManager from '../core/EditorManager';
 
+import { showInterface } from './CustomNode.js';
+
 import { validateInterfaceGroupsNames } from '../core/interfaceParser';
 import NodeSpecificationEditor from '../components/NodeSpecificationEditor.vue';
 import { checkForUnsavedEditorChangesWithToast } from './node_editor/NodeSpecEditorUtils.js';
@@ -388,8 +390,16 @@ export default defineComponent({
             .filter((intf) => intf.port)
             .filter((intf) => intf.hidden)
             .map((intf) => {
-                // eslint-disable-next-line no-param-reassign
-                const onHide = () => { intf.hidden = false; };
+                const onHide = () => {
+                    if (intf.sidePosition >= 0) {
+                        intf.hidden = false; // eslint-disable-line no-param-reassign
+                    } else {
+                        // eslint-disable-next-line no-param-reassign
+                        intf.sidePosition = intf.sidePosition * (-1) - 1;
+                        const nodeIntf = graph.value.nodes.find((x) => x.id === intf.nodeId);
+                        showInterface(nodeIntf, intf);
+                    }
+                };
                 return [intf, onHide];
             }));
 

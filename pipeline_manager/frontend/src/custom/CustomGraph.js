@@ -14,7 +14,7 @@ import { BaklavaEvent } from '@baklavajs/events';
 import { toRaw } from 'vue';
 import { useViewModel } from '@baklavajs/renderer-vue';
 import { startTransaction, commitTransaction } from '../core/History.ts';
-import { updateInterfacePosition } from './CustomNode.js';
+import { updateInterfacePosition, showInterface } from './CustomNode.js';
 import { createStub } from './CustomNodeInterface.js';
 import {
     checkCompositeConnection, connectionSaveState, endpointSide, settleEndpoint,
@@ -575,8 +575,22 @@ export default function createPipelineManagerGraph(graph) {
     graph.addConnection = function addConnection(from, to, ...kwargs) {
         if (!to) return undefined;
         if (!from) return undefined;
-        to.hidden = false;
-        from.hidden = false;
+        if (to.sidePosition >= 0) {
+            to.hidden = false;
+        } else {
+            to.sidePosition = to.sidePosition * (-1) - 1;
+            const { nodeId } = to;
+            const nde = this.findNodeById(nodeId);
+            showInterface(nde, to);
+        }
+        if (from.sidePosition >= 0) {
+            from.hidden = false;
+        } else {
+            from.sidePosition = from.sidePosition * (-1) - 1;
+            const { nodeId } = from;
+            const nde = this.findNodeById(nodeId);
+            showInterface(nde, from);
+        }
         // the target interface is a bus, we have to create a connection point
         [to, from] = [to, from].map((intf) => {
             const other = (intf === to ? from : to);

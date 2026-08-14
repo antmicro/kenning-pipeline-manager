@@ -209,7 +209,7 @@ import { gridSnapper } from '../core/snappers';
 import icons from '../icons/index';
 import doubleClick from '../core/doubleClick.js';
 import NotificationHandler from '../core/notifications.js';
-import { updateInterfacePosition, removeNode, hideUnconnectedInterfaces, showHiddenInterfaces } from './CustomNode.js';
+import { updateInterfacePosition, removeNode, hideUnconnectedInterfaces, showHiddenInterfaces,showInterface } from './CustomNode.js';
 import {
     startTransaction, commitTransaction,
 } from '../core/History.ts';
@@ -316,6 +316,55 @@ const transformed = () => {
     emit('transformed', props.node.id);
 };
 
+const squashInterfaces = (
+    nodeToSquash,
+) => {
+    let interfaces = [...Object.values(nodeToSquash.inputs),
+        ...Object.values(nodeToSquash.outputs)];
+
+    let hiddenInterfaces = interfaces.filter((intf) => intf.hidden);
+    hiddenInterfaces.forEach((hi) => {
+        if (hi.sidePosition < 0) return;
+        const occupiedPositions = hiddenInterfaces.filter((io) => io.side === hi.side)
+            .map((io) => io.sidePosition);
+        let proposedPosition = -1 * hi.sidePosition - 1;
+        while (occupiedPositions.includes(proposedPosition)) {
+            proposedPosition -= 1;
+        }
+        hi.sidePosition = proposedPosition; // eslint-disable-line no-param-reassign
+    },
+    );
+    hiddenInterfaces = hiddenInterfaces.sort((a, b) => a.sidePosition - b.sidePosition);
+
+    interfaces = interfaces.filter((intf) => !intf.hidden);
+    interfaces = interfaces.sort((a, b) => a.sidePosition - b.sidePosition);
+
+    const leftInterfaces = interfaces.filter((intf) => intf.side === 'left');
+    const rightInterfaces = interfaces.filter((intf) => intf.side === 'right');
+
+    leftInterfaces.forEach((intf) => {
+        const occupiedPositions = leftInterfaces.map((io) => io.sidePosition);
+
+        let proposedPosition = 0;
+        while (occupiedPositions.includes(proposedPosition)
+        && proposedPosition !== intf.sidePosition) {
+            proposedPosition += 1;
+        }
+        // eslint-disable-next-line no-param-reassign
+        intf.sidePosition = proposedPosition;
+    });
+    rightInterfaces.forEach((intf) => {
+        const occupiedPositions = rightInterfaces.map((io) => io.sidePosition);
+
+        let proposedPosition = 0;
+        while (occupiedPositions.includes(proposedPosition)
+        && proposedPosition !== intf.sidePosition) {
+            proposedPosition += 1;
+        }
+        intf.sidePosition = proposedPosition; // eslint-disable-line no-param-reassign
+    });
+};
+
 const externalApplicationManager = getExternalApplicationManager();
 // Properties' edits are reported where they are made (`CustomInterface`).
 // Watch interfaces
@@ -409,6 +458,10 @@ const contextMenuTitleItems = computed(() => {
     shownUnconnected = interfaces.some((i) => !i.hidden &&
         ((i.connectionCount === 0 && i.port === true && !i.isBusInterface())
         || i.isBusEmpty()));
+
+    const nonCustomNodesPresent = graph.value.selectedNodes.concat([props.node]).some((nde) =>
+        editorManager.editor.getShape(nde.type) === undefined,
+    );
 
     if (editorManager.baklavaView.settings.editableNodeTypes &&
         !viewModel.value.editor.readonly &&
@@ -756,20 +809,39 @@ const onContextMenuTitleClick = async (action) => {
                     Object.values(n.outputs).filter((ni) => !ni.hidden),
                 );
             });
-            hideUnconnectedInterfaces(interfaces);
+            const buses = interfaces.filter((intf) => (typeof intf?.bus !== 'undefined' && intf.bus.stubs !== undefined));
+            buses.forEach((bus) => {
+                if (bus.bus.stubs !== undefined && bus.bus.stubs.length === 0) {
+                    bus.hidden = true; // eslint-disable-line no-param-reassign
+                }
+            });
+            interfaces = interfaces.filter((intf) => (typeof intf?.bus) === 'undefined' || !(typeof intf?.bus !== 'undefined' && intf.bus.stubs !== undefined));
+            interfaces.forEach(
+                (i) => {
+                    if (i.connectionCount === 0 && i.port === true) {
+                        i.hidden = true; // eslint-disable-line no-param-reassign
+                    }
+                },
+            );
+            interfaces = [...displayedInputs.value, ...displayedOutputs.value];
+            graph.value.selectedNodes.forEach((n) => {
+                interfaces = interfaces.concat(
+                    Object.entries(n.inputs).filter(([name, ni]) => !ni.hidden && !name.startsWith('property_')).map(([, ni]) => ni),
+                    Object.values(n.outputs).filter((ni) => !ni.hidden),
+                );
+            });
+            graph.value.selectedNodes.forEach((n) => squashInterfaces(n));
+            if (!graph.value.selectedNodes.includes(props.node)) {
+                squashInterfaces(props.node);
+            }
             break;
         }
         case 'show-hidden-interfaces': {
             startTransaction();
-            let hiddenInterfaces = [...hiddenInputs.value, ...hiddenOutputs.value];
-            hiddenInterfaces.filter((intf) => intf.port || intf.bus !== undefined);
-            graph.value.selectedNodes.forEach((n) => {
-                hiddenInterfaces = hiddenInterfaces.concat(
-                    Object.entries(n.inputs).filter(([name, ni]) => ni.hidden && !name.startsWith('property_')).map(([, ni]) => ni),
-                    Object.values(n.outputs).filter((ni) => ni.hidden),
-                );
+            graph.value.selectedNodes.concat([props.node]).
+            forEach((nde) => {
+                showHiddenInterfaces(nde);
             });
-            showHiddenInterfaces(hiddenInterfaces);
             commitTransaction();
             break;
         }
@@ -1596,6 +1668,10 @@ const onContextMenuInterfaceClick = (action) => {
             break;
         case 'HideInterface':
             chosenInterface.value.hidden = true;
+            if (viewModel.value.settings.squashEmptySpace) {
+                graph.value.selectedNodes.concat([props.node])
+                    .forEach((n) => squashInterfaces(n));
+            }
     }
 };
 
@@ -1735,6 +1811,10 @@ const onContextMenuPropertyClick = (action) => {
             break;
         case 'HideInterface':
             chosenProperty.hidden = true;
+            if (viewModel.value.settings.squashEmptySpace) {
+                graph.value.selectedNodes.concat([props.node])
+                    .forEach((n) => squashInterfaces(n));
+            }
             break;
     }
 };
