@@ -39,7 +39,6 @@ import {
 } from 'vue';
 import showdown from 'showdown';
 import DOMPurify from 'dompurify';
-import { useResizeObserver } from '@vueuse/core';
 import { useViewModel } from '@baklavajs/renderer-vue';
 
 export default defineComponent({
@@ -143,10 +142,6 @@ export default defineComponent({
 
         // Don't render if the initial value is empty
         nextTick().then(() => { if (!props.modelValue.trim()) enterEditMode(); });
-
-        useResizeObserver(el, (_) => {
-            styles.height = el.value.style.height;
-        });
 
         return {
             el,
