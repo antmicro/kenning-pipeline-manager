@@ -18,7 +18,7 @@ A collection of palette entries.
                 :sectionName="entries.get(sectionName).title"
             />
             <PaletteSectionList
-                v-if="entriesRef"
+                v-if="virtualListReady"
                 :entries="entries.get(sectionName).entries"
                 :draggedEntry="draggedEntry"
                 :pointer="pointer"
@@ -32,7 +32,7 @@ A collection of palette entries.
         </div>
         <div v-else>
             <PaletteSectionList
-                v-if="entriesRef"
+                v-if="virtualListReady"
                 :entries="entries"
                 :draggedEntry="draggedEntry"
                 :pointer="pointer"
@@ -153,9 +153,11 @@ provide('contextMenuToggle', async (entry: Reactive<IEntry>) => {
     contextMenuPosition.value.x = pointer.value.x + 1;
     contextMenuPosition.value.y = pointer.value.y + 1;
 });
+const virtualListReady = ref(false);
 
 onMounted(() => {
     onMountedDrag();
+    nextTick(() => { virtualListReady.value = true; });
 });
 onUnmounted(() => {
     onUnmountedDrag();
@@ -169,6 +171,10 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     min-height: 0;
+    height: 100%;
+    & > div {
+        height: 100%;
+    }
 }
 
 .__dragged {

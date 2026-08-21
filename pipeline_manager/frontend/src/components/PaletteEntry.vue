@@ -97,7 +97,7 @@ A single entry representing available node type in the sidebar.
                 </div>
             </div>
         </div>
-        <div v-if="toggled && isInternal(entry) && parentEntry">
+        <div v-if="toggled && isInternal(entry)">
             <PaletteEntry
                 v-for="entry in entry.children"
                 class="__child"
@@ -143,7 +143,6 @@ const props =
     withDefaults(defineProps<{
         depth?: number,
         entry: Reactive<Entry>,
-        parentEntry?: HTMLElement,
         clickable_arrow?: boolean
     }>(), {
         depth: 0,

@@ -20,7 +20,7 @@ Implements left sidebar containing available nodes and graphs.
                     v-for="name in Object.values(visibleTabs)"
                     :key="name"
                     :class="['tab', { '--active': name === currentTab }]"
-                    @click="() => { currentTab = name }"
+                    @click="() => { switchTab(name); }"
                 >
                     <span>{{ name }}</span>
                 </div>
@@ -47,6 +47,7 @@ import {
 import Magnifier from '../icons/Magnifier.vue';
 import PaletteSection from './PaletteSection.vue';
 import { useNodePalette, createNodeListPalette } from '../core/palette/node.ts';
+import { loadingScreen } from '../core/utils';
 import useGraphPalette from '../core/palette/graph.ts';
 
 const { viewModel } = useViewModel();
@@ -76,6 +77,12 @@ const visibleTabs = computed(() =>
 const paletteRef = useTemplateRef('paletteRef');
 const currentTab = ref(Tabs.value.nodes);
 const paletteSearch = ref('');
+
+const switchTab = async (newTab) => {
+    await loadingScreen(async () => {
+        currentTab.value = newTab;
+    }, viewModel.value.editor.events.setLoad);
+};
 
 const sectionNames = computed(() => {
     if (currentTab.value !== Tabs.value.nodeLists

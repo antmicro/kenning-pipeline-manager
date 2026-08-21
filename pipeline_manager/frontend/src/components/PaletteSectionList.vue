@@ -6,30 +6,29 @@ SPDX-License-Identifier: Apache-2.0
 <!--
     A list of PaletteSection entries.
 -->
+<!-- eslint-disable vue/no-multiple-template-root -->
 <template>
-    <div>
-        <VirtualPaletteList
-            :entries="entries"
-            :clickable-arrow="clickableArrow"
-        />
-        <transition name="fade">
-            <div v-if="draggedEntry" class="baklava-dragged-node __dragged" :style="{
-                    width: 'unset',
-                    top: `${pointer.y}px`,
-                    left: `${pointer.x}px`,
-                }">
-                <PaletteEntry :entry="draggedEntry" />
-            </div>
-        </transition>
-        <CustomContextMenu
-            v-model="showContextMenu"
-            :x="contextMenuPosition.x"
-            :y="contextMenuPosition.y"
-            :items="contextMenuEntry?.computed?.items ?? []"
-            :ignore-close="[entriesRef]"
-            @click="(...args) => contextMenuEntry?.data?.onContextMenu?.(...args)"
-        />
-    </div>
+    <VirtualPaletteList
+        :entries="entries"
+        :clickable-arrow="clickableArrow"
+    />
+    <transition name="fade">
+        <div v-if="draggedEntry" class="baklava-dragged-node __dragged" :style="{
+                width: 'unset',
+                top: `${pointer.y}px`,
+                left: `${pointer.x}px`,
+            }">
+            <PaletteEntry :entry="draggedEntry" />
+        </div>
+    </transition>
+    <CustomContextMenu
+        v-model="showContextMenu"
+        :x="contextMenuPosition.x"
+        :y="contextMenuPosition.y"
+        :items="contextMenuEntry?.computed?.items ?? []"
+        :ignore-close="[entriesRef]"
+        @click="(...args) => contextMenuEntry?.data?.onContextMenu?.(...args)"
+    />
 </template>
 
 <script lang="ts" setup generic="T extends IEntryData">
