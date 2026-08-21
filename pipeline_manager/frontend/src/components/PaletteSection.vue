@@ -18,6 +18,7 @@ A collection of palette entries.
                 :sectionName="entries.get(sectionName).title"
             />
             <PaletteSectionList
+                v-if="entriesRef"
                 :entries="entries.get(sectionName).entries"
                 :draggedEntry="draggedEntry"
                 :pointer="pointer"
@@ -31,6 +32,7 @@ A collection of palette entries.
         </div>
         <div v-else>
             <PaletteSectionList
+                v-if="entriesRef"
                 :entries="entries"
                 :draggedEntry="draggedEntry"
                 :pointer="pointer"
@@ -71,7 +73,7 @@ type Entry = IEntry<IPaletteEntryDataT>;
 const props = defineProps<{
   palette: HTMLElement,
   entries: Reactive<Entry[]> | Map<string, Reactive<Entry[]>>,
-  sectionNames: string[],
+  sectionNames: string[]|undefined,
   oneNodeList: boolean,
 }>();
 
@@ -133,13 +135,8 @@ const onUnmountedDrag = () => document.removeEventListener('keydown', dragEndDes
 
 /* LINK MENU */
 
-const scroll = ref(0);
 const entriesRef = useTemplateRef('entriesRef');
-provide('palettescroll', scroll);
 provide('linkmenu', ref<string | null>(null));
-const onMountedLinkMenu = () => entriesRef.value?.addEventListener('scroll', () => {
-    scroll.value = entriesRef.value!.scrollTop;
-});
 
 /* CONTEXT MENU */
 
@@ -158,7 +155,6 @@ provide('contextMenuToggle', async (entry: Reactive<IEntry>) => {
 });
 
 onMounted(() => {
-    onMountedLinkMenu();
     onMountedDrag();
 });
 onUnmounted(() => {
@@ -168,8 +164,11 @@ onUnmounted(() => {
 
 <style lang="scss">
 .entries {
-    overflow-y: auto;
     overflow-x: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .__dragged {

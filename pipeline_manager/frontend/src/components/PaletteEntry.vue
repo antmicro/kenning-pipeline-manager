@@ -38,7 +38,7 @@ A single entry representing available node type in the sidebar.
                     '--active': Boolean(entry.computed?.active),
                 }"
                 :style="{
-                    paddingLeft: !(expandable || parentEntry) ? '1em' : undefined
+                    paddingLeft: !(expandable || depth > 0) ? '1em' : undefined
                 }"
                 @click="onContentClick"
                 @pointerdown.left.stop="onPointerDown"
@@ -46,7 +46,7 @@ A single entry representing available node type in the sidebar.
                 @pointerdown.right="() => contextMenuToggle!(entry)"
             >
                 <div
-                    v-if="expandable || parentEntry"
+                    v-if="expandable || depth > 0"
                     class="indent"
                     :style="{
                         width: entryOffset,
@@ -97,7 +97,7 @@ A single entry representing available node type in the sidebar.
                 </div>
             </div>
         </div>
-        <div v-if="toggled && isInternal(entry)">
+        <div v-if="toggled && isInternal(entry) && parentEntry">
             <PaletteEntry
                 v-for="entry in entry.children"
                 class="__child"
@@ -166,15 +166,8 @@ const toggleChildren = () => {
 
 // Offset
 const entryRef = useTemplateRef('entryRef');
-const minPadding = 10;
-const entryOffset = computed(() => {
-    const parentTitleLabel = props.parentEntry
-        ?.getElementsByClassName('indent')[0] as HTMLElement | undefined;
-
-    const width = parentTitleLabel?.offsetWidth;
-
-    return `${(width ?? -minPadding) + minPadding}px`;
-});
+const indentPerLevel = 15;
+const entryOffset = computed(() => `${props.depth * indentPerLevel}px`);
 
 // Title
 const titleHTML = computed(() => DOMPurify.sanitize(
@@ -192,8 +185,8 @@ const getIconSrc = (name: string) => {
 };
 
 // Link menu
-const paletteScroll = inject<Ref<number>>('palettescroll', 0);
 const linkMenu = inject<Ref<string | null>>('linkmenu', null);
+const paletteScroll = inject<Ref<number>>('palettescroll', 0);
 const linkMenuWrapperStyle = computed(() => ({ translate: `0px -${paletteScroll!.value.toString()}px` }));
 const linkMenuToggle = () => {
     linkMenu!.value = (linkMenu!.value === props.entry.id) ? null : props.entry.id;

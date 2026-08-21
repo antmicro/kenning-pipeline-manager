@@ -8,27 +8,26 @@ SPDX-License-Identifier: Apache-2.0
 -->
 <template>
     <div>
-        <PaletteEntry
-            v-for="entry in props.entries"
-            :key="entry.id"
-            :entry="entry"
+        <VirtualPaletteList
+            :entries="entries"
+            :clickable-arrow="clickableArrow"
         />
         <transition name="fade">
-        <div v-if="props.draggedEntry" class="baklava-dragged-node __dragged" :style="{
-                width: 'unset',
-                top: `${props.pointer.y}px`,
-                left: `${props.pointer.x}px`,
-            }">
-                <PaletteEntry :entry="props.draggedEntry" />
+            <div v-if="draggedEntry" class="baklava-dragged-node __dragged" :style="{
+                    width: 'unset',
+                    top: `${pointer.y}px`,
+                    left: `${pointer.x}px`,
+                }">
+                <PaletteEntry :entry="draggedEntry" />
             </div>
         </transition>
         <CustomContextMenu
             v-model="showContextMenu"
-            :x="props.contextMenuPosition.x"
-            :y="props.contextMenuPosition.y"
-            :items="props.contextMenuEntry?.computed?.items ?? []"
-            :ignore-close="[props.entriesRef]"
-            @click="(...args) => props.contextMenuEntry?.data?.onContextMenu?.(...args)"
+            :x="contextMenuPosition.x"
+            :y="contextMenuPosition.y"
+            :items="contextMenuEntry?.computed?.items ?? []"
+            :ignore-close="[entriesRef]"
+            @click="(...args) => contextMenuEntry?.data?.onContextMenu?.(...args)"
         />
     </div>
 </template>
@@ -41,11 +40,13 @@ import {
     ShallowRef,
     ComputedRef,
     defineModel,
+    computed,
 } from 'vue';
 
 // eslint-disable-next-line no-unused-vars
 import { type IEntry, type IEntryData } from '../core/palette/types';
 
+import VirtualPaletteList from './VirtualPaletteList.vue';
 import PaletteEntry from './PaletteEntry.vue';
 import CustomContextMenu from '../custom/ContextMenu.vue';
 
@@ -64,20 +65,11 @@ const props = defineProps<{
 
 const showContextMenu = defineModel('showContextMenu');
 
+const clickableArrow = computed(() => Boolean(props.draggedEntry?.value));
+
 </script>
 
 <style lang="scss" scoped>
-.palette-section-header {
-    padding: 10px;
-    text-align: center;
-    border-bottom: 1px solid $gray-500;
-}
-
-.entries {
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
 .__dragged {
     z-index: 1000;
 
