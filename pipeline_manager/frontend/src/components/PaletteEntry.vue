@@ -97,17 +97,6 @@ A single entry representing available node type in the sidebar.
                 </div>
             </div>
         </div>
-        <div v-if="toggled && isInternal(entry)">
-            <PaletteEntry
-                v-for="entry in entry.children"
-                class="__child"
-                :depth="depth + 1"
-                :key="entry.id"
-                :entry="entry"
-                :parent-entry="entryRef || undefined"
-                :clickable_arrow="clickable_arrow"
-            />
-        </div>
     </div>
 </template>
 
@@ -166,7 +155,7 @@ const toggleChildren = () => {
 // Offset
 const entryRef = useTemplateRef('entryRef');
 const indentPerLevel = 15;
-const entryOffset = computed(() => `${props.depth * indentPerLevel}px`);
+const entryOffset = computed(() => `${(props.depth + 1) * indentPerLevel}px`);
 
 // Title
 const titleHTML = computed(() => DOMPurify.sanitize(
@@ -233,6 +222,8 @@ const contextMenuToggle = inject<(_: Reactive<Entry>) => void>('contextMenuToggl
     align-items: center;
 
     position: sticky;
+    height: 0px;
+    overflow: visible;
 
     gap: 1em;
     width: auto;

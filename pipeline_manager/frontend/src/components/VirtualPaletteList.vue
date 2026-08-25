@@ -10,15 +10,26 @@ SPDX-License-Identifier: Apache-2.0
     rendering only visible items.
 -->
 <template>
+    <PaletteEntry
+        v-for="item in expandedList"
+        :key="item.data.entry.id"
+        :entry="item.data.entry"
+        :depth="item.data.depth"
+        :clickable-arrow="clickableArrow"
+    />
+    <!-- eslint-disable-next-line vue/no-multiple-template-root -->
     <div
         class="virtual-palette-list"
+        :style="{
+                height: `calc(100% - ${expandedList.length * itemHeight}px)`
+                }"
         v-bind="containerProps"
         @scroll="onScroll"
     >
         <div v-bind="wrapperProps">
             <PaletteEntry
-                v-for="item in expandedList"
-                :key="item.index"
+                v-for="item in list"
+                :key="item.data.entry.id"
                 :entry="item.data.entry"
                 :depth="item.data.depth"
                 :clickable-arrow="clickableArrow"
@@ -69,9 +80,11 @@ const flatEntries = computed(() => {
     return result;
 });
 
+const overscan = 3;
+
 const { list, containerProps, wrapperProps } = useVirtualList(flatEntries, {
     itemHeight,
-    overscan: 5,
+    overscan,
 });
 const getEntryPath = (entries: Entry[], target: Entry): Entry[] | null => {
     const search = (currentEntries: Entry[], path: Entry[]): Entry[] | null => {
@@ -83,7 +96,7 @@ const getEntryPath = (entries: Entry[], target: Entry): Entry[] | null => {
             const currentPath = [...path, entry];
             if (isInternal(entry) && entry.showChildren) {
                 const result = search(entry.children, currentPath);
-                if (result) {
+                if (result.length) {
                     return result;
                 }
             }
@@ -95,9 +108,19 @@ const getEntryPath = (entries: Entry[], target: Entry): Entry[] | null => {
 const expandedList = computed(() => {
     if (list?.value?.length) {
         const ext = getEntryPath(props.entries, list.value[0]?.data?.entry);
-        const extResult: { entry: Entry; depth: number }[] = [];
-        flatten(ext, 0, extResult);
-        return [...extResult, ...list.value];
+        const extResult = [];
+        let depth = 0;
+        ext.forEach((entry) => {
+            extResult.push({
+                data: {
+                    depth,
+                    entry,
+                },
+            });
+            depth += 1;
+        });
+
+        return extResult;
     }
     return [];
 });
@@ -112,7 +135,6 @@ const onScroll = () => {
 
 <style lang="scss" scoped>
 .virtual-palette-list {
-    height: 100%;
     width: 100%;
 }
 </style>
