@@ -12,11 +12,9 @@ Popup menu for choosing which graphs to save.
     <div>
         <div>Graphs to save:</div>
         <div class="graph_list">
-            <PaletteEntry
-                v-for="entry in currentEntries"
-                :key="entry.id"
-                :entry="entry"
-                :clickable_arrow="true"
+            <VirtualPaletteList
+                :entries="currentEntries"
+                :clickable-arrow="true"
             />
         </div>
     </div>
@@ -27,12 +25,12 @@ import {
     defineComponent, computed, ref,
 } from 'vue';
 
-import PaletteEntry from '../PaletteEntry.vue';
+import VirtualPaletteList from '../VirtualPaletteList.vue';
 import usePalette from '../../core/palette/base.ts';
 
 export default defineComponent({
     components: {
-        PaletteEntry,
+        VirtualPaletteList,
     },
     props: {
         graphs: {
