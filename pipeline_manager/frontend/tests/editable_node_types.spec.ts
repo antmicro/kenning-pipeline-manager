@@ -161,6 +161,18 @@ test('add interface to custom node in specification with "include" keyword', asy
     await addInterface(page, node);
     await assertInputCount(node, 1);
 });
+test('palette context menu visible', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+    await loadIncludeSpecification(page, testInfo);
+    await openNodePalette(page);
+    const categoryBar = page.locator('.__title-label').getByText('default', { exact: true });
+    await expect(categoryBar).toBeVisible();
+    await categoryBar.click();
+    const node = page.locator('.__title-label').getByText('Node', { exact: true }).first();
+    await node.click({ button: 'right' });
+    await page.waitForTimeout(5000);
+    await expect(page.locator('.baklava-context-menu').nth(0)).toBeVisible();
+});
 
 test('register custom node in specification with "include" keyword', async ({ page }, testInfo) => {
     await page.goto(getUrl());
