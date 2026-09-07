@@ -485,6 +485,9 @@ const contextMenuTitleItems = computed(() => {
     }
     if (!viewModel.value.editor.readonly) {
         if (hiddenInterfacesPresent) {
+            if (nonCustomNodesPresent) {
+                items.push({ value: 'squash-empty-space', label: 'Squash empty space', icon: icons.Collapse });
+            }
             items.push({ value: 'show-hidden-interfaces', label: 'Show hidden interfaces', icon: icons.Visible });
         }
         if (shownUnconnected) {
@@ -764,6 +767,13 @@ const onContextMenuTitleClick = async (action) => {
             if (viewModel.value.settings.squashEmptySpace) {
                 graph.value.selectedNodes.concat([props.node])
                     .forEach((n) => squashInterfaces(n));
+            }
+            break;
+        }
+        case 'squash-empty-space': {
+            graph.value.selectedNodes.forEach((n) => squashInterfaces(n));
+            if (!graph.value.selectedNodes.includes(props.node)) {
+                squashInterfaces(props.node);
             }
             break;
         }
