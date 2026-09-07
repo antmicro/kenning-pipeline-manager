@@ -14,12 +14,12 @@ import { BaklavaEvent } from '@baklavajs/events';
 import { toRaw } from 'vue';
 import { useViewModel } from '@baklavajs/renderer-vue';
 import { startTransaction, commitTransaction } from '../core/History.ts';
-import { updateInterfacePosition, showInterface } from './CustomNode.js';
 import { createStub } from './CustomNodeInterface.js';
 import {
     checkCompositeConnection, connectionSaveState, endpointSide, settleEndpoint,
     findPortInHierarchy,
 } from './compositeInterfaces.js';
+import { updateInterfacePosition, showInterface, calculateHiddenPosition } from './CustomNode.js';
 import GraphTemplate from './CustomGraphTemplate.js';
 import CombinedError from '../core/errors.js';
 
@@ -578,7 +578,7 @@ export default function createPipelineManagerGraph(graph) {
         if (to.sidePosition >= 0) {
             to.hidden = false;
         } else {
-            to.sidePosition = to.sidePosition * (-1) - 1;
+            to.sidePosition = calculateHiddenPosition(to.sidePosition);
             const { nodeId } = to;
             const nde = this.findNodeById(nodeId);
             showInterface(nde, to);
@@ -586,7 +586,7 @@ export default function createPipelineManagerGraph(graph) {
         if (from.sidePosition >= 0) {
             from.hidden = false;
         } else {
-            from.sidePosition = from.sidePosition * (-1) - 1;
+            from.sidePosition = calculateHiddenPosition(from.sidePosition);
             const { nodeId } = from;
             const nde = this.findNodeById(nodeId);
             showInterface(nde, from);

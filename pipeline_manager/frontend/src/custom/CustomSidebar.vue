@@ -204,7 +204,7 @@ import Visible from '../icons/Visible.vue';
 import Tooltip from '../components/Tooltip.vue';
 import EditorManager from '../core/EditorManager';
 
-import { showInterface } from './CustomNode.js';
+import { showInterface, calculateHiddenPosition } from './CustomNode.js';
 
 import { validateInterfaceGroupsNames } from '../core/interfaceParser';
 import NodeSpecificationEditor from '../components/NodeSpecificationEditor.vue';
@@ -395,7 +395,7 @@ export default defineComponent({
                         intf.hidden = false; // eslint-disable-line no-param-reassign
                     } else {
                         // eslint-disable-next-line no-param-reassign
-                        intf.sidePosition = intf.sidePosition * (-1) - 1;
+                        intf.sidePosition = calculateHiddenPosition(intf.sidePosition);
                         const nodeIntf = graph.value.nodes.find((x) => x.id === intf.nodeId);
                         showInterface(nodeIntf, intf);
                     }

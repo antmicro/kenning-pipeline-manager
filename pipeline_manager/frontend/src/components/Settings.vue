@@ -158,6 +158,18 @@ export default {
             option.componentName = 'CheckboxInterface';
             return option;
         });
+        const squashEmptySpace = computed(() => {
+            const option = new CheckboxInterface(
+                'Squash empty space when hiding interfaces',
+                props.viewModel.settings.squashEmptySpace,
+            ).setPort(false);
+            option.events.setValue.subscribe(this, (v) => {
+                props.viewModel.settings.squashEmptySpace = v; // eslint-disable-line vue/no-mutating-props,max-len,no-param-reassign
+                metadataChanged('squashEmptySpace', v);
+            });
+            option.componentName = 'CheckboxInterface';
+            return option;
+        });
 
         const backgroundGridSize = computed(() => {
             const option = new IntegerInterface(
@@ -250,12 +262,8 @@ export default {
             const button = new ButtonInterface('Show hidden interfaces', async () => {
                 const apply = async () => {
                     props.viewModel.editor.graph.nodes.forEach((n) => {
-                        interfaces = interfaces.concat(
-                            Object.entries(n.inputs).filter(([name, ni]) => ni.hidden && !name.startsWith('property_')).map(([, ni]) => ni),
-                            Object.values(n.outputs).filter((ni) => ni.hidden),
-                        );
+                        showHiddenInterfaces(n);
                     });
-                    showHiddenInterfaces(interfaces);
                 };
                 await loadingScreen(apply, props.viewModel.editor.events.setLoad);
             });
@@ -393,6 +401,7 @@ export default {
                 alignInterfaceSidesOption.value,
                 showIds.value,
                 showHiddenProperties.value,
+                squashEmptySpace.value,
                 removeEmptySubgraphs.value,
             );
             if (props.viewModel.settings.toggleableEditableTypes) {

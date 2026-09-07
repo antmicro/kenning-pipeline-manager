@@ -219,6 +219,7 @@ export default class EditorManager {
         this.baklavaView.settings.newGraphNode = this.defaultMetadata.newGraphNode;
         this.baklavaView.settings.newNodeType = this.defaultMetadata.newNodeType;
         this.baklavaView.settings.showHiddenProperties = this.defaultMetadata.showHiddenProperties;
+        this.baklavaView.settings.squashEmptySpace = this.defaultMetadata.squashEmptySpace;
         this.baklavaView.settings.disableInterfaceExpose = this.defaultMetadata
             .disableInterfaceExpose;
         this.baklavaView.settings.removeEmptySubgraphs = this.defaultMetadata.removeEmptySubgraphs;
@@ -2026,6 +2027,8 @@ export default class EditorManager {
             metadata?.newNodeType ?? this.defaultMetadata.newNodeType;
         this.baklavaView.settings.showHiddenProperties =
             metadata?.showHiddenProperties ?? this.defaultMetadata.showHiddenProperties;
+        this.baklavaView.settings.squashEmptySpace =
+            metadata?.squashEmptySpace ?? this.defaultMetadata.squashEmptySpace;
         this.baklavaView.settings.disableInterfaceExpose =
             metadata?.disableInterfaceExpose ?? this.defaultMetadata.disableInterfaceExpose;
         this.baklavaView.connectionRenderer.alignInterfaceSides =
@@ -2398,6 +2401,7 @@ export default class EditorManager {
             [this.baklavaView.settings.newGraphNode, 'newGraphNode'],
             [this.baklavaView.settings.newNodeType, 'newNodeType'],
             [this.baklavaView.settings.showHiddenProperties, 'showHiddenProperties'],
+            [this.baklavaView.settings.squashEmptySpace, 'squashEmptySpace'],
         ].forEach(([currVal, name]) => {
             const m = this.specification.currentSpecification?.metadata ?? {};
             const dm = this.defaultMetadata;

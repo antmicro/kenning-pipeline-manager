@@ -351,6 +351,11 @@
             "description": "Determines whether properties marked with 'hideOnDefault' should be visible regardless of their value",
             "default": false
         },
+        "squashEmptySpace": {
+            "type": "boolean",
+            "description": "Determines whether empty space should be squashed after hiding unconnected interfaces",
+            "default": false
+        },
         "logLevel": {
             "description": "Defines the verbosity of pop-up notifications",
             "enum": [
