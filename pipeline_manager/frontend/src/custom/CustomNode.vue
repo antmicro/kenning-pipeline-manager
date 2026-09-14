@@ -1511,7 +1511,7 @@ const createContextMenuInterfaceItems = () => {
         );
         items.push(intfMode);
     }
-    if (chosenInterface.value.isInterfaceHidable()) {
+    if (chosenInterface.value.isInterfaceHidable() && !chosenInterface.value.isInterfaceGroup()) {
         items.push({ value: 'HideInterface', label: 'Hide interface', icon: icons.Hide });
     }
     if (!posMap.has(chosenInterface.value.name)) {
