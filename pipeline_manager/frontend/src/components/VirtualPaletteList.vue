@@ -10,23 +10,30 @@ SPDX-License-Identifier: Apache-2.0
     rendering only visible items.
 -->
 <template>
-    <PaletteEntry
-        v-for="item in expandedList"
-        :key="item.data.entry.id"
-        :entry="item.data.entry"
-        :depth="item.data.depth"
-        :clickable-arrow="clickableArrow"
-    />
     <!-- eslint-disable-next-line vue/no-multiple-template-root -->
     <div
         class="virtual-palette-list"
-        :style="{
-                height: `calc(100% - ${expandedList.length * itemHeight}px)`
-                }"
         v-bind="containerProps"
+        :style="{
+                height: `calc(100%)`
+                }"
         @scroll="onScroll"
     >
-        <div v-bind="wrapperProps">
+        <PaletteEntry
+            v-for="(item, index) in expandedList"
+            :key="item.data.entry.id"
+            :style="{
+                position: 'absolute',
+                transform: `translateY(${index * (itemHeight - 1)}px)`,
+                left: 0,
+                width: 'calc(100% - 1em)',
+                zIndex: 20
+            }"
+            :entry="item.data.entry"
+            :depth="item.data.depth"
+            :clickable-arrow="clickableArrow"
+        />
+        <div v-bind="wrapperProps" >
             <PaletteEntry
                 v-for="item in list"
                 :key="item.data.entry.id"
@@ -80,7 +87,7 @@ const flatEntries = computed(() => {
     return result;
 });
 
-const overscan = 3;
+const overscan = 1;
 
 const { list, containerProps, wrapperProps } = useVirtualList(flatEntries, {
     itemHeight,
