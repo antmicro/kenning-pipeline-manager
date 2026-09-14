@@ -375,9 +375,16 @@ export default defineComponent({
                 .forEach((prop) => { prop.setDefaultComponent(); });
         }, { immediate: true });
 
+        const interfaceGroups = computed(() =>
+            Object.values({ ...node.value.inputs, ...node.value.outputs }).filter(
+                (ni) => ni.isInterfaceGroup(),
+            ),
+        );
+
         const hiddenInterfaces = computed(() => Object
             .values(node.value?.inputs ?? [])
             .concat(Object.values(node.value?.outputs ?? []))
+            .filter((intf) => !interfaceGroups.value.some((g) => g.id === intf.id))
             .filter((intf) => intf.port)
             .filter((intf) => intf.hidden)
             .map((intf) => {
@@ -393,12 +400,6 @@ export default defineComponent({
                 .filter((prop) => prop.setDefaultComponent !== undefined)
                 .forEach((prop) => { prop.setDefaultComponent(); });
         }, { immediate: true });
-
-        const interfaceGroups = computed(() =>
-            Object.values({ ...node.value.inputs, ...node.value.outputs }).filter(
-                (ni) => ni.isInterfaceGroup(),
-            ),
-        );
 
         const interfaceGroupsOutput = ref('');
         const interfaceGroupsButtonClasses = computed(() => ({
