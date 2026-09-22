@@ -1,0 +1,74 @@
+{
+    "$id": "layout_schema.json",
+    "description": "Schema used to validate layout of an graph.",
+    "type": "object",
+    "properties": {
+        "layout": {
+            "description": "Object with each property name corresponding to a node ID.",
+            "type": "object",
+            "patternProperties": {
+                "^.*$": {
+                    "type": "object",
+                    "properties": {
+                        "position": {
+                            "description": "Object describing the position of the node",
+                            "type": "object",
+                            "properties": {
+                                "x": {
+                                    "type": "number"
+                                },
+                                "y": {
+                                    "type": "number"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "style": {
+                            "description": "Optional field defining a name of the style that will be applied to the node.",
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            ]
+                        },
+                        "interfaces": {
+                            "description": "Object describing the node interfaces, each property name corresponds to interface name.",
+                            "patternProperties": {
+                                "^.*": {
+                                    "type": "object",
+                                    "properties": {
+                                        "side": {
+                                            "description": "Determines side of the node the interface that the interface is placed on",
+                                            "enum": [
+                                                "left",
+                                                "right",
+                                                "top",
+                                                "bottom"
+                                            ]
+                                        },
+                                        "sidePosition": {
+                                            "description": "Determines the order of interfaces rendered",
+                                            "type": "number"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    },
+                    "required": [
+                        "position",
+                        "interfaces"
+                    ],
+                    "additionalProperties": false
+                }
+            }
+        }
+    }
+}
