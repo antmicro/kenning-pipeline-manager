@@ -32,6 +32,7 @@ import commonTypesSchema from '../../../resources/api_specification/common_types
 import dataflowSchema from '../../../resources/schemas/dataflow_schema.json' with {type: 'json'};
 import graphSchema from '../../../resources/schemas/graph_schema.json' with {type: 'json'};
 import messageSchema from '../../../resources/schemas/message_schema.json' with {type: 'json'};
+import layoutSchema from '../../../resources/schemas/layout_schema.json' with {type: 'json'};
 import ConnectionRenderer from './ConnectionRenderer.js';
 import Specification from './Specification.js';
 import validateJSON, { parseJSON } from './validate-json.js';
@@ -1503,6 +1504,21 @@ export default class EditorManager {
         };
     }
 
+    /**
+     * Validates JSON data using given JSON schema. If passed `data` is a string that represents
+     * text of specification file then more information about potential errors - like the exact
+     * line of error - is returned.
+     *
+     * @param data Specification file to validate. Can be either a parsed JSON object
+     * or a textual file
+     * @param schema Schema to use
+     * @param reference Reference to part of the schema, e.g. node, interface or property.
+     * @returns An array of errors. If the array is empty, the validation was successful.
+     */
+    static validateJSONWithSchema(data, schema, reference = '') {
+        return validateJSON(ajv, schema, data, reference);
+    }
+
     /* eslint-disable max-len */
     /**
      * Import basic layout to provided graph.
@@ -1518,6 +1534,11 @@ export default class EditorManager {
         const curName = currentViews.get(graph.id) ?? viewModel.value.editor.defaultView;
 
         const errors = [];
+
+        const schemaErrors = EditorManager.validateJSONWithSchema(content, layoutSchema);
+        if (schemaErrors.length) {
+            return schemaErrors;
+        }
 
         const layout = content?.layout;
 
@@ -2907,21 +2928,6 @@ export default class EditorManager {
             throw new Error(`Node '${node.name}' is a category node and has a name defined different than ${name}`);
         }
         return name;
-    }
-
-    /**
-     * Validates JSON data using given JSON schema. If passed `data` is a string that represents
-     * text of specification file then more information about potential errors - like the exact
-     * line of error - is returned.
-     *
-     * @param data Specification file to validate. Can be either a parsed JSON object
-     * or a textual file
-     * @param schema Schema to use
-     * @param reference Reference to part of the schema, e.g. node, interface or property.
-     * @returns An array of errors. If the array is empty, the validation was successful.
-     */
-    static validateJSONWithSchema(data, schema, reference = '') {
-        return validateJSON(ajv, schema, data, reference);
     }
 
     validateResolvedSpecification(specification) {
