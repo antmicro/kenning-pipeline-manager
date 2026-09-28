@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 
 <template>
     <div>
-        <div class="__label">
+        <div class="__label" :title="intf?.description">
             {{ intf.name }}:
         </div>
         <textarea
@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
             type="text"
             class="baklava-input"
             :placeholder="intf.name"
-            :title="intf.description ?? intf.name"
+            :title="intf?.description"
             :tabindex="intf.tabIndex"
             :style="styles"
             v-click-outside="leaveEditMode"

@@ -20,11 +20,13 @@ SPDX-License-Identifier: Apache-2.0
                 borderRadius: intf.readonly ? 'var(--baklava-control-border-radius)' : null,
                 cursor: intf.readonly ? 'default' : null,
             }"
+            :title="intf?.description"
+            :placeholder="intf?.name"
             @click="enterEditMode"
             @keydown.enter="enterEditMode"
             :tabindex="intf.tabIndex"
         >
-            <div class="__label" :title="intf.description ?? intf.name">
+            <div class="__label">
                 {{ intf.name }}
             </div>
             <div class="__value">
@@ -38,6 +40,8 @@ SPDX-License-Identifier: Apache-2.0
                 type="number"
                 class="baklava-input"
                 :class="{ '--invalid': invalid }"
+                :title="intf?.description"
+                :placeholder="intf?.name"
                 style="text-align: right"
                 @blur="leaveEditMode"
                 @keydown.enter="leaveEditMode"

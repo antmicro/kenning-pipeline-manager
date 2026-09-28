@@ -7,7 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 <template>
     <button
         class="baklava-button --block"
-        :title="intf.description ?? intf.name"
+        :title="intf?.description"
+        :placeholder="intf?.name"
         @click="onClick"
         :tabindex="intf.tabIndex"
     >

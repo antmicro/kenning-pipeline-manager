@@ -6,14 +6,15 @@ SPDX-License-Identifier: Apache-2.0
 
 <template>
     <div>
-        <div class="__label">
+        <div class="__label" :title="intf?.description">
             {{ intf.name }}:
         </div>
         <div
             ref="el"
             class="baklava-select"
             :class="{ '--open': open }"
-            :title="intf.description ?? intf.name" @click="open = !open"
+            :title="intf?.description" @click="open = !open"
+            :placeholder="intf?.name"
             @keydown.enter="open = !open"
             :tabindex="intf.tabIndex"
         >

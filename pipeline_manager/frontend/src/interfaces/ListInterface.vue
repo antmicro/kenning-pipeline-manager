@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 
 <template>
     <div>
-        <div class="__label">
+        <div class="__label" :title="intf?.description">
             {{ intf.name }}:
         </div>
         <input
@@ -14,7 +14,7 @@ SPDX-License-Identifier: Apache-2.0
             type="text"
             class="baklava-input"
             :placeholder="intf.name"
-            :title="intf.description ?? intf.name"
+            :title="intf?.description"
             :tabindex="intf.tabIndex"
             :disabled="intf.readonly"
         />
