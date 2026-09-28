@@ -98,6 +98,10 @@
                                         "null"
                                     ]
                                 },
+                                "description": {
+                                    "description": "A brief description of provided property displayed in a tooltip",
+                                    "type": "string"
+                                },
                                 "externalName": {
                                     "description": "Name of the external property displayed in the node",
                                     "type": [
