@@ -249,6 +249,7 @@ export function newProperty(p) {
         intf.type = propType;
         intf.default = propDef;
         intf.hideOnDefault = p.hideOnDefault;
+        intf.description = p.description;
         if (p.inherited !== undefined) {
             intf.inherited = p.inherited;
         }
