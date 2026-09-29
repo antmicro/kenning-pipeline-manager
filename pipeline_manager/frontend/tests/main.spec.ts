@@ -124,6 +124,7 @@ test('show context menu with URLs button and click it', async ({ page }) => {
     // Click custom link and make sure no error is raised
     await menu.getByText('Renodepedia').click();
 });
+
 test('test custom context menu visibility, with disconnected backend', async ({ page }) => {
     // Load a website.
     await page.goto(getUrl());
@@ -136,6 +137,7 @@ test('test custom context menu visibility, with disconnected backend', async ({ 
     // When backend is disconnected it should not be visible
     expect(nodeInfo).not.toBeVisible();
 });
+
 test('check metadata override', async ({ page }) => {
     // Load a website.
     await page.goto(getUrl());
@@ -272,4 +274,17 @@ test('connection is redrawn when a property above the connected interface is hid
             message: 'The connection was not redrawn after the property was hidden.',
         })
         .toBeLessThan(5);
+});
+
+test('check node\'s property description', async ({ page }) => {
+    // Load a website and wait until nodes are loaded.
+    await page.goto(getUrl());
+    await page.waitForSelector(`#${loadVideoNodeId}`);
+    const node = page.locator(`#${loadVideoNodeId}`);
+
+    const questionMark = node.locator('.baklava-input');
+    await questionMark.hover();
+
+    const description = await questionMark.getAttribute('title');
+    expect(description).toBe('Path to the file');
 });
