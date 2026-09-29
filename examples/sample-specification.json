@@ -7,7 +7,7 @@
             "layer": "filesystem",
             "category": "Filesystem",
             "properties": [
-                {"name": "filename", "type": "text", "default": ""}
+                {"name": "filename", "type": "text", "default": "", "description": "Path to the file"}
             ]
         },
         {
@@ -30,8 +30,8 @@
             "layer": "filesystem",
             "category": "Filesystem",
             "properties": [
-                {"name": "Folder name", "type": "text", "default": ""},
-                {"name": "Name prefix", "type": "text", "default": ""}
+                {"name": "Folder name", "type": "text", "default": "", "description": "Name of the target folder"},
+                {"name": "Name prefix", "type": "text", "default": "", "description": "Prefix of the output file"}
             ],
             "interfaces": [
                 {"name": "color", "type": "Image", "direction": "input"},
@@ -43,7 +43,7 @@
             "name": "SaveFrame",
             "extends": ["Filesystem-base"],
             "properties": [
-                {"name": "Frame number", "type": "integer", "default": 0, "hideOnDefault": true}
+                {"name": "Frame number", "type": "integer", "default": 0, "hideOnDefault": true, "description": "A number of frame to be saved"}
             ],
             "interfaces": [
                 {"name": "color", "type": "Image", "direction": "input"},
@@ -56,9 +56,9 @@
             "layer": "kernel",
             "category": "Generators",
             "properties": [
-                {"name": "size", "type": "integer", "default": 5},
-                {"name": "sigma", "type": "number", "default": 1.0},
-                {"name": "tags", "type": "list", "dtype": "string", "default": []}
+                {"name": "size", "type": "integer", "default": 5, "description": "Size of the kernel"},
+                {"name": "sigma", "type": "number", "default": 1.0, "description": "Standard deviation"},
+                {"name": "tags", "type": "list", "dtype": "string", "default": [], "description": "Additional configuration tags"}
             ],
             "contextMenuActions": [
                 {
@@ -77,7 +77,7 @@
             "layer": "kernel",
             "category": "Generators",
             "properties": [
-                {"name": "size", "type": "integer", "default": 3}
+                {"name": "size", "type": "integer", "default": 3, "description": "Size of the kernel"}
             ],
             "interfaces": [
                 {"name": "Horizontal edge kernel", "type": "Image", "direction": "output"},
@@ -91,12 +91,13 @@
             "layer": "kernel",
             "category": "Generators",
             "properties": [
-                {"name": "size", "type": "integer", "default": 5},
+                {"name": "size", "type": "integer", "default": 5, "description": "Size of the kernel"},
                 {
                     "name": "shape",
                     "type": "select",
                     "values": ["Rectangle", "Cross", "Ellipse"],
-                    "default": "Cross"
+                    "default": "Cross",
+                    "description": "Shape of the kernel"
                 }
             ],
             "interfaces": [{"name": "kernel", "type": "BinaryImage", "direction": "output"}],
@@ -122,19 +123,21 @@
         {
             "name": "Filter2D",
             "extends": ["Color images"],
-            "description": "Node that applies a *2D* filter.",
+            "description": "Node that applies a *2D* filter",
             "properties": [
-                {"name": "iterations", "type": "integer", "default": 1},
+                {"name": "iterations", "type": "integer", "default": 1, "description": "Number of iterations to use"},
                 {
                     "name": "border type",
                     "type": "select",
                     "values": ["constant", "replicate", "wrap", "reflect"],
-                    "default": "constant"
+                    "default": "constant",
+                    "description": "Type of border behaviour"
                 },
                 {
                     "name": "Wiki",
                     "type": "button-url",
-                    "default": "https://en.wikipedia.org/wiki/Two-dimensional_filter"
+                    "default": "https://en.wikipedia.org/wiki/Two-dimensional_filter",
+                    "description": "A link to wiki article about 2D filter"
                 }
             ],
             "contextMenuActions": [
@@ -157,12 +160,13 @@
                 {"name": "input 1", "type": "Image", "direction": "input", "override": true}
             ],
             "properties": [
-                {"name": "threshold_value", "type": "integer", "default": 1},
+                {"name": "threshold_value", "type": "integer", "default": 1, "description": "A threshold value used by the filter"},
                 {
                     "name": "threshold_type",
                     "type": "select",
                     "values": ["Binary", "Truncate", "Otsu"],
-                    "default": "constant"
+                    "default": "constant",
+                    "description": "A type of used threshold"
                 }
             ],
             "color": "#073400"
@@ -172,8 +176,8 @@
             "extends": ["Color images"],
             "category": "Processing/Color images",
             "properties": [
-                {"name": "sigma", "type": "text", "default": "1.4"},
-                {"name": "kernel size", "type": "integer", "default": 3}
+                {"name": "sigma", "type": "text", "default": "1.4", "description": "Standard deviation"},
+                {"name": "kernel size", "type": "integer", "default": 3, "description": "A size of the used kernel"}
             ],
             "color": "#9e1fda"
         },
@@ -182,7 +186,7 @@
             "extends": ["Color images"],
             "category": "Processing/Color images",
             "properties": [
-                {"name": "Scaling factor", "type": "text", "default": "1.75"}
+                {"name": "Scaling factor", "type": "text", "default": "1.75", "description": "Scaling factor appleied to the input image"}
             ],
             "color": "#650b90"
         },
@@ -225,19 +229,21 @@
             "category": "Processing/Binary images",
             "properties": [
                 {
-                    "name": "Enable operations", "type": "bool", "default": true, "group": [
+                    "name": "Enable operations", "type": "bool", "default": true, "description": "It allows to disable operations completely", "group": [
                         {"name": "iterations", "type": "integer", "default": 1},
                         {
                             "name": "border type",
                             "type": "select",
                             "values": ["constant", "replicate", "wrap", "reflect"],
-                            "default": "constant"
+                            "default": "constant",
+                            "description": "Border type to use"
                         },
                         {
                             "name": "operation type",
                             "type": "select",
                             "values": ["dilation", "erosion", "closing", "opening"],
-                            "default": "dilation"
+                            "default": "dilation",
+                            "description": "Type of used operation"
                         }
                     ]
                 }
@@ -252,7 +258,7 @@
             "extends": ["Color images"],
             "category": "Processing/Color images",
             "properties": [
-                {"name": "color", "type": "hex", "default": "0xFFFF", "min": "0xFF"}
+                {"name": "color", "type": "hex", "default": "0xFFFF", "min": "0xFF", "description": "Color to remove"}
             ],
             "color": "#850ebd"
         },
@@ -260,7 +266,7 @@
             "name": "Comment",
             "category": "Other",
             "properties": [
-                {"name": "comment", "type": "multiline", "default": "Write a comment here in Markdown format"}
+                {"name": "comment", "type": "multiline", "default": "Write a comment here in Markdown format", "description": "Comment to show"}
             ]
         }
     ],
