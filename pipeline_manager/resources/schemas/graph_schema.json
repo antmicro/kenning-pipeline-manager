@@ -336,6 +336,10 @@
                             ],
                             "additionalProperties": false
                         }
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Description of connection"
                     }
                 },
                 "required": [

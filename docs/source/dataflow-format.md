@@ -235,6 +235,7 @@ It has three attributes:
 * `from` - the connection's output interface id
 * `to` - the connection's input interface id.
 * `anchors` - optional list of [Anchor](#anchor) objects.
+* `description` - optional human-readable description of the connection.
 
 ##### Anchor
 
