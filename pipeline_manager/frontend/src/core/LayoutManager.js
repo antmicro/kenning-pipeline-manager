@@ -24,6 +24,7 @@
 import CytoscapeLayoutEngine from './layoutEngines/cytoscapeEngine.js';
 import NoLayoutAlgorithm from './layoutEngines/noLayoutEngine.js';
 import D3Engine from './layoutEngines/d3Engine.js';
+import FlowEngine from './layoutEngines/flowEngine.js';
 
 /* eslint-disable no-param-reassign */
 function dataflowToGraph(dataflow) {
@@ -78,6 +79,7 @@ export default class LayoutManager {
         NoLayout: new NoLayoutAlgorithm(),
         CytoscapeEngine: new CytoscapeLayoutEngine(),
         D3Engine: new D3Engine(),
+        FlowEngine: new FlowEngine(),
     };
 
     constructor() {
