@@ -60,14 +60,74 @@ function calculateLayers(sorted, parentsMap) {
     return [layers, assigned];
 }
 
-function addDummyNodes(layers, assigned, graph) {
+function addDummyNodes(layers, assigned, graph, adj) {
     graph.connections.forEach((con) => {
         if (assigned.get(con.from) - assigned.get(con.to) > 1) {
             for (let i = assigned.get(con.to) + 1; i < assigned.get(con.from); i += 1) {
-                layers[i].push(`dummy:${con.from}:${con.to}`);
+                const dummyName = `dummy:${con.from}:${con.to}:${i}`;
+                const dummyNamePrev = `dummy:${con.from}:${con.to}:${i - 1}`;
+                if (i === assigned.get(con.to) + 1) {
+                    adj.set(dummyName, [con.to]);
+                } else if (assigned.get(con.from) - assigned.get(con.to) > 2) {
+                    adj.set(dummyName, [dummyNamePrev]);
+                }
+                if (i === assigned.get(con.from) - 1) {
+                    adj.get(con.from).push(dummyName);
+                }
+                layers[i].push(dummyName);
             }
         }
     });
+}
+
+function computeCenters(layerSource, layerNodes, adj) {
+    const centers = new Map();
+    layerNodes.forEach((nodeId) => {
+        let conCounter = 0;
+        let posSum = 0;
+        let pos = -1;
+        layerSource.forEach((sourceId) => {
+            pos += 1;
+            if (adj.get(sourceId)?.includes(nodeId) || adj.get(nodeId)?.includes(sourceId)) {
+                conCounter += 1;
+                posSum += pos;
+            }
+        });
+        if (conCounter !== 0) {
+            centers.set(nodeId, posSum / conCounter);
+        }
+    });
+    return centers;
+}
+
+function sortLayersUsingCenters(layers, adj) {
+    for (let i = layers.length - 2; i >= 0; i -= 1) {
+        const centers = computeCenters(layers[i + 1], layers[i], adj);
+        layers[i].sort((a, b) => centers.get(a) - centers.get(b));
+    }
+}
+
+function assignDesiredPositionsInLayer(layerSource, layerNodes, adj) {
+
+}
+
+function computePostitionsOfNodes(layers, adj, graph) {
+    const dummyNodeHeight = 100;
+    const nodeMarginVertical = 20;
+    const nodeMarginHorizontal = 30;
+    const positions = new Map();
+
+    for (let i = 0; i < layers.length; i += 1) {
+        let currentPos = 0;
+        if (i === 0) {
+            layers[i].forEach((nodeId) => {
+                positions.set(nodeId, { x: 0, y: currentPos });
+                currentPos += graph.nodes.find((n) => n.id === nodeId).height + nodeMarginVertical;
+            });
+            continue;
+        }
+        const desiredPositions = assignDesiredPositionsInLayer(layers[i - 1], layers[i], adj);
+    }
 }
 
 export default class FlowEngine extends BaseLayoutEngine {
@@ -77,6 +137,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }
+        console.log(graph);
         const adj = new Map();
         graph.nodes.forEach((node) => {
             adj.set(node.id, []);
@@ -89,8 +150,14 @@ export default class FlowEngine extends BaseLayoutEngine {
         sorted.reverse();
         const [layers, assigned] = calculateLayers(sorted, adj);
 
-        addDummyNodes(layers, assigned, graph);
+        addDummyNodes(layers, assigned, graph, adj);
         layers.reverse();
+        console.log(layers[10], layers[11], computeCenters(layers[10], layers[11], adj));
+        const layersOrig = structuredClone(layers);
+        console.log('layers before sorting:', layers);
+        sortLayersUsingCenters(layers, adj);
+        console.log('layers after sorting:', layers, layersOrig === layers);
+
         // console.log(layers, assigned);
         return graph;
     }
