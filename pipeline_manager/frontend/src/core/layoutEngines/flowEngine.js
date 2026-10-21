@@ -36,7 +36,7 @@ function topoSort(adj) {
         });
     }
 
-    return res;
+    return [res, indegree];
 }
 
 function calculateLayers(sorted, parentsMap) {
@@ -107,27 +107,61 @@ function sortLayersUsingCenters(layers, adj) {
     }
 }
 
-function assignDesiredPositionsInLayer(layerSource, layerNodes, adj) {
-
+function assignDesiredPositionsInLayer(layerSource, layerNodes, adj, positions) {
+    // TODO
 }
 
-function computePostitionsOfNodes(layers, adj, graph) {
+function assignFinalPosition(nodeId, positionsInLayer, graph, horizontalPosition) {
+    // TODO
+}
+
+function computePostitionsOfNodes(layers, adj, graph, indegree) {
     const dummyNodeHeight = 100;
     const nodeMarginVertical = 20;
     const nodeMarginHorizontal = 30;
-    const positions = new Map();
+
+    let positions = new Map();
+
+    let horizontalPosition = 0;
 
     for (let i = 0; i < layers.length; i += 1) {
-        let currentPos = 0;
         if (i === 0) {
+            let currentPos = 0;
             layers[i].forEach((nodeId) => {
                 positions.set(nodeId, { x: 0, y: currentPos });
                 currentPos += graph.nodes.find((n) => n.id === nodeId).height + nodeMarginVertical;
             });
             continue;
         }
+
+        const positionsInLayer = new Map();
         const desiredPositions = assignDesiredPositionsInLayer(layers[i - 1], layers[i], adj);
+
+        const dummies = layers[i].filter((id) => id.startsWith('dummy:'));
+        const normal = layers[i].filter((id) => !id.startsWith('dummy:'));
+        normal.sort((a, b) => indegree(b) - indegree(a));
+
+        dummies.forEach((dummy) => {
+            assignFinalPosition(dummy, positionsInLayer, graph, horizontalPosition);
+        });
+        normal.forEach((nodeId) => {
+            assignFinalPosition(nodeId, positionsInLayer, graph, horizontalPosition);
+        });
+
+        const tempMap = [...positions, ...positionsInLayer];
+        positions = tempMap;
+
+        let maxWidth = 0;
+        layers[i].forEach((nodeId) => {
+            const { width } = graph.nodes.find((n) => n.id === nodeId);
+            if (width > maxWidth) {
+                maxWidth = width;
+            }
+        });
+        horizontalPosition += maxWidth + nodeMarginHorizontal;
     }
+
+    return positions;
 }
 
 export default class FlowEngine extends BaseLayoutEngine {
@@ -146,7 +180,7 @@ export default class FlowEngine extends BaseLayoutEngine {
             adj.get(con.from).push(con.to);
         });
 
-        const sorted = topoSort(adj);
+        const [sorted, indegree] = topoSort(adj);
         sorted.reverse();
         const [layers, assigned] = calculateLayers(sorted, adj);
 
@@ -157,7 +191,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         console.log('layers before sorting:', layers);
         sortLayersUsingCenters(layers, adj);
         console.log('layers after sorting:', layers, layersOrig === layers);
-
+        const positions = computePostitionsOfNodes(layers, adj, graph, indegree);
         // console.log(layers, assigned);
         return graph;
     }
