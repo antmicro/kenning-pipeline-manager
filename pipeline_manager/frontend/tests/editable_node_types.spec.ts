@@ -149,6 +149,123 @@ test('check node resize with long title', async ({ page }) => {
     expect(nodeBox.width >= titleBox.width).toBeTruthy();
 });
 
+test('check resize with long title of node with icon', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+
+    const specification = {
+        metadata: {
+            connectionStyle: 'orthogonal',
+            icons: {
+                designer: 'https://verks.ai/',
+                'designer-media-icon': 'https://raw.githubusercontent.com/antmicro/designer-media-files/main/',
+                'gh-antmicro': 'https://raw.githubusercontent.com/antmicro/',
+                'hw-icon': 'https://openhardware.antmicro.com',
+                renodepedia: 'https://renodepedia.renode.io/board_images/',
+            },
+            twoColumn: true,
+        },
+        nodes: [
+            {
+                category: 'SoMs',
+                icon: {
+                    'hw-icon': '/imported/components/mitysom-a5e-mini/previews/isoT_thumbnail_64x64.webp',
+                },
+                interfaces: [
+                    {
+                        direction: 'inout',
+                        maxConnectionsCount: -1,
+                        name: 'mitysom_interface',
+                        side: 'left',
+                    },
+                ],
+                name: 'Node A',
+            },
+        ],
+        version: '20250623.14',
+        graphs: [],
+    };
+
+    const dataflow = {
+        graphs: [
+            {
+                id: '5c34eeb5-e11f-4363-bda1-7561d4e31546',
+                name: 'Example of a graph with component icons in titles',
+                nodes: [
+                    {
+                        id: '882e1e98-37a4-4698-8c07-cd65df516fd6',
+                        position: {
+                            x: 1926,
+                            y: 319,
+                        },
+                        width: 0,
+                        twoColumn: true,
+                        interfaces: [
+                            {
+                                id: '866600b6-4855-4840-bcb1-86897a4d5887',
+                                direction: 'inout',
+                                name: 'mitysom_interface',
+                                side: 'left',
+                                sidePosition: 0,
+                                hidden: false,
+                            },
+                        ],
+                        properties: [],
+                        enabledInterfaceGroups: [],
+                        views: [],
+                        name: 'Node A',
+                        instanceName: 'Node A',
+                    },
+                ],
+                groups: [],
+                connections: [],
+            },
+        ],
+        entryGraph: '5c34eeb5-e11f-4363-bda1-7561d4e31546',
+        version: '20250623.14',
+        metadata: {
+            styles: {
+                __edited: {
+                    pill: {
+                        color: '#CECECE',
+                        text: 'Custom',
+                    },
+                },
+                __new: {
+                    pill: {
+                        color: '#CECECE',
+                        text: 'Custom',
+                    },
+                },
+            },
+        },
+    };
+
+    const specificationPath = testInfo.outputPath('sample-components-specification.json');
+    const dataflowPath = testInfo.outputPath('sample-components-dataflow.json');
+
+    await fs.writeFile(specificationPath, JSON.stringify(specification, null, 4));
+    await fs.writeFile(dataflowPath, JSON.stringify(dataflow, null, 4));
+
+    const fileChooserSpec = await openFileChooser(page, 'specification');
+    await fileChooserSpec.setFiles(specificationPath);
+
+    const fileChooserDataflow = await openFileChooser(page, 'dataflow');
+    await fileChooserDataflow.setFiles(dataflowPath);
+
+    await openNodePalette(page);
+    await addNode(page, 'SoMs', 'Node A', 750, 80);
+    const node = getNode(page, 'Node A').last();
+
+    await node.locator('.__title').click({ button: 'right' });
+    await page.getByText('Rename').click();
+    await node.locator('.__title .baklava-input').first().fill('Lorem ipsum dolor sit amet consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua');
+    await page.keyboard.press('Enter');
+
+    const titleBox = await node.locator('.__title .__title-label').boundingBox();
+    const nodeBox = await node.boundingBox();
+    expect(nodeBox.width >= titleBox.width).toBeTruthy();
+});
+
 test('add interface to custom node in specification with "include" keyword', async ({ page }, testInfo) => {
     await page.goto(getUrl());
     await loadIncludeSpecification(page, testInfo);
