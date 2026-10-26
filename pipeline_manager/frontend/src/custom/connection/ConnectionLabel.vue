@@ -19,6 +19,7 @@ Component defining connection label containing its description
         <textarea
             xmlns="http://www.w3.org/1999/xhtml"
             :id="textAreaId"
+            class="description-label"
         />
     </foreignObject>
     <g v-else @dblclick.stop="startEditing">
