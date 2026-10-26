@@ -17,9 +17,12 @@ Component defining connection label containing its description
         :height="labelHeight"
     >
         <textarea
+            ref="descriptionInput"
             xmlns="http://www.w3.org/1999/xhtml"
             :id="textAreaId"
-            class="description-label"
+            class="description-label description-textarea"
+            :value="connection.description ?? ''"
+            @blur="endEditing"
         />
     </foreignObject>
     <g v-else @dblclick.stop="startEditing">
@@ -30,16 +33,17 @@ Component defining connection label containing its description
             :height="labelHeight"
             :rx="rx"
             fill="#333"
+            class="description-label"
         />
         <text
-            :x="labelPosition.x + labelPaddingX"
-            :y="labelPosition.y + 0.9 * labelFontSize + labelPaddingY"
-            fill="white"
             v-for="(line, lineIndex) in labelLines"
             :key="lineIndex"
+            :x="labelPosition.x + labelPaddingX"
+            :y="labelPosition.y + 0.9 * labelFontSize + labelPaddingY"
             :dy="lineIndex * lineHeight"
             :font-size="labelFontSize"
             :font-family="labelFontFamily"
+            fill="white"
         >
             {{ line }}
         </text>
@@ -48,7 +52,7 @@ Component defining connection label containing its description
 
 <script>
 import {
-    defineComponent, computed, useId, ref,
+    defineComponent, computed, useId, ref, nextTick,
 } from 'vue';
 
 export default defineComponent({
@@ -66,7 +70,21 @@ export default defineComponent({
             (props.connection?.description ?? '').split('\n'),
         );
 
-        const isEditing = ref(true);
+        const isEditing = ref(false);
+        const descriptionInput = ref(null);
+
+        const startEditing = async () => {
+            isEditing.value = true;
+
+            await nextTick();
+
+            descriptionInput.value?.focus();
+        };
+
+        const endEditing = () => {
+            isEditing.value = false;
+        };
+
         const textAreaId = useId();
 
         const labelFontFamily = 'Montserrat';
@@ -136,6 +154,9 @@ export default defineComponent({
             rx,
             isEditing,
             textAreaId,
+            descriptionInput,
+            startEditing,
+            endEditing,
         };
     },
 });
