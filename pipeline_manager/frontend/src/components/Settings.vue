@@ -89,6 +89,18 @@ export default {
             return option;
         });
 
+        const showConnectionDescriptions = computed(() => {
+            const option = new CheckboxInterface(
+                'Show descriptions of connections',
+                props.viewModel.connectionRenderer.visibleDescriptions,
+            );
+            option.events.setValue.subscribe(this, (v) => {
+                props.viewModel.connectionRenderer.visibleDescriptions = v; // eslint-disable-line vue/no-mutating-props,max-len,no-param-reassign
+                metadataChanged('visibleDescriptions', v);
+            });
+            return option;
+        });
+
         const editableNodeTypes = computed(() => {
             const option = new CheckboxInterface(
                 'Modify node types',
@@ -402,6 +414,7 @@ export default {
                 showIds.value,
                 showHiddenProperties.value,
                 squashEmptySpace.value,
+                showConnectionDescriptions.value,
                 removeEmptySubgraphs.value,
             );
             if (props.viewModel.settings.toggleableEditableTypes) {

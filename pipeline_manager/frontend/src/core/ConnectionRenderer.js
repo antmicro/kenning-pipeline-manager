@@ -175,6 +175,8 @@ export default class ConnectionRenderer {
 
     alignInterfaceSides = false;
 
+    visibleDescriptions = true;
+
     shiftDistance = 15;
 
     aStarCache = new Map();
