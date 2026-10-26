@@ -55,8 +55,15 @@
     z-index: 1;
 }
 
-textarea.description-label {
+.description-label {
     pointer-events: all !important;
+}
+
+.description-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    resize: none;
 }
 
 .node-container {
