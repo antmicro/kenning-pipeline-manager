@@ -23,6 +23,7 @@ Component defining connection label containing its description
             class="description-label description-textarea"
             :value="connection.description ?? ''"
             @blur="endEditing"
+            @keydown.esc="endEditing"
         />
     </foreignObject>
     <g v-else @dblclick.stop="startEditing">
