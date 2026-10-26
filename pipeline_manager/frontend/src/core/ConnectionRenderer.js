@@ -1737,21 +1737,28 @@ export default class ConnectionRenderer {
                 // S connection
                 const nodeOverlap = nc.x1 > nc.x2;
                 if ((differentLevels && minTurnDistanceViolated) || nodeOverlap) {
-                    const firstTurn = nc.x1 + this.minMargin +
-                        (shift / maxShift) * minTurnDistance;
-                    const lastTurn = nc.x2 - this.minMargin +
-                        (shift / maxShift - 1) * minTurnDistance;
-                    return `M ${nc.x1} ${nc.y1}
-                    H ${firstTurn}
-                    V ${(nc.y1 + nc.y2) / 2}
-                    H ${lastTurn}
-                    V ${nc.y2}
-                    H ${nc.x2}`;
+                    const firstTurn =
+                        nc.x1 + this.minMargin + (shift / maxShift) * minTurnDistance;
+                    const lastTurn =
+                        nc.x2 - this.minMargin + (shift / maxShift - 1) * minTurnDistance;
+                    return [
+                        { x: nc.x1, y: nc.y1 },
+                        { x: firstTurn, y: nc.y1 },
+                        { x: firstTurn, y: (nc.y1 + nc.y2) / 2 },
+                        { x: lastTurn, y: (nc.y1 + nc.y2) / 2 },
+                        { x: lastTurn, y: nc.y2 },
+                        { x: nc.x2, y: nc.y2 },
+                    ];
                 }
 
                 // Z connection
                 const mid = nc.x1 + this.minMargin + interpolatedShift;
-                return `M ${nc.x1} ${nc.y1} H ${mid} V ${nc.y2} H ${nc.x2}`;
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: mid, y: nc.y1 },
+                    { x: mid, y: nc.y2 },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'right' && nc.to.side === 'bottom') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
@@ -1759,13 +1766,17 @@ export default class ConnectionRenderer {
                 const firstTurn = nc.x1 - nc.x2 > 0 ? nc.x1 + this.minMargin : nc.x2;
                 const lastTurn = nc.y2 + this.minMargin;
 
-                return `M ${nc.x1} ${nc.y1}
-                    H ${firstTurn}
-                    V ${midPointY}
-                    H ${nc.y1 - nc.y2 < 0 ? middlePoint : nc.x2}
-                    V ${lastTurn}
-                    H ${nc.x2}
-                    V ${nc.y2}`;
+                const midPointX = nc.y1 - nc.y2 < 0 ? middlePoint : nc.x2;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: firstTurn, y: nc.y1 },
+                    { x: firstTurn, y: midPointY },
+                    { x: midPointX, y: midPointY },
+                    { x: midPointX, y: lastTurn },
+                    { x: nc.x2, y: lastTurn },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'left' && nc.to.side === 'bottom') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
@@ -1773,13 +1784,17 @@ export default class ConnectionRenderer {
                 const firstTurn = nc.x1 - nc.x2 < 0 ? nc.x1 + this.minMargin : nc.x2;
                 const lastTurn = nc.y2 + this.minMargin;
 
-                return `M ${nc.x1} ${nc.y1}
-                    H ${firstTurn}
-                    V ${midPointY}
-                    H ${nc.y1 - nc.y2 < 0 ? middlePoint : nc.x2}
-                    V ${lastTurn}
-                    H ${nc.x2}
-                    V ${nc.y2}`;
+                const midPointX = nc.y1 - nc.y2 < 0 ? middlePoint : nc.x2;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: firstTurn, y: nc.y1 },
+                    { x: firstTurn, y: midPointY },
+                    { x: midPointX, y: midPointY },
+                    { x: midPointX, y: lastTurn },
+                    { x: nc.x2, y: lastTurn },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'right' && nc.to.side === 'top') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
@@ -1787,13 +1802,17 @@ export default class ConnectionRenderer {
                 const firstTurn = nc.x1 - nc.x2 > 0 ? nc.x1 + this.minMargin : nc.x2;
                 const lastTurn = nc.y2 - this.minMargin;
 
-                return `M ${nc.x1} ${nc.y1}
-                    H ${firstTurn}
-                    V ${midPointY}
-                    H ${nc.y1 - nc.y2 > 0 ? middlePoint : nc.x2}
-                    V ${lastTurn}
-                    H ${nc.x2}
-                    V ${nc.y2}`;
+                const midPointX = nc.y1 - nc.y2 > 0 ? middlePoint : nc.x2;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: firstTurn, y: nc.y1 },
+                    { x: firstTurn, y: midPointY },
+                    { x: midPointX, y: midPointY },
+                    { x: midPointX, y: lastTurn },
+                    { x: nc.x2, y: lastTurn },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'left' && nc.to.side === 'top') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
@@ -1801,59 +1820,97 @@ export default class ConnectionRenderer {
                 const firstTurn = nc.x1 - nc.x2 < 0 ? nc.x1 - this.minMargin : nc.x2;
                 const lastTurn = nc.y2 - this.minMargin;
 
-                return `M ${nc.x1} ${nc.y1}
-                    H ${firstTurn}
-                    V ${midPointY}
-                    H ${nc.y1 - nc.y2 > 0 ? middlePoint : nc.x2}
-                    V ${lastTurn}
-                    H ${nc.x2}
-                    V ${nc.y2}`;
+                const midPointX = nc.y1 - nc.y2 > 0 ? middlePoint : nc.x2;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: firstTurn, y: nc.y1 },
+                    { x: firstTurn, y: midPointY },
+                    { x: midPointX, y: midPointY },
+                    { x: midPointX, y: lastTurn },
+                    { x: nc.x2, y: lastTurn },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'left' && nc.to.side === 'right') {
                 // S connection
                 const nodeOverlap = nc.x2 > nc.x1;
                 if ((differentLevels && minTurnDistanceViolated) || nodeOverlap) {
-                    const firstTurn = nc.x2 + this.minMargin + (shift / maxShift) * minTurnDistance;
-                    const lastTurn = nc.x1 - this.minMargin +
-                        (shift / maxShift - 1) * minTurnDistance;
-                    return `M ${nc.x2} ${nc.y2}
-                    H ${firstTurn}
-                    V ${(nc.y1 + nc.y2) / 2}
-                    H ${lastTurn}
-                    V ${nc.y1}
-                    H ${nc.x1}`;
+                    const firstTurn =
+                        nc.x2 + this.minMargin + (shift / maxShift) * minTurnDistance;
+                    const lastTurn =
+                        nc.x1 - this.minMargin + (shift / maxShift - 1) * minTurnDistance;
+
+                    return [
+                        { x: nc.x2, y: nc.y2 },
+                        { x: firstTurn, y: nc.y2 },
+                        { x: firstTurn, y: (nc.y1 + nc.y2) / 2 },
+                        { x: lastTurn, y: (nc.y1 + nc.y2) / 2 },
+                        { x: lastTurn, y: nc.y1 },
+                        { x: nc.x1, y: nc.y1 },
+                    ];
                 }
 
                 // Z connection
                 const mid = nc.x2 + this.minMargin + interpolatedShift;
-                return `M ${nc.x2} ${nc.y2} H ${mid} V ${nc.y1} H ${nc.x1}`;
+                return [
+                    { x: nc.x2, y: nc.y2 },
+                    { x: mid, y: nc.y2 },
+                    { x: mid, y: nc.y1 },
+                    { x: nc.x1, y: nc.y1 },
+                ];
             }
             if (nc.from.side === 'right' && nc.to.side === 'right') {
-                return `M ${nc.x1} ${nc.y1} H ${
-                    Math.max(nc.x1, nc.x2, middlePoint) + shift + this.minMargin
-                } V ${nc.y2} H ${nc.x2}`;
+                const midPoint = Math.max(nc.x1, nc.x2, middlePoint) + shift + this.minMargin;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: midPoint, y: nc.y1 },
+                    { x: midPoint, y: nc.y2 },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'left' && nc.to.side === 'left') {
-                return `M ${nc.x1} ${nc.y1} H ${
-                    Math.min(nc.x1, nc.x2, middlePoint) - shift - this.minMargin
-                } V ${nc.y2} H ${nc.x2}`;
+                const midPoint = Math.min(nc.x1, nc.x2, middlePoint) - shift - this.minMargin;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: midPoint, y: nc.y1 },
+                    { x: midPoint, y: nc.y2 },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'top' && nc.to.side === 'top') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
 
-                return `M ${nc.x1} ${nc.y1} V ${
-                    Math.min(nc.y1, nc.y2, midPointY) - this.minMargin
-                } H ${nc.x2} V ${nc.y2}`;
+                const midPoint = Math.min(nc.y1, nc.y2, midPointY) - this.minMargin;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: nc.x1, y: midPoint },
+                    { x: nc.x2, y: midPoint },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
             if (nc.from.side === 'bottom' && nc.to.side === 'bottom') {
                 const midPointY = (nc.y1 + nc.y2) / 2;
 
-                return `M ${nc.x1} ${nc.y1} V ${
-                    Math.max(nc.y1, nc.y2, midPointY) + this.minMargin
-                } H ${nc.x2} V ${nc.y2}`;
+                const midPoint = Math.max(nc.y1, nc.y2, midPointY) + this.minMargin;
+
+                return [
+                    { x: nc.x1, y: nc.y1 },
+                    { x: nc.x1, y: midPoint },
+                    { x: nc.x2, y: midPoint },
+                    { x: nc.x2, y: nc.y2 },
+                ];
             }
         }
-        return `M ${nc.x1} ${nc.y1} H ${middlePoint} V ${nc.y2} H ${nc.x2}`;
+        return [
+            { x: nc.x1, y: nc.y1 },
+            { x: middlePoint, y: nc.y1 },
+            { x: middlePoint, y: nc.y2 },
+            { x: nc.x2, y: nc.y2 },
+        ];
     }
 
     alternativeOrthogonalRenderLoopback(x1, y1, x2, y2, connection) {
