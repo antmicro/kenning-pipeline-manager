@@ -38,6 +38,17 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 />
             </template>
         </template>
+        <template v-if="connection?.description && visibleDescriptions">
+            <ConnectionLabel
+                :connection="connection"
+                :connectionStyle="connectionRenderStyle"
+                :unparsedPath="newD"
+                :x1="x1"
+                :y1="y1"
+                :x2="x2"
+                :y2="y2"
+            />
+        </template>
     </g>
     <g
         v-else
@@ -47,6 +58,17 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
     >
         <path :d="parsedNewD" class="connection-wrapper baklava-connection"></path>
         <path :d="parsedNewD" class="baklava-connection" :class="cssClasses" :style="style"></path>
+        <template v-if="connection?.description && visibleDescriptions">
+            <ConnectionLabel
+                :connection="connection"
+                :connectionStyle="connectionRenderStyle"
+                :unparsedPath="newD"
+                :x1="x1"
+                :y1="y1"
+                :x2="x2"
+                :y2="y2"
+            />
+        </template>
     </g>
 </template>
 
@@ -61,6 +83,7 @@ import EditorManager from '../../core/EditorManager';
 import {
     startTransaction, commitTransaction,
 } from '../../core/History.ts';
+import ConnectionLabel from './ConnectionLabel.vue';
 
 /* eslint-disable vue/no-mutating-props,no-param-reassign */
 export default defineComponent({
@@ -71,7 +94,7 @@ export default defineComponent({
         draggedNode: { required: true },
         hover: { default: false },
     },
-    components: { Anchor },
+    components: { Anchor, ConnectionLabel },
     setup(props) {
         const { classes } = Components.Connection.setup(props);
         const { graph } = useGraph();
@@ -179,7 +202,14 @@ export default defineComponent({
                 props.connection,
                 props.draggedNode,
             ),
+        );
 
+        const connectionRenderStyle = computed(
+            () => viewModel.value.connectionRenderer.style,
+        );
+
+        const visibleDescriptions = computed(
+            () => viewModel.value.connectionRenderer.visibleDescriptions,
         );
 
         const parsedNewD = computed(() => {
@@ -212,6 +242,9 @@ export default defineComponent({
             hasAnchors,
             removeAnchor,
             editorManager,
+            connectionRenderStyle,
+            newD,
+            visibleDescriptions,
         };
     },
 });
