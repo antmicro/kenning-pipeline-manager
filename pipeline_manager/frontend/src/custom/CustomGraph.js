@@ -786,6 +786,8 @@ export default function createPipelineManagerGraph(graph) {
                         checkConnectionResult.dummyConnection.to,
                     );
 
+                    conn.description = c?.description;
+
                     if (c.anchors?.some((anchor) => !anchor.index)) {
                         // legacy anchors
                         c.anchors?.forEach((anchor, index) => {
