@@ -108,7 +108,7 @@ export default defineComponent({
             if (!context) return 0;
 
             return Math.max(
-                0,
+                50, // minimal width of the ConnectionLabel
                 ...labelLines.value.map((line) => context.measureText(line).width),
             ) + 2 * labelPaddingX;
         });
