@@ -38,7 +38,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 />
             </template>
         </template>
-        <template v-if="connection?.description && visibleDescriptions">
+        <g v-show="connection?.description && visibleDescriptions">
             <ConnectionLabel
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
@@ -48,7 +48,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :x2="x2"
                 :y2="y2"
             />
-        </template>
+        </g>
     </g>
     <g
         v-else
@@ -58,7 +58,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
     >
         <path :d="parsedNewD" class="connection-wrapper baklava-connection"></path>
         <path :d="parsedNewD" class="baklava-connection" :class="cssClasses" :style="style"></path>
-        <template v-if="connection?.description && visibleDescriptions">
+        <g v-show="connection?.description && visibleDescriptions">
             <ConnectionLabel
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
@@ -68,7 +68,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :x2="x2"
                 :y2="y2"
             />
-        </template>
+        </g>
     </g>
 </template>
 
