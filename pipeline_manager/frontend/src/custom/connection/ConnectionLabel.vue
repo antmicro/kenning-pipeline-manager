@@ -18,10 +18,10 @@ Component defining connection label containing its description
     >
         <textarea
             ref="descriptionInput"
+            v-model="editedDescription"
             xmlns="http://www.w3.org/1999/xhtml"
             :id="textAreaId"
             class="description-label description-textarea"
-            :value="connection.description ?? ''"
             @blur="endEditing"
             @keydown.esc="endEditing"
         />
@@ -67,8 +67,10 @@ export default defineComponent({
         y2: { required: true, type: Number },
     },
     setup(props) {
+        const editedDescription = ref(props.connection?.description ?? '');
+
         const labelLines = computed(() =>
-            (props.connection?.description ?? '').split('\n'),
+            (editedDescription.value ?? '').split('\n'),
         );
 
         const isEditing = ref(false);
@@ -156,6 +158,7 @@ export default defineComponent({
             isEditing,
             textAreaId,
             descriptionInput,
+            editedDescription,
             startEditing,
             endEditing,
         };
