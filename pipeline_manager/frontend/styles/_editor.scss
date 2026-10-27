@@ -66,6 +66,12 @@
     resize: none;
     background-color: #333;
     color: white;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* older Internet Explorer */
+}
+
+.description-textarea::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
 }
 
 .node-container {
