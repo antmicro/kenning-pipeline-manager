@@ -289,6 +289,7 @@ class ConnectionStep extends Step {
             (<any>graph.value).addAnchor(anchor, conn, anchor.index);
         });
         conn.id = this.conn.id;
+        conn.description = this.conn.description;
 
         [from, to].forEach((intf: any) => {
             if (toRaw(intf).isCompositeSub === true) {
