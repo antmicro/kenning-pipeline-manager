@@ -183,6 +183,40 @@ async function removeConnection(page: Page, inputInterface: Locator) {
     );
 }
 
+test('test history by checking connection description', async ({ page }) => {
+    await loadWebsite(page, loadVideoNodeId);
+    await loadSpecification(page, "sample-specification.json");
+    await loadDataflow(page, "sample-dataflow.json");
+
+    const outputPort = page.locator(`#${loadVideoNodeId} .__content .__interfaces .__outputs .__port`);
+    const connections = page.locator('.custom-connections-container > g');
+
+    await expect(connections, {
+        message: 'The initial conditions of presence of six connections are not met.',
+    }).toHaveCount(6);
+
+    // check description
+    const connectionDescription = page.getByText("Connection A");
+    expect(connectionDescription).toBeVisible();
+
+    await removeConnection(page, outputPort);
+    await expect(connections, { message: 'Removing a connection failed.' }).toHaveCount(5);
+    expect(connectionDescription).not.toBeVisible();
+
+    await page.keyboard.press('Control+KeyZ');
+    await expect(connections, {
+        message: 'Undoing the removal of a connection was not successful.',
+    }).toHaveCount(6);
+    expect(connectionDescription).toBeVisible();
+
+    // Redo the removal.
+    await page.keyboard.press('Control+KeyY');
+    await expect(connections, {
+        message: 'Redoing the removal a of a connection was not successful.',
+    }).toHaveCount(5);
+    expect(connectionDescription).not.toBeVisible();
+});
+
 test('test history by removing connection', async ({ page }) => {
     await loadWebsite(page, loadVideoNodeId);
 
