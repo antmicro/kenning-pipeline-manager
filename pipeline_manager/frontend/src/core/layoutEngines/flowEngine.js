@@ -58,19 +58,28 @@ function calculateLayers(sorted, parentsMap) {
     return [layers, assigned];
 }
 
-function addDummyNodes(layers, assigned, graph, adj) {
+function addDummyNodes(layers, assigned, graph, adj, parents) {
     graph.connections.forEach((con) => {
         if (assigned.get(con.from) - assigned.get(con.to) > 1) {
             for (let i = assigned.get(con.to) + 1; i < assigned.get(con.from); i += 1) {
                 const dummyName = `dummy:${con.from}:${con.to}:${i}`;
                 const dummyNamePrev = `dummy:${con.from}:${con.to}:${i - 1}`;
                 if (i === assigned.get(con.to) + 1) {
+                    if(parents !== undefined) {
+                        parents.get(con.to).push(dummyName);
+                    }
                     adj.set(dummyName, [con.to]);
                 } else if (assigned.get(con.from) - assigned.get(con.to) > 2) {
+                    if(parents !== undefined) {
+                        parents.set(dummyNamePrev, [dummyName]);
+                    }
                     adj.set(dummyName, [dummyNamePrev]);
                 }
                 if (i === assigned.get(con.from) - 1) {
                     adj.get(con.from).push(dummyName);
+                    if(parents !== undefined) {
+                        parents.set(dummyName, [con.from]);
+                    }
                 }
                 layers[i].push(dummyName);
             }
@@ -222,6 +231,162 @@ function sugiyamaApproach(graph) {
     return computePostitionsOfNodes(layers, adj, graph);
 }
 
+function pos(layer, nodeId) {
+    return layer.indexOf(nodeId);
+}
+
+
+function markFirstTypeConflicts(parents, layers) {
+    let marked = new Set();
+    for(let i = 1; i < layers.length - 2; ++i) {
+        let k0 = 0, l = 1;
+        for(let l1 = 0; l1 < layers[i+1].length; l1+=1) {
+            if(l1 === layers[i+1].length || (layers[i+1][l1].startsWith("dummy:") && parents.get(layers[i+1][l1])[0].startsWith("dummy:"))) {
+                let k1 = layers[i].length;
+                if(layers[i+1][l1].startsWith("dummy:") && parents.get(layers[i+1][l1])[0].startsWith("dummy:")) {
+                    k1 = pos(layers[i], );
+                }
+                while(l <= l1) {
+                    parents.get(layers[i+1][l1]).forEach((vki) => {
+                        let k = pos(layers[i], parents.get(layers[i+1][l1])[0])
+                        if(k < k0 || k > k1) {
+                            marked.add(vki, layers[i+1][l1]);
+                        }
+                        l+=1;
+                    })
+                }
+                k0 = k1;
+            }
+        }
+        
+    }
+    return marked;
+}
+
+function verticalAlignment(layers, marked, parents) {
+    let root = new Map;
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            root.set(node, node);
+        })
+    });
+    let align = new Map;
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            align.set(node, node);
+        })
+    });
+    for(let i = 0; i < layers.length; i+=1) {
+        let r = 0;
+        let layer = layers[i];
+        for(let k = 0; k < layers[i].length; k+=1) {
+            let vki = layer[k]
+            if(parents.get(vki).length > 0) {
+                let upper = parents.get(vki).sort((a,b) => pos(layers[i-1], a) - pos(layers[i-1], b));
+                let d = parents.get(vki).length;
+                let mv = [Math.floor((d+1)/2), Math.ceil((d+1)/2)];
+                mv.forEach((m) => {
+                    if(align.get(vki) === vki) {
+                        if(!marked.has(upper[m], vki) && r < pos(layers[i-1], upper[m])) {
+                            align[upper[m]] = vki;
+                            root[vki] = root[upper[m]];
+                            align[vki] = root[vki];
+                            r = pos(layers[i-1], upper[m]);
+                        }
+                    }
+                })
+            }
+        }
+    }
+    return {root,align};
+}
+
+function horizontalAlignment(graph, adj, layers, root, align) {
+    let sink = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            sink.set(node, node);
+        })
+    });
+    
+    let shift = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            shift.set(node, Infinity);
+        })
+    });
+    let x = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            x.set(node, undefined);
+        })
+    });
+    function placeBlock(v) {
+        if(x.get(v) === undefined) {
+            x.set(v, 0);
+            let w = v;
+            do {
+                const wLayer = layers.find((l) => l.indexOf(w) !== -1);
+                if(pos(wLayer,w) > 0){
+                    let u = root.get(wLayer[pos(wLayer,w) - 1]);
+                    placeBlock(u);
+                    if(sink.get(v) === v) sink.set(v, sink.get(u));
+                    let delta = 500;
+                    if(sink.get(v) !== sink.get(u)) {
+                        shift.set(sink.get(u), Math.min(shift.get(sink.get(u)), x.get(v) - x.get(u) - delta))
+                    } else {
+                        x.set(v, Math.max(x.get(v), x.get(u) + delta));
+                    }
+                }
+                w = align.get(w);
+            } while(w !== v);
+        }
+    }
+    layers.forEach((layer) => {
+        layer.forEach((v) => {
+            if(root.get(v) === v) {
+                placeBlock(v);
+            }
+        })
+    });
+    layers.forEach((layer) => {
+        layer.forEach((v) => {
+            x.set(v, x.get(root.get(v)));
+            if(shift.get(sink.get(root.get(v))) < Infinity) {
+                x.set(v, x.get(v) + shift.get(sink.get(root.get(v))));
+            }
+        });
+    });
+    return x;
+}
+
+function brandesKopfApproach(graph) {
+    const adj = new Map();
+    const parents = new Map();
+    graph.nodes.forEach((node) => {
+        adj.set(node.id, []);
+        parents.set(node.id, []);
+    });
+    graph.connections.forEach((con) => {
+        adj.get(con.from).push(con.to);
+        parents.get(con.to).push(con.from);
+    });
+    const sorted = topoSort(adj);
+    sorted.reverse();
+    const [layers, assigned] = calculateLayers(sorted, adj);
+    addDummyNodes(layers, assigned, graph, adj, parents);
+    layers.reverse();
+    const conflicts = markFirstTypeConflicts(parents,layers);
+    const {root, align} = verticalAlignment(layers, conflicts, parents);
+    const positionsInLayers = horizontalAlignment(graph,adj, layers, root,align);
+    console.log(positionsInLayers);
+    let positions = new Map();
+    positionsInLayers.forEach((v, k, m) => {
+        positions.set(k, {x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1))*350 , y: v})
+    })
+    return positions;
+}
+
 export default class FlowEngine extends BaseLayoutEngine {
     availableAlgorithms = ['flow'];
 
@@ -230,7 +395,7 @@ export default class FlowEngine extends BaseLayoutEngine {
             return graph;
         }
 
-        const positions = sugiyamaApproach(graph);
+        let positions = brandesKopfApproach(graph);
         return {
             ...graph,
             nodes: graph.nodes.map((node) => ({
