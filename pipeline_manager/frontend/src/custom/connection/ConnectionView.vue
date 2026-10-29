@@ -40,6 +40,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
         </template>
         <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
             <ConnectionLabel
+                ref="connectionLabelRef"
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
                 :unparsedPath="newD"
@@ -62,6 +63,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
         <path :d="parsedNewD" class="baklava-connection" :class="cssClasses" :style="style"></path>
         <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
             <ConnectionLabel
+                ref="connectionLabelRef"
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
                 :unparsedPath="newD"
@@ -115,6 +117,8 @@ export default defineComponent({
             props.connection.to,
         );
 
+        const connectionLabelRef = ref(null);
+
         const cssClasses = computed(() => ({
             ...classes.value,
             '--hover': props.isHighlighted || hover.value,
@@ -133,10 +137,14 @@ export default defineComponent({
 
         const showEmptyDescription = ref(false);
 
-        const onContextMenuConnectionClick = (action) => {
+        const onContextMenuConnectionClick = async (action) => {
             switch (action) {
                 case 'AddDescription':
                     showEmptyDescription.value = true;
+
+                    await nextTick();
+
+                    connectionLabelRef.value?.startEditing();
                     break;
             }
         };
@@ -255,6 +263,7 @@ export default defineComponent({
             showEmptyDescription,
             endEdit,
             connectionDescription,
+            connectionLabelRef,
         };
     },
 });

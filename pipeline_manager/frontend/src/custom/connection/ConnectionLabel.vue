@@ -67,7 +67,7 @@ export default defineComponent({
         y2: { required: true, type: Number },
     },
     emits: ['endEdit'],
-    setup(props, { emit }) {
+    setup(props, { emit, expose }) {
         const editedDescription = ref(props.connection?.description ?? '');
 
         const labelLines = computed(() =>
@@ -89,6 +89,10 @@ export default defineComponent({
             isEditing.value = false;
             emit('endEdit', editedDescription.value);
         };
+
+        expose({
+            startEditing,
+        });
 
         const textAreaId = useId();
 
