@@ -23,6 +23,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
         :hover="hover"
         @mouseover="hover = true"
         @mouseleave="hover = false"
+        @openContextMenu="openContextMenu"
     ></ConnectionView>
 </template>
 
@@ -42,7 +43,8 @@ export default defineComponent({
         draggedNode: { required: true },
     },
     components: { ConnectionView },
-    setup(props) {
+    emits: ['openContextMenu'],
+    setup(props, { emit }) {
         const conn = ref(null);
         const { graph } = useGraph();
         const { viewModel } = useViewModel();
@@ -141,6 +143,11 @@ export default defineComponent({
                 displayedGraphId,
             ) ?? graph.value.editor.defaultView;
         });
+
+        const openContextMenu = async (open, x, y, items, onClick) => {
+            emit('openContextMenu', open, x, y, items, onClick);
+        };
+
         watch(currentViewName, async () => {
             await nextTick();
             updateCoords();
@@ -202,6 +209,7 @@ export default defineComponent({
             conn,
             hover,
             props,
+            openContextMenu,
         };
     },
 });

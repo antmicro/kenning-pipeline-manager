@@ -19,7 +19,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
         <g
             v-for="(d, index) in parsedNewD"
             @pointerdown.left.exact="onMouseDown"
-            @pointerdown.right.exact="(ev) => onHoldStart(ev, index)"
+            @pointerdown.right.exact="(ev) => openContextMenuConnection(ev)"
             @pointerdown="(ev) => { if(ev.pointerType === 'touch') onMouseDown(ev) }"
             @pointerdown.left.ctrl.exact="(ev) => onMouseCtrlDown(ev, index)"
         >
@@ -38,7 +38,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 />
             </template>
         </template>
-        <g v-show="connection?.description && visibleDescriptions">
+        <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
             <ConnectionLabel
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
@@ -47,6 +47,8 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :y1="y1"
                 :x2="x2"
                 :y2="y2"
+                @endEdit="endEdit"
+                @pointerdown.right.exact="(ev) => openContextMenuConnection(ev)"
             />
         </g>
     </g>
@@ -58,7 +60,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
     >
         <path :d="parsedNewD" class="connection-wrapper baklava-connection"></path>
         <path :d="parsedNewD" class="baklava-connection" :class="cssClasses" :style="style"></path>
-        <g v-show="connection?.description && visibleDescriptions">
+        <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
             <ConnectionLabel
                 :connection="connection"
                 :connectionStyle="connectionRenderStyle"
@@ -67,6 +69,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :y1="y1"
                 :x2="x2"
                 :y2="y2"
+                @endEdit="endEdit"
             />
         </g>
     </g>
@@ -74,7 +77,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
 
 <script>
 import {
-    defineComponent, computed, toRef, ref,
+    defineComponent, computed, toRef, ref, nextTick,
 } from 'vue';
 import { Components, useGraph, useViewModel } from '@baklavajs/renderer-vue';
 import doubleClick from '../../core/doubleClick';
@@ -95,13 +98,17 @@ export default defineComponent({
         hover: { default: false },
     },
     components: { Anchor, ConnectionLabel },
-    setup(props) {
+    emits: ['openContextMenu'],
+    setup(props, { emit }) {
         const { classes } = Components.Connection.setup(props);
         const { graph } = useGraph();
         const { viewModel } = useViewModel();
         const { interfaceTypes } = viewModel.value;
         const editorManager = EditorManager.getEditorManagerInstance();
         const hover = toRef(props, 'hover');
+
+        const contextMenuInterfaceX = ref(0);
+        const contextMenuInterfaceY = ref(0);
 
         const connectionStyle = interfaceTypes.getConnectionStyle(
             props.connection.from,
@@ -119,48 +126,49 @@ export default defineComponent({
             '--color': connectionStyle.interfaceConnectionColor,
         }));
 
-        const draggingOffset = ref({});
-        const draggingStartPoint = ref({});
-        const curAnchor = ref({});
-        const isHolding = ref(false);
+        /* eslint-disable default-case */
+        const contextMenuConnectionsItems = ref([
+            { value: 'AddDescription', label: 'Add Description' },
+        ]);
 
-        const holdMove = (ev) => {
-            // eslint-disable-next-line no-bitwise
-            if (isHolding.value && (ev.buttons & 2)) {
-                const dx = ev.pageX - draggingStartPoint.value.x;
-                const dy = ev.pageY - draggingStartPoint.value.y;
-                curAnchor.value.x = draggingStartPoint.value.x + draggingOffset.value.x
-                    + dx / graph.value.scaling;
-                curAnchor.value.y = draggingStartPoint.value.y + draggingOffset.value.y
-                    + dy / graph.value.scaling;
+        const showEmptyDescription = ref(false);
+
+        const onContextMenuConnectionClick = (action) => {
+            switch (action) {
+                case 'AddDescription':
+                    showEmptyDescription.value = true;
+                    break;
             }
         };
-        const onHoldStop = () => {
-            if (isHolding.value) {
-                document.removeEventListener('mousemove', holdMove);
-                document.removeEventListener('mouseup', onHoldStop);
-                isHolding.value = false;
-            }
-        };
-        const onHoldStart = (ev, index) => {
-            if (
-                viewModel.value.editor.readonly ||
-                !viewModel.value.connectionRenderer.supportsAnchors()
-            ) return;
 
-            draggingOffset.value = { x: ev.offsetX - ev.pageX, y: ev.offsetY - ev.pageY };
-            draggingStartPoint.value = { x: ev.pageX, y: ev.pageY };
-            const newAnchor = {
-                x: ev.offsetX,
-                y: ev.offsetY,
-                id: Date.now(),
-            };
-            curAnchor.value =
-                graph.value.addAnchor(newAnchor, props.connection, index);
-            isHolding.value = true;
-            document.addEventListener('mousemove', holdMove);
-            document.addEventListener('mouseup', onHoldStop);
+        const connectionDescription = ref(props.connection?.description ?? '');
+
+        const endEdit = (description) => {
+            connectionDescription.value = description;
+            showEmptyDescription.value = false;
         };
+
+        const showContextMenuConnection = ref(false);
+
+        const openContextMenuConnection = async (ev) => {
+            showContextMenuConnection.value = false;
+
+            await nextTick();
+
+            showContextMenuConnection.value = true;
+            contextMenuInterfaceX.value = ev.clientX + 10;
+            contextMenuInterfaceY.value = ev.clientY + 12.5;
+
+            emit(
+                'openContextMenu',
+                showContextMenuConnection,
+                contextMenuInterfaceX,
+                contextMenuInterfaceY,
+                contextMenuConnectionsItems,
+                onContextMenuConnectionClick,
+            );
+        };
+
         const onMouseDown = doubleClick(700, (ev) => {
             if (!viewModel.value.editor.readonly) {
                 ev.preventDefault();
@@ -235,8 +243,7 @@ export default defineComponent({
             cssClasses,
             parsedNewD,
             onMouseDown,
-            onHoldStart,
-            onHoldStop,
+            openContextMenuConnection,
             onMouseCtrlDown,
             style,
             hasAnchors,
@@ -245,6 +252,9 @@ export default defineComponent({
             connectionRenderStyle,
             newD,
             visibleDescriptions,
+            showEmptyDescription,
+            endEdit,
+            connectionDescription,
         };
     },
 });

@@ -115,6 +115,9 @@ Hovered connections are calculated and rendered with an appropriate `isHighlight
                     ref="connRefs"
                     :isHighlighted="highlightConnections.includes(connection)"
                     :draggedNode="draggedNode"
+                    @openContextMenu="(open, x, y, items, onclick) => {
+                        updateContextMenu(null, open, x, y, items, [], onclick, null, {}, () => {});
+                    }"
                 />
                 <TemporaryConnection
                     name="temporaryConnection"
