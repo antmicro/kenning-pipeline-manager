@@ -79,7 +79,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
 
 <script>
 import {
-    defineComponent, computed, toRef, ref, nextTick,
+    defineComponent, computed, toRef, ref, nextTick, shallowRef,
 } from 'vue';
 import { Components, useGraph, useViewModel } from '@baklavajs/renderer-vue';
 import doubleClick from '../../core/doubleClick';
@@ -89,6 +89,7 @@ import {
     startTransaction, commitTransaction,
 } from '../../core/History.ts';
 import ConnectionLabel from './ConnectionLabel.vue';
+import icons from '../../icons/index';
 
 /* eslint-disable vue/no-mutating-props,no-param-reassign */
 export default defineComponent({
@@ -131,8 +132,8 @@ export default defineComponent({
         }));
 
         /* eslint-disable default-case */
-        const contextMenuConnectionsItems = ref([
-            { value: 'AddDescription', label: 'Add Description' },
+        const contextMenuConnectionsItems = shallowRef([
+            { value: 'AddDescription', label: 'Add Description', icon: icons.Plus },
         ]);
 
         const showEmptyDescription = ref(false);

@@ -26,6 +26,7 @@ import Logo from './Logo.vue';
 import Magnifier from './Magnifier.vue';
 import NewNode from './NewNode.vue';
 import Pencil from './Pencil.vue';
+import Plus from './Plus.vue';
 import Run from './Run.vue';
 import Sidebar from './Sidebar.vue';
 import StopDataflow from './StopDataflow.vue';
@@ -61,6 +62,7 @@ export default {
     NewNode,
     Pencil,
     Placeholder,
+    Plus,
     Run,
     Sidebar,
     StopDataflow,
