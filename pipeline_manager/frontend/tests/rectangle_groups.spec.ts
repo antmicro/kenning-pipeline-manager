@@ -117,6 +117,7 @@ test('check groups overlapping', async ({ page }) => {
     await expect(newGroup).toBeVisible();
 
     expect(compareRects(group, newGroup)).not.toBeLessThanOrEqual(10);
+
 });
 test('remove from group', async ({ page }) => {
     await page.goto(getUrl());
