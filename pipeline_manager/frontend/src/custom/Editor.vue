@@ -161,7 +161,7 @@ Hovered connections are calculated and rendered with an appropriate `isHighlight
 <script>
 import { EditorComponent, useGraph } from '@baklavajs/renderer-vue';
 import {
-    defineComponent, nextTick, ref, computed, watch, onMounted, reactive, useTemplateRef,
+    defineComponent, nextTick, ref, computed, watch, onMounted, reactive, useTemplateRef, provide,
 } from 'vue';
 import { useThrottleFn } from '@vueuse/core';
 
@@ -1192,6 +1192,14 @@ export default defineComponent({
             }
             NotificationHandler.restoreShowNotification();
         };
+        const handleConnRename = (connection, description) => {
+            const conn = connections.value.find((c) => c.id === connection.id);
+            if (conn) {
+                conn.description = description;
+            }
+        };
+
+        provide('connectionDescriptionUpdated', handleConnRename);
 
         const loadFiles = async (files) => loadingScreen(async () => {
             const notify = NotificationHandler.terminalLog;

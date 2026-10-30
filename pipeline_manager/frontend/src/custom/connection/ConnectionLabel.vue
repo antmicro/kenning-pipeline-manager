@@ -49,7 +49,7 @@ Component defining connection label containing its description
 
 <script>
 import {
-    defineComponent, computed, useId, ref, nextTick,
+    defineComponent, computed, useId, ref, nextTick, inject,
 } from 'vue';
 
 export default defineComponent({
@@ -62,8 +62,7 @@ export default defineComponent({
         x2: { required: true, type: Number },
         y2: { required: true, type: Number },
     },
-    emits: ['endEdit'],
-    setup(props, { emit, expose }) {
+    setup(props, { expose }) {
         const editedDescription = ref(props.connection?.description ?? '');
 
         const labelLines = computed(() =>
@@ -77,13 +76,15 @@ export default defineComponent({
             isEditing.value = true;
 
             await nextTick();
-
+            editedDescription.value = props.connection?.description ?? '';
             descriptionInput.value?.focus();
         };
 
+        const connRenameEvent = inject('connectionDescriptionUpdated');
+
         const endEditing = () => {
             isEditing.value = false;
-            emit('endEdit', editedDescription.value);
+            connRenameEvent(props.connection, editedDescription.value);
         };
 
         expose({

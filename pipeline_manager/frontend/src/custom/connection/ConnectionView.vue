@@ -48,7 +48,6 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :y1="y1"
                 :x2="x2"
                 :y2="y2"
-                @endEdit="endEdit"
                 @pointerdown.right.exact="(ev) => openContextMenuConnection(ev)"
             />
         </g>
@@ -71,7 +70,6 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 :y1="y1"
                 :x2="x2"
                 :y2="y2"
-                @endEdit="endEdit"
             />
         </g>
     </g>
@@ -133,12 +131,7 @@ export default defineComponent({
 
         const showEmptyDescription = ref(false);
 
-        const connectionDescription = ref(props.connection?.description ?? '');
-
-        const endEdit = (description) => {
-            connectionDescription.value = description;
-            showEmptyDescription.value = false;
-        };
+        const connectionDescription = computed(() => props.connection?.description ?? '');
 
         const visibleDescriptions = computed(
             () => viewModel.value.connectionRenderer.visibleDescriptions,
@@ -271,7 +264,6 @@ export default defineComponent({
             connectionRenderStyle,
             newD,
             showDescription,
-            endEdit,
             connectionLabelRef,
         };
     },
