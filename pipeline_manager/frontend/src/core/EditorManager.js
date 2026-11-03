@@ -53,6 +53,24 @@ class Metadata {
     }
 }
 
+const ajv = new Ajv2019({
+    allowUnionTypes: true,
+    // Schema used in compile() may be already included in `schemas`.
+    addUsedSchema: false,
+    formats: {
+        hex: /^0x[a-fA-F0-9]+$/,
+    },
+    schemas: [
+        unresolvedSpecificationSchema,
+        specificationSchema,
+        metadataSchema,
+        commonTypesSchema,
+        dataflowSchema,
+        graphSchema,
+    ],
+});
+ajv.addKeyword('version');
+
 export const DEFAULT_CUSTOM_NODE_CATEGORY = 'Default';
 export const DEFAULT_CUSTOM_NODE_NAME = 'New Node Type';
 export const DEFAULT_CUSTOM_NODE_TYPE = 'New Node Type';
@@ -2898,28 +2916,9 @@ export default class EditorManager {
      * or a textual file
      * @param schema Schema to use
      * @param reference Reference to part of the schema, e.g. node, interface or property.
-     * @param additionalAjvOptions Additional options to pass to the Ajv constructor
      * @returns An array of errors. If the array is empty, the validation was successful.
      */
-    static validateJSONWithSchema(data, schema, reference = '', additionalAjvOptions = {}) {
-        const ajv = new Ajv2019({
-            allowUnionTypes: true,
-            // Schema used in compile() may be already included in `schemas`.
-            addUsedSchema: false,
-            formats: {
-                hex: /^0x[a-fA-F0-9]+$/,
-            },
-            schemas: [
-                unresolvedSpecificationSchema,
-                specificationSchema,
-                metadataSchema,
-                commonTypesSchema,
-                dataflowSchema,
-                graphSchema,
-            ],
-            ...additionalAjvOptions,
-        });
-        ajv.addKeyword('version');
+    static validateJSONWithSchema(data, schema, reference = '') {
         return validateJSON(ajv, schema, data, reference);
     }
 

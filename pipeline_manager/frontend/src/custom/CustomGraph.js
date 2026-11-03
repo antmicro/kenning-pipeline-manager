@@ -8,7 +8,7 @@
  * Implements custom version of baklava's Graph object
  */
 
-import { DummyConnection, Connection } from '@baklavajs/core';
+import { Connection } from '@baklavajs/core';
 import { v4 as uuidv4 } from 'uuid';
 import { BaklavaEvent } from '@baklavajs/events';
 import { toRaw } from 'vue';
@@ -148,8 +148,8 @@ export default function createPipelineManagerGraph(graph) {
             return { connectionAllowed: false, error: 'Invalid from and to references.' };
         }
 
-        const fromNode = this.findNodeById(from.nodeId);
-        const toNode = this.findNodeById(to.nodeId);
+        const fromNode = this.getNode(from.nodeId);
+        const toNode = this.getNode(to.nodeId);
 
         // Disable loopbacks for composite interfaces
         if (fromNode && toNode && fromNode === toNode
@@ -220,7 +220,7 @@ export default function createPipelineManagerGraph(graph) {
             }
             return {
                 connectionAllowed: true,
-                dummyConnection: new DummyConnection(from, to),
+                dummyConnection: { from, to },
                 connectionsInDanger: [],
             };
         }
@@ -261,7 +261,7 @@ export default function createPipelineManagerGraph(graph) {
         const connectionsInDanger = [];
         return {
             connectionAllowed: true,
-            dummyConnection: new DummyConnection(from, to),
+            dummyConnection: { from, to },
             connectionsInDanger,
         };
     };
@@ -485,7 +485,7 @@ export default function createPipelineManagerGraph(graph) {
         // when adding the node to the array, it will be made reactive by Vue.
         // However, our current reference is the non-reactive version.
         // Therefore, we need to get the reactive version from the array.
-        node = this.nodes.find((n) => n.id === node.id);
+        node = this.nodes[this.nodes.length - 1];
         node.onPlaced(graphLoadingState, nodeId);
         node.events.propertyEdit.subscribe(this, (tuple) => {
             const curNode = this.nodes.find((n) => n.id === tuple[0].id);
@@ -749,11 +749,20 @@ export default function createPipelineManagerGraph(graph) {
             c.id ??= uuidv4();
         });
 
+        // Lookup of top-level interfaces, as findNodeInterface scans all nodes for each call.
+        // Bus stubs and composite sub-ports fall back to findNodeInterface.
+        const interfaceById = new Map();
+        this.nodes.forEach((node) => {
+            [...Object.values(node.inputs), ...Object.values(node.outputs)].forEach((intf) => {
+                interfaceById.set(intf.id, intf);
+            });
+        });
+
         const connectionsErrors = [];
         state.connections.forEach((c) => {
             const connectionErrors = [];
-            const fromIf = this.findNodeInterface(c.from);
-            const toIf = this.findNodeInterface(c.to);
+            const fromIf = interfaceById.get(c.from) ?? this.findNodeInterface(c.from);
+            const toIf = interfaceById.get(c.to) ?? this.findNodeInterface(c.to);
             const otherExists = state.connections.some(
                 (conn) => conn.id === c.id && (conn.from !== c.from || conn.to !== c.to),
             );

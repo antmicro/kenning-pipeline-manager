@@ -1,3 +1,17 @@
+diff --git a/node_modules/@baklavajs/renderer-vue/dist/renderer-vue.es.js b/node_modules/@baklavajs/renderer-vue/dist/renderer-vue.es.js
+index 41b495f..f81fd72 100644
+--- a/node_modules/@baklavajs/renderer-vue/dist/renderer-vue.es.js
++++ b/node_modules/@baklavajs/renderer-vue/dist/renderer-vue.es.js
+@@ -3416,7 +3416,8 @@ function useBaklava(existingEditor) {
+     }
+   });
+   const commandHandler = useCommandHandler();
+-  const history = useHistory(displayedGraph, commandHandler);
++  // Pipeline Manager replaces this history with its own, skip creating unused graph listeners
++  const history = null;
+   const clipboard = useClipboard(displayedGraph, editor, commandHandler);
+   const hooks = {
+     renderNode: new SequentialHook(null),
 diff --git a/node_modules/@baklavajs/renderer-vue/package.json b/node_modules/@baklavajs/renderer-vue/package.json
 index c383ab6..bf5bafe 100644
 --- a/node_modules/@baklavajs/renderer-vue/package.json

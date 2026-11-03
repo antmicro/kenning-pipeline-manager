@@ -22,6 +22,9 @@ export const parseJSON = (json) => {
     return result;
 };
 
+// Compiled validators, per schema object and reference
+const validators = new WeakMap();
+
 /**
  * Validates JSON according to a given schema.
  *
@@ -32,8 +35,13 @@ export const parseJSON = (json) => {
  * @returns {string[]} Validation errors.
  */
 export default function validateJSON(ajv, schema, data, reference = '') {
-    ajv.removeSchema('root').removeSchema(schema.$id).addSchema(schema, 'root');
-    const validate = ajv.getSchema(`root${reference}`);
+    if (!validators.has(schema)) validators.set(schema, new Map());
+    const compiled = validators.get(schema);
+    if (!compiled.has(reference)) {
+        ajv.removeSchema('root').removeSchema(schema.$id).addSchema(schema, 'root');
+        compiled.set(reference, ajv.getSchema(`root${reference}`));
+    }
+    const validate = compiled.get(reference);
     if (validate === undefined) {
         return [new Error(`Invalid value of "reference" parameter: ${reference}`)];
     }

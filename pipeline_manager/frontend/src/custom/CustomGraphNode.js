@@ -122,6 +122,12 @@ export function prepareSubgraphInstance(
         if (c.id) graphLoadingState.newToSpecConnIds.set(newId, c.id);
         return { ...c, id: newId };
     });
+    // Interface ID -> connections using it, as [connection, 'from' | 'to'] pairs
+    const connectionEnds = new Map();
+    connections.forEach((c) => ['from', 'to'].forEach((end) => {
+        if (!connectionEnds.has(c[end])) connectionEnds.set(c[end], []);
+        connectionEnds.get(c[end]).push([c, end]);
+    }));
     const { newInterfaceIds } = graphLoadingState;
 
     const getOrGenerate = (map, key, factory = uuidv4) => {
@@ -163,8 +169,8 @@ export function prepareSubgraphInstance(
 
         // Side-effect: modify connections to have new interface IDs
         /* eslint-disable no-param-reassign */
-        connections.filter((c) => c.from === oldId).forEach((c) => { c.from = newId; });
-        connections.filter((c) => c.to === oldId).forEach((c) => { c.to = newId; });
+        connectionEnds.get(oldId)?.forEach(([c, end]) => { c[end] = newId; });
+        connectionEnds.delete(oldId);
         /* eslint-enable no-param-reassign */
 
         return newId;
@@ -172,8 +178,8 @@ export function prepareSubgraphInstance(
 
     const addNewId = (intf, node) => ({ ...intf, id: createNewInterfaceId(intf.id, node) });
 
-    const mapNodeInterfaces = (interfaces, node) => Object.entries(interfaces)
-        .reduce((acc, [name, intf]) => ({ ...acc, [name]: addNewId(intf, node) }), {});
+    const mapNodeInterfaces = (interfaces, node) => Object.fromEntries(Object.entries(interfaces)
+        .map(([name, intf]) => [name, addNewId(intf, node)]));
 
     const addNewInterfaceIds = mode === 'resolved'
         ? (node) => ({
