@@ -65,19 +65,19 @@ function addDummyNodes(layers, assigned, graph, adj, parents) {
                 const dummyName = `dummy:${con.from}:${con.to}:${i}`;
                 const dummyNamePrev = `dummy:${con.from}:${con.to}:${i - 1}`;
                 if (i === assigned.get(con.to) + 1) {
-                    if(parents !== undefined) {
+                    if (parents !== undefined) {
                         parents.get(con.to).push(dummyName);
                     }
                     adj.set(dummyName, [con.to]);
                 } else if (assigned.get(con.from) - assigned.get(con.to) > 2) {
-                    if(parents !== undefined) {
+                    if (parents !== undefined) {
                         parents.set(dummyNamePrev, [dummyName]);
                     }
                     adj.set(dummyName, [dummyNamePrev]);
                 }
                 if (i === assigned.get(con.from) - 1) {
                     adj.get(con.from).push(dummyName);
-                    if(parents !== undefined) {
+                    if (parents !== undefined) {
                         parents.set(dummyName, [con.from]);
                     }
                 }
@@ -91,17 +91,17 @@ function computeCenters(layerSource, layerNodes, adj) {
     const centers = new Map();
     layerNodes.forEach((nodeId) => {
         let conCounter = 0;
-        let posSum = 0;
-        let pos = -1;
+        let positionSum = 0;
+        let position = -1;
         layerSource.forEach((sourceId) => {
-            pos += 1;
+            position += 1;
             if (adj.get(sourceId)?.includes(nodeId) || adj.get(nodeId)?.includes(sourceId)) {
                 conCounter += 1;
-                posSum += pos;
+                positionSum += position;
             }
         });
         if (conCounter !== 0) {
-            centers.set(nodeId, posSum / conCounter);
+            centers.set(nodeId, positionSum / conCounter);
         }
     });
     return centers;
@@ -212,6 +212,7 @@ function computePostitionsOfNodes(layers, adj, graph) {
     return positions;
 }
 
+// eslint-disable-next-line no-unused-vars
 function sugiyamaApproach(graph) {
     const adj = new Map();
     graph.nodes.forEach((node) => {
@@ -235,124 +236,223 @@ function pos(layer, nodeId) {
     return layer.indexOf(nodeId);
 }
 
-
 function markFirstTypeConflicts(parents, layers) {
-    let marked = new Set();
-    for(let i = 1; i < layers.length - 2; ++i) {
-        let k0 = 0, l = 1;
-        for(let l1 = 0; l1 < layers[i+1].length; l1+=1) {
-            if(l1 === layers[i+1].length || (layers[i+1][l1].startsWith("dummy:") && parents.get(layers[i+1][l1])[0].startsWith("dummy:"))) {
+    const marked = new Set();
+    for (let i = 1; i < layers.length - 2; i += 1) {
+        let k0 = 0; let
+            l = 1;
+        for (let l1 = 0; l1 < layers[i + 1].length; l1 += 1) {
+            if (l1 === layers[i + 1].length || (layers[i + 1][l1].startsWith('dummy:') && parents.get(layers[i + 1][l1])[0].startsWith('dummy:'))) {
                 let k1 = layers[i].length;
-                if(layers[i+1][l1].startsWith("dummy:") && parents.get(layers[i+1][l1])[0].startsWith("dummy:")) {
-                    k1 = pos(layers[i], );
+                if (layers[i + 1][l1].startsWith('dummy:') && parents.get(layers[i + 1][l1])[0].startsWith('dummy:')) {
+                    k1 = pos(layers[i]);
                 }
-                while(l <= l1) {
-                    parents.get(layers[i+1][l1]).forEach((vki) => {
-                        let k = pos(layers[i], parents.get(layers[i+1][l1])[0])
-                        if(k < k0 || k > k1) {
-                            marked.add(vki, layers[i+1][l1]);
+                while (l <= l1) {
+                    // eslint-disable-next-line no-loop-func
+                    parents.get(layers[i + 1][l1]).forEach((vki) => {
+                        const k = pos(layers[i], parents.get(layers[i + 1][l1])[0]);
+                        if (k < k0 || k > k1) {
+                            marked.add(vki, layers[i + 1][l1]);
                         }
-                        l+=1;
-                    })
+                        l += 1;
+                    });
                 }
                 k0 = k1;
             }
         }
-        
     }
     return marked;
 }
 
 function verticalAlignment(layers, marked, parents) {
-    let root = new Map;
+    const root = new Map();
     layers.forEach((layer) => {
         layer.forEach((node) => {
             root.set(node, node);
-        })
+        });
     });
-    let align = new Map;
+    const align = new Map();
     layers.forEach((layer) => {
         layer.forEach((node) => {
             align.set(node, node);
-        })
+        });
     });
-    for(let i = 0; i < layers.length; i+=1) {
+    for (let i = 0; i < layers.length; i += 1) {
         let r = 0;
-        let layer = layers[i];
-        for(let k = 0; k < layers[i].length; k+=1) {
-            let vki = layer[k]
-            if(parents.get(vki).length > 0) {
-                let upper = parents.get(vki).sort((a,b) => pos(layers[i-1], a) - pos(layers[i-1], b));
-                let d = parents.get(vki).length;
-                let mv = [Math.floor((d+1)/2), Math.ceil((d+1)/2)];
+        const layer = layers[i];
+        for (let k = 0; k < layers[i].length; k += 1) {
+            const vki = layer[k];
+            if (parents.get(vki).length > 0) {
+                const upper = parents.get(vki)
+                    .sort((a, b) => pos(layers[i - 1], a) - pos(layers[i - 1], b));
+                const d = parents.get(vki).length;
+                const mv = [Math.floor((d + 1) / 2), Math.ceil((d + 1) / 2)];
+                // eslint-disable-next-line no-loop-func
                 mv.forEach((m) => {
-                    if(align.get(vki) === vki) {
-                        if(!marked.has(upper[m], vki) && r < pos(layers[i-1], upper[m])) {
+                    if (align.get(vki) === vki) {
+                        if (!marked.has(upper[m], vki) && r < pos(layers[i - 1], upper[m])) {
                             align[upper[m]] = vki;
                             root[vki] = root[upper[m]];
                             align[vki] = root[vki];
-                            r = pos(layers[i-1], upper[m]);
+                            r = pos(layers[i - 1], upper[m]);
                         }
                     }
-                })
+                });
             }
         }
     }
-    return {root,align};
+    return { root, align };
 }
 
-function horizontalAlignment(graph, adj, layers, root, align) {
-    let sink = new Map();
+function horizontalCompactionB(layers, root, align) {
+    const sink = new Map();
     layers.forEach((layer) => {
         layer.forEach((node) => {
             sink.set(node, node);
-        })
+        });
     });
-    
-    let shift = new Map();
+
+    const shift = new Map();
     layers.forEach((layer) => {
         layer.forEach((node) => {
             shift.set(node, Infinity);
-        })
+        });
     });
-    let x = new Map();
+    const x = new Map();
     layers.forEach((layer) => {
         layer.forEach((node) => {
             x.set(node, undefined);
-        })
+        });
     });
     function placeBlock(v) {
-        if(x.get(v) === undefined) {
+        if (x.get(v) === undefined) {
             x.set(v, 0);
             let w = v;
             do {
+                // eslint-disable-next-line no-loop-func
                 const wLayer = layers.find((l) => l.indexOf(w) !== -1);
-                if(pos(wLayer,w) > 0){
-                    let u = root.get(wLayer[pos(wLayer,w) - 1]);
+                if (pos(wLayer, w) > 0) {
+                    const u = root.get(wLayer[pos(wLayer, w) - 1]);
                     placeBlock(u);
-                    if(sink.get(v) === v) sink.set(v, sink.get(u));
-                    let delta = 500;
-                    if(sink.get(v) !== sink.get(u)) {
-                        shift.set(sink.get(u), Math.min(shift.get(sink.get(u)), x.get(v) - x.get(u) - delta))
+                    if (sink.get(v) === v) sink.set(v, sink.get(u));
+                    const delta = 500;
+                    if (sink.get(v) !== sink.get(u)) {
+                        shift.set(sink.get(u),
+                            Math.min(shift.get(sink.get(u)), x.get(v) - x.get(u) - delta));
                     } else {
                         x.set(v, Math.max(x.get(v), x.get(u) + delta));
                     }
                 }
                 w = align.get(w);
-            } while(w !== v);
+            } while (w !== v);
+            while (align.get(w) !== v) {
+                w = align.get(w);
+                x.set(w, x.get(v));
+                sink.set(w, sink.get(v));
+            }
         }
     }
     layers.forEach((layer) => {
         layer.forEach((v) => {
-            if(root.get(v) === v) {
+            if (root.get(v) === v) {
                 placeBlock(v);
             }
-        })
+        });
+    });
+    for (let i = 0; i < layers.length; i += 1) {
+        const v1i = layers[i][0];
+        if (sink.get(v1i) === v1i) {
+            if (shift.get(sink.get(v1i)) === Infinity) shift.set(sink.get(v1i), 0);
+            let j = i;
+            let k = 0;
+            let v = layers[j][k];
+            const delta = 500;
+            do {
+                v = layers[j][k];
+                while (align.get(v) !== root.get(v)) {
+                    v = align.get(v);
+                    j += 1;
+                    // eslint-disable-next-line no-loop-func
+                    if (pos(layers.find((layer) => layer.includes(v)), v) > 0) {
+                        const u = layers
+                            // eslint-disable-next-line no-loop-func
+                            .find((layer) => layer.includes(v))[pos(layers.find(
+                            // eslint-disable-next-line no-loop-func
+                                (layer) => layer.includes(v)), v) - 1];
+                        shift.set(sink.get(u),
+                            Math.min(shift.get(sink.get(u)),
+                                shift.get(sink.get(v)) + x.get(v) - x.get(u) - delta));
+                    }
+                }
+                // eslint-disable-next-line no-loop-func
+                k = pos(layers.find((layer) => layer.includes(v)), v) + 1;
+            } while (k < layers[i].length && sink.get(v) === sink.get(layers[j][k]));
+        }
+    }
+    layers.forEach((layer) => {
+        layer.forEach((v) => {
+            x.set(v, x.get(v) + shift.get(sink.get(v)));
+        });
+    });
+    return x;
+}
+
+// eslint-disable-next-line no-unused-vars
+function horizontalCompaction(layers, root, align) {
+    const sink = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            sink.set(node, node);
+        });
+    });
+
+    const shift = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            shift.set(node, Infinity);
+        });
+    });
+    const x = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            x.set(node, undefined);
+        });
+    });
+    function placeBlock(v) {
+        if (x.get(v) === undefined) {
+            x.set(v, 0);
+            let w = v;
+            do {
+                // eslint-disable-next-line no-loop-func
+                const wLayer = layers.find((l) => l.indexOf(w) !== -1);
+                if (pos(wLayer, w) > 0) {
+                    const u = root.get(wLayer[pos(wLayer, w) - 1]);
+                    placeBlock(u);
+                    if (sink.get(v) === v) sink.set(v, sink.get(u));
+                    const delta = 500;
+                    if (sink.get(v) !== sink.get(u)) {
+                        shift.set(sink.get(u),
+                            Math.min(shift.get(sink.get(u)), x.get(v) - x.get(u) - delta));
+                    } else {
+                        x.set(v, Math.max(x.get(v), x.get(u) + delta));
+                    }
+                }
+                w = align.get(w);
+            } while (w !== v);
+        }
+    }
+    layers.forEach((layer) => {
+        layer.reverse();
+        layer.forEach((v) => {
+            if (root.get(v) === v) {
+                placeBlock(v);
+            }
+        });
     });
     layers.forEach((layer) => {
         layer.forEach((v) => {
             x.set(v, x.get(root.get(v)));
-            if(shift.get(sink.get(root.get(v))) < Infinity) {
+            if (shift.get(sink.get(root.get(v))) < Infinity) {
                 x.set(v, x.get(v) + shift.get(sink.get(root.get(v))));
             }
         });
@@ -376,14 +476,23 @@ function brandesKopfApproach(graph) {
     const [layers, assigned] = calculateLayers(sorted, adj);
     addDummyNodes(layers, assigned, graph, adj, parents);
     layers.reverse();
-    const conflicts = markFirstTypeConflicts(parents,layers);
-    const {root, align} = verticalAlignment(layers, conflicts, parents);
-    const positionsInLayers = horizontalAlignment(graph,adj, layers, root,align);
-    console.log(positionsInLayers);
-    let positions = new Map();
-    positionsInLayers.forEach((v, k, m) => {
-        positions.set(k, {x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1))*350 , y: v})
-    })
+    const conflicts = markFirstTypeConflicts(parents, layers);
+    const { root, align } = verticalAlignment(layers, conflicts, parents);
+    const positionsInLayers = horizontalCompactionB(layers, root, align);
+    const positions = new Map();
+    // TODO:
+    // for vd up down
+    // for hd left right
+    // vertical, horizontal
+    // align to smallest width (I think this is not needed)
+    // set coordinates to average median of all 4 after v,h
+    positionsInLayers.forEach((v, k, _) => {
+        positions.set(k,
+            {
+                x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1)) * 400,
+                y: v,
+            });
+    });
     return positions;
 }
 
@@ -394,8 +503,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }
-
-        let positions = brandesKopfApproach(graph);
+        const positions = brandesKopfApproach(graph);
         return {
             ...graph,
             nodes: graph.nodes.map((node) => ({
