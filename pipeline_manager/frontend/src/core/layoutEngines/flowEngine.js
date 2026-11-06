@@ -460,6 +460,7 @@ function horizontalCompaction(layers, root, align) {
     return x;
 }
 
+// eslint-disable-next-line no-unused-vars
 function brandesKopfApproach(graph) {
     const adj = new Map();
     const parents = new Map();
@@ -496,6 +497,158 @@ function brandesKopfApproach(graph) {
     return positions;
 }
 
+function calculateInnerShift(root, align, layers, graph) {
+    const innerShift = new Map();
+    const blockSize = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((v) => {
+            innerShift.set(v, 0);
+        });
+    });
+    const roots = new Set();
+    root.forEach((v, _) => {
+        roots.add(v);
+    });
+    const blocks = [[]];
+    roots.forEach((rt) => {
+        const block = [rt];
+        let v = align.get(rt);
+        while (v !== rt) {
+            block.push(v);
+            v = align.get(v);
+        }
+        blocks.push(block);
+    });
+    blocks.forEach((b) => {
+        let left = 0;
+        let right = 0;
+        if (b.length < 2) return;
+
+        for (let i = 1; i < b.length; i += 1) {
+            const p = b[i - 1];
+            const q = b[i];
+            const pfactor = p.startsWith('dummy:') ? 0.5 : 1;
+            const qfactor = q.startsWith('dummy:') ? 0.5 : 1;
+            const s = innerShift.get(p) + getNodeHeight(p, graph, 25) * pfactor
+                - getNodeHeight(q, graph, 25) * qfactor;
+            innerShift.set(q, s);
+            left = Math.min(left, s);
+            right = Math.max(right, s + getNodeHeight(q, graph, 25));
+        }
+        b.forEach((v) => {
+            innerShift.set(v, innerShift.get(v) - left);
+        });
+        blockSize.set(b[0], right - left);
+    });
+
+    return { innerShift, blockSize };
+}
+
+function horizontalCompactionC(layers, root, align, graph, innerShift) {
+    const sink = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            sink.set(node, node);
+        });
+    });
+
+    const shift = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            shift.set(node, Infinity);
+        });
+    });
+    const x = new Map();
+    layers.forEach((layer) => {
+        layer.forEach((node) => {
+            x.set(node, undefined);
+        });
+    });
+    function placeBlock(v) {
+        if (x.get(v) === undefined) {
+            x.set(v, 0);
+            let w = v;
+            let initial = true;
+            do {
+                // eslint-disable-next-line no-loop-func
+                const wLayer = layers.find((l) => l.indexOf(w) !== -1);
+                if (pos(wLayer, w) > 0) {
+                    const n = wLayer[pos(wLayer, w) - 1];
+                    const u = root.get(n);
+                    placeBlock(u);
+                    if (sink.get(v) === v) sink.set(v, sink.get(u));
+                    if (sink.get(v) !== sink.get(u)) {
+                        // TODO: factor out dummy node height and separation
+                        const sc = x.get(u) + innerShift.get(w) - x.get(u)
+                            - innerShift.get(n) - getNodeHeight(n, graph, 25) - 50;
+                        shift.set(sink.get(u),
+                            Math.min(shift.get(sink.get(u)), sc));
+                    } else {
+                        const sb = x.get(u) + innerShift.get(u)
+                            + getNodeHeight(n, graph, 25) - innerShift.get(w) + 50;
+                        if (initial) {
+                            x.set(v, sb);
+                            initial = false;
+                        } else {
+                            x.set(v, Math.max(x.get(v), sb));
+                        }
+                    }
+                }
+                w = align.get(w);
+            } while (w !== v);
+        }
+    }
+    layers.forEach((layer) => {
+        layer.reverse();
+        layer.forEach((v) => {
+            if (root.get(v) === v) {
+                placeBlock(v);
+            }
+        });
+    });
+    layers.forEach((layer) => {
+        layer.forEach((v) => {
+            x.set(v, x.get(root.get(v)));
+            if (shift.get(sink.get(root.get(v))) < Infinity) {
+                x.set(v, x.get(v) + shift.get(sink.get(root.get(v))));
+            }
+        });
+    });
+    return x;
+}
+
+function sizePortApproach(graph) {
+    const adj = new Map();
+    const parents = new Map();
+    graph.nodes.forEach((node) => {
+        adj.set(node.id, []);
+        parents.set(node.id, []);
+    });
+    graph.connections.forEach((con) => {
+        adj.get(con.from).push(con.to);
+        parents.get(con.to).push(con.from);
+    });
+    const sorted = topoSort(adj);
+    sorted.reverse();
+    const [layers, assigned] = calculateLayers(sorted, adj);
+    addDummyNodes(layers, assigned, graph, adj, parents);
+    layers.reverse();
+    const conflicts = markFirstTypeConflicts(parents, layers);
+    const { root, align } = verticalAlignment(layers, conflicts, parents);
+    const { innerShift } = calculateInnerShift(root, align, layers, adj, graph);
+    const positionsInLayers = horizontalCompactionC(layers, root, align, graph, innerShift);
+    // TODO: edge straightening
+    const positions = new Map();
+    positionsInLayers.forEach((v, k, _) => {
+        positions.set(k,
+            {
+                x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1)) * 400,
+                y: v,
+            });
+    });
+    return positions;
+}
+
 export default class FlowEngine extends BaseLayoutEngine {
     availableAlgorithms = ['flow'];
 
@@ -503,7 +656,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }
-        const positions = brandesKopfApproach(graph);
+        const positions = sizePortApproach(graph);
         return {
             ...graph,
             nodes: graph.nodes.map((node) => ({
