@@ -42,6 +42,14 @@
 
     // Background grid color
     --kpm-background-grid-color: #{$gray-700};
+
+    // Connection description label
+    --description-label-font-family: #{$montserrat};
+    --description-label-font-size: 14px;
+    --description-label-line-height: 1.1em;
+    --description-label-padding-x: 0.5em;
+    --description-label-padding-y: 0.5em;
+    --description-label-border-radius: 0.333em;
 }
 
 .custom-connections-container {
@@ -55,11 +63,17 @@
     z-index: 1;
 }
 
-.description-label {
+.description-clickable {
     pointer-events: all !important;
 }
 
+.description-rect {
+    rx: var(--description-label-border-radius);
+    fill: #333;
+}
+
 .description-textarea {
+    font-family: var(--description-label-font-family);
     box-sizing: border-box;
     width: 100%;
     height: 100%;
@@ -72,6 +86,12 @@
 
 .description-textarea::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Edge */
+}
+
+.description-text {
+    fill: white;
+    font-size: var(--description-label-font-size);
+    font-family: var(--description-label-font-family);
 }
 
 .node-container {

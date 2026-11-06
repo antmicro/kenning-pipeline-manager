@@ -21,7 +21,7 @@ Component defining connection label containing its description
             v-model="editedDescription"
             xmlns="http://www.w3.org/1999/xhtml"
             :id="textAreaId"
-            class="description-label description-textarea"
+            class="description-textarea description-clickable"
             @blur="endEditing"
             @keydown.esc="endEditing"
         />
@@ -32,9 +32,7 @@ Component defining connection label containing its description
             :y="labelPosition.y"
             :width="labelWidth"
             :height="labelHeight"
-            :rx="rx"
-            fill="#333"
-            class="description-label"
+            class="description-rect description-clickable"
         />
         <text
             v-for="(line, lineIndex) in labelLines"
@@ -42,9 +40,7 @@ Component defining connection label containing its description
             :x="labelPosition.x + labelPaddingX"
             :y="labelPosition.y + 0.9 * labelFontSize + labelPaddingY"
             :dy="lineIndex * lineHeight"
-            :font-size="labelFontSize"
-            :font-family="labelFontFamily"
-            fill="white"
+            class="description-text"
         >
             {{ line }}
         </text>
@@ -96,12 +92,26 @@ export default defineComponent({
 
         const textAreaId = useId();
 
-        const labelFontFamily = 'Montserrat';
-        const labelFontSize = 14;
-        const lineHeight = 1.1 * labelFontSize;
-        const labelPaddingX = 0.5 * labelFontSize;
-        const labelPaddingY = 0.5 * labelFontSize;
-        const rx = labelFontSize / 3;
+        const labelStyles = getComputedStyle(document.documentElement);
+        const labelFontFamily = labelStyles
+            .getPropertyValue('--description-label-font-family')
+            .trim();
+
+        const labelFontSize = parseFloat(labelStyles
+            .getPropertyValue('--description-label-font-size')
+            .trim());
+
+        const lineHeight = parseFloat(
+            labelStyles.getPropertyValue('--description-label-line-height'),
+        ) * labelFontSize;
+
+        const labelPaddingX = parseFloat(
+            labelStyles.getPropertyValue('--description-label-padding-x'),
+        ) * labelFontSize;
+
+        const labelPaddingY = parseFloat(
+            labelStyles.getPropertyValue('--description-label-padding-y'),
+        ) * labelFontSize;
 
         const font = `${labelFontSize}px ${labelFontFamily}`;
 
@@ -160,7 +170,6 @@ export default defineComponent({
             labelPaddingY,
             labelFontSize,
             labelFontFamily,
-            rx,
             isEditing,
             textAreaId,
             descriptionInput,
