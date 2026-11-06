@@ -230,12 +230,28 @@ export default {
         const LayoutApply = computed(() => {
             const button = new ButtonInterface('Apply autolayout', async () => {
                 const apply = async () => {
-                    await props.viewModel.editor.applyAutolayout(true, true, true);
+                    await props.viewModel.editor.applyAutolayout(
+                        true, props.viewModel.settings.swapInterfacesAfterAutolayout, true,
+                    );
                 };
                 await loadingScreen(apply, props.viewModel.editor.events.setLoad);
             });
             button.description = 'Apply the selected autolayout algorithm to the graph in the editor';
             return button;
+        });
+
+        const swapInterfacesAfterAutolayout = computed(() => {
+            const option = new CheckboxInterface(
+                'Swap interfaces after autolayout',
+                props.viewModel.settings.swapInterfacesAfterAutolayout,
+            ).setPort(false);
+            option.events.setValue.subscribe(this, (v) => {
+                props.viewModel.settings.swapInterfacesAfterAutolayout = v; // eslint-disable-line vue/no-mutating-props,max-len,no-param-reassign
+                metadataChanged('swapInterfacesAfterAutolayout', v);
+            });
+            option.componentName = 'CheckboxInterface';
+            option.description = getMetadataDescription('swapInterfacesAfterAutolayout');
+            return option;
         });
 
         const swapInterfaces = computed(() => {
@@ -404,6 +420,7 @@ export default {
             options.push(
                 ...[
                     LayoutApply.value,
+                    swapInterfacesAfterAutolayout.value,
                     swapInterfaces.value,
                     hideUnconnectedButton.value,
                     showHiddenInterfacesButton.value,

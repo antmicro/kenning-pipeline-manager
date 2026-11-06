@@ -118,6 +118,7 @@ This object specifies additional editor options and contains the following optio
   The default value is `false`.
 * `disableInterfaceExpose` - Boolean value which blocks option to expose node's interfaces. The default value is `false`.
 * `squashEmptySpace` - Boolean value determining whether empty space should be squashed after hiding unconnected interfaces. The default value is `false`.
+* `swapInterfacesAfterAutolayout` - Boolean value specifying whether the interfaces should be switched when the autolayout is applied.
 
 An example:
 

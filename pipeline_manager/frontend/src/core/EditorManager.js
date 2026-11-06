@@ -244,6 +244,8 @@ export default class EditorManager {
             .disableInterfaceExpose;
         this.baklavaView.settings.removeEmptySubgraphs = this.defaultMetadata.removeEmptySubgraphs;
         this.baklavaView.settings.hideSettings = false;
+        this.baklavaView.settings.swapInterfacesAfterAutolayout = this.defaultMetadata
+            .swapInterfacesAfterAutolayout;
 
         this.specificationVersion = unresolvedSpecificationSchema.version;
         this.baklavaView.commandHandler = useCommandHandler();
@@ -2082,6 +2084,9 @@ export default class EditorManager {
             metadata?.alignInterfaceSides ?? this.defaultMetadata.alignInterfaceSides;
         this.baklavaView.settings.removeEmptySubgraphs =
             metadata?.removeEmptySubgraphs ?? this.defaultMetadata.removeEmptySubgraphs;
+        this.baklavaView.settings.swapInterfacesAfterAutolayout =
+            metadata?.swapInterfacesAfterAutolayout ??
+                this.defaultMetadata.swapInterfacesAfterAutolayout;
 
         if (resetIgnored) {
             this.baklavaView.ignoredLayers = new Map();
@@ -2449,6 +2454,7 @@ export default class EditorManager {
             [this.baklavaView.settings.newNodeType, 'newNodeType'],
             [this.baklavaView.settings.showHiddenProperties, 'showHiddenProperties'],
             [this.baklavaView.settings.squashEmptySpace, 'squashEmptySpace'],
+            [this.baklavaView.settings.swapInterfacesAfterAutolayout, 'swapInterfacesAfterAutolayout'],
         ].forEach(([currVal, name]) => {
             const m = this.specification.currentSpecification?.metadata ?? {};
             const dm = this.defaultMetadata;

@@ -182,6 +182,11 @@
             "description": "Defines the default autolayout algorithm",
             "default": "CytoscapeEngine - dagre-longest-path"
         },
+        "swapInterfacesAfterAutolayout": {
+            "type": "boolean",
+            "description": "Determines whether to also switch interfaces after the autolayout",
+            "default": true
+        },
         "removeEmptySubgraphs": {
             "type": "boolean",
             "description": "When enabled, subgraphs with no nodes will be removed automatically",
