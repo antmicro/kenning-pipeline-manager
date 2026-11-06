@@ -112,14 +112,14 @@ export default defineComponent({
         const labelWidth = computed(() => {
             if (!context) return 0;
 
-            return Math.max(
+            return Math.min(200, Math.max(
                 50, // minimal width of the ConnectionLabel
                 ...labelLines.value.map((line) => context.measureText(line).width),
-            ) + 2 * labelPaddingX;
+            ) + 2 * labelPaddingX);
         });
 
         const labelHeight = computed(
-            () => labelLines.value.length * lineHeight + 2 * labelPaddingY,
+            () => Math.min(120, labelLines.value.length * lineHeight + 2 * labelPaddingY),
         );
 
         const labelPosition = computed(() => {
