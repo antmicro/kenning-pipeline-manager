@@ -176,6 +176,34 @@ export default defineComponent({
         );
 
         const labelPosition = computed(() => {
+            if (props.connectionStyle === 'straight' && props.connection?.anchors?.length) {
+                const points = [{ x: props.x1, y: props.y1 }];
+                (props.connection?.anchors ?? []).forEach((anchor) => {
+                    points.splice(anchor.index + 1, 0, { x: anchor.x, y: anchor.y });
+                });
+                points.push({ x: props.x2, y: props.y2 });
+
+                const pointsLength = points.length;
+
+                if (pointsLength % 2 === 0) {
+                    const pointLeft = points[pointsLength / 2 - 1];
+                    const pointRight = points[pointsLength / 2];
+
+                    return {
+                        x: (pointLeft.x + pointRight.x) / 2 - labelWidth.value / 2,
+                        y: (pointLeft.y + pointRight.y) / 2 - labelHeight.value / 2,
+                    };
+                }
+
+                const pointLeft = points[(pointsLength - 3) / 2];
+                const pointRight = points[(pointsLength - 1) / 2];
+
+                return {
+                    x: (pointLeft.x + pointRight.x) / 2 - labelWidth.value / 2,
+                    y: (pointLeft.y + pointRight.y) / 2 - labelHeight.value / 2,
+                };
+            }
+
             if (['straight', 'curved'].includes(props.connectionStyle) || !props.unparsedPath?.length) {
                 return {
                     x: (props.x1 + props.x2) / 2 - labelWidth.value / 2,
