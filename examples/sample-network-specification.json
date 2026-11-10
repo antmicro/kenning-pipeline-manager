@@ -441,6 +441,6 @@
     "metadata": {
         "readonly": false,
         "connectionStyle": "curved",
-        "layout": "CytoscapeEngine - dagre-network-simplex"
+        "layout": "FlowEngine - size-port-aware"
     }
 }
