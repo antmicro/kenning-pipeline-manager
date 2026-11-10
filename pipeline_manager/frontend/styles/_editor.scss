@@ -82,6 +82,7 @@
     color: white;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* older Internet Explorer */
+    border-radius: var(--description-label-border-radius);
 }
 
 .description-textarea::-webkit-scrollbar {
