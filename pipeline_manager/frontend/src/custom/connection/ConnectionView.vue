@@ -38,7 +38,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                 />
             </template>
         </template>
-        <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
+        <g v-show="showDescription">
             <ConnectionLabel
                 ref="connectionLabelRef"
                 :connection="connection"
@@ -61,7 +61,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
     >
         <path :d="parsedNewD" class="connection-wrapper baklava-connection"></path>
         <path :d="parsedNewD" class="baklava-connection" :class="cssClasses" :style="style"></path>
-        <g v-show="((connectionDescription || showEmptyDescription) && visibleDescriptions)">
+        <g v-show="showDescription">
             <ConnectionLabel
                 ref="connectionLabelRef"
                 :connection="connection"
@@ -79,7 +79,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
 
 <script>
 import {
-    defineComponent, computed, toRef, ref, nextTick, shallowRef,
+    defineComponent, computed, toRef, ref, nextTick,
 } from 'vue';
 import { Components, useGraph, useViewModel } from '@baklavajs/renderer-vue';
 import doubleClick from '../../core/doubleClick';
@@ -131,12 +131,33 @@ export default defineComponent({
             '--color': connectionStyle.interfaceConnectionColor,
         }));
 
-        /* eslint-disable default-case */
-        const contextMenuConnectionsItems = shallowRef([
-            { value: 'AddDescription', label: 'Add Description', icon: icons.Plus },
-        ]);
-
         const showEmptyDescription = ref(false);
+
+        const connectionDescription = ref(props.connection?.description ?? '');
+
+        const endEdit = (description) => {
+            connectionDescription.value = description;
+            showEmptyDescription.value = false;
+        };
+
+        const visibleDescriptions = computed(
+            () => viewModel.value.connectionRenderer.visibleDescriptions,
+        );
+
+        const showDescription = computed(
+            () => (
+                connectionDescription.value.trim() || showEmptyDescription.value
+            ) && visibleDescriptions.value,
+        );
+
+        /* eslint-disable default-case */
+        const contextMenuConnectionsItems = computed(() => ([
+            {
+                value: 'AddDescription',
+                label: showDescription.value ? 'Edit Description' : 'Add Description',
+                icon: showDescription.value ? icons.Pencil : icons.Plus,
+            },
+        ]));
 
         const onContextMenuConnectionClick = async (action) => {
             switch (action) {
@@ -148,13 +169,6 @@ export default defineComponent({
                     connectionLabelRef.value?.startEditing();
                     break;
             }
-        };
-
-        const connectionDescription = ref(props.connection?.description ?? '');
-
-        const endEdit = (description) => {
-            connectionDescription.value = description;
-            showEmptyDescription.value = false;
         };
 
         const showContextMenuConnection = ref(false);
@@ -225,10 +239,6 @@ export default defineComponent({
             () => viewModel.value.connectionRenderer.style,
         );
 
-        const visibleDescriptions = computed(
-            () => viewModel.value.connectionRenderer.visibleDescriptions,
-        );
-
         const parsedNewD = computed(() => {
             const d = newD.value;
 
@@ -260,10 +270,8 @@ export default defineComponent({
             editorManager,
             connectionRenderStyle,
             newD,
-            visibleDescriptions,
-            showEmptyDescription,
+            showDescription,
             endEdit,
-            connectionDescription,
             connectionLabelRef,
         };
     },
