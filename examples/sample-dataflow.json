@@ -311,27 +311,32 @@
                 {
                     "id": "9ee371be-41cc-4cf4-9530-7cf794c9c94e",
                     "from": "c85c70e0-72b3-4e87-a24b-054a861e5fcc",
-                    "to": "4ef81d44-1510-4054-ae8a-3ae6ce3b3ebf"
+                    "to": "4ef81d44-1510-4054-ae8a-3ae6ce3b3ebf",
+                    "description": "Connection A"
                 },
                 {
                     "id": "4b15be01-7f32-44e3-9e41-79216815ba90",
                     "from": "9e01074e-5383-47d7-bfe4-a19cf85ad498",
-                    "to": "e77925e0-6e04-4d81-bc12-753dffa665ac"
+                    "to": "e77925e0-6e04-4d81-bc12-753dffa665ac",
+                    "description": "Connection B"
                 },
                 {
                     "id": "97de3fb0-3198-4a49-8463-8be2a1bea679",
                     "from": "8607922d-a688-48fa-8db2-a662391f7e47",
-                    "to": "f86700d4-3995-4ab0-8ab3-917f3543b1ab"
+                    "to": "f86700d4-3995-4ab0-8ab3-917f3543b1ab",
+                    "description": "Connection C"
                 },
                 {
                     "id": "b58e9ff5-271a-4e38-af98-d868aaaf4e4b",
                     "from": "7adadecc-4009-4a59-a52a-d480b665e7b7",
-                    "to": "70acb735-dd00-43a6-bf00-cf43856aaa70"
+                    "to": "70acb735-dd00-43a6-bf00-cf43856aaa70",
+                    "description": "Connection D"
                 },
                 {
                     "id": "e4022d3a-0c2b-4fa1-96b1-a3e28523029d",
                     "from": "66f09d0f-b000-4d1a-b34f-d9636764e391",
-                    "to": "ff47b91a-99ef-4074-9588-8bd89ce25605"
+                    "to": "ff47b91a-99ef-4074-9588-8bd89ce25605",
+                    "description": "Connection E"
                 },
                 {
                     "id": "2d68da52-5071-4086-8549-d871fee2512d",
