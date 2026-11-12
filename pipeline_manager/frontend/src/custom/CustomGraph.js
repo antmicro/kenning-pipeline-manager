@@ -875,6 +875,7 @@ export default function createPipelineManagerGraph(graph) {
                     id: c.id,
                     from: endpoints.from,
                     to: endpoints.to,
+                    ...(c.description !== undefined && { description: c.description }),
                     // eslint-disable-next-line no-unused-vars
                     anchors: c.anchors?.map((a) => ({ x: a.x, y: a.y, index: a.index })),
                 };
