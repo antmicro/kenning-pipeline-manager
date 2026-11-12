@@ -92,33 +92,21 @@ export default defineComponent({
 
         const textAreaId = useId();
 
-        const labelStyles = getComputedStyle(document.documentElement);
-        const labelFontFamily = labelStyles
-            .getPropertyValue('--description-label-font-family')
-            .trim();
-
-        const labelFontSize = parseFloat(labelStyles
-            .getPropertyValue('--description-label-font-size')
-            .trim());
-
-        const lineHeight = parseFloat(
-            labelStyles.getPropertyValue('--description-label-line-height'),
-        ) * labelFontSize;
-
-        const labelPaddingX = parseFloat(
-            labelStyles.getPropertyValue('--description-label-padding-x'),
-        ) * labelFontSize;
-
-        const labelPaddingY = parseFloat(
-            labelStyles.getPropertyValue('--description-label-padding-y'),
-        ) * labelFontSize;
+        const labelFontFamily = 'Montserrat';
+        const labelFontSize = 14;
+        const lineHeight = 1.1 * labelFontSize;
+        const labelPaddingX = 0.5 * labelFontSize;
+        const labelPaddingY = 0.5 * labelFontSize;
+        const labelBorderRadius = labelFontSize / 3;
 
         const font = `${labelFontSize}px ${labelFontFamily}`;
 
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
 
-        context.font = font;
+        if (context) {
+            context.font = font;
+        }
 
         const labelWidth = computed(() => {
             if (!context) return 0;
@@ -170,6 +158,7 @@ export default defineComponent({
             labelPaddingY,
             labelFontSize,
             labelFontFamily,
+            labelBorderRadius,
             isEditing,
             textAreaId,
             descriptionInput,
@@ -180,3 +169,38 @@ export default defineComponent({
     },
 });
 </script>
+
+<style>
+.description-clickable {
+    pointer-events: all !important;
+}
+
+.description-rect {
+    rx: v-bind('labelBorderRadius + "px"');
+    fill: #333;
+}
+
+.description-textarea {
+    font-family: v-bind(labelFontFamily);
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    resize: none;
+    background-color: #333;
+    color: white;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* older Internet Explorer */
+    border-radius: v-bind('labelBorderRadius + "px"');
+    font-size: v-bind('labelFontSize + "px"');
+}
+
+.description-textarea::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
+}
+
+.description-text {
+    fill: white;
+    font-size: v-bind('labelFontSize + "px"');
+    font-family: v-bind(labelFontFamily);
+}
+</style>
