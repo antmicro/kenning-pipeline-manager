@@ -11,6 +11,12 @@ import BaseLayoutEngine from './baseEngine.js';
  * @param adj the adjacency list
  * @returns {List} list of nodes in topological order
  */
+
+const dummyNodeHeight = 50;
+const dummyNodeWidth = 300;
+const nodeMarginVertical = 100;
+const nodeMarginHorizontal = 50;
+
 function topoSort(adj) {
     const indegree = new Map();
     adj.forEach((_, k) => {
@@ -177,6 +183,7 @@ function assignDesiredPositionsInLayer(layerSource, layerNodes, adj, positions) 
     return desiredPositions;
 }
 
+let nodeHeights;
 /**
  * Calculate node's height
  * @param nodeId
@@ -184,8 +191,14 @@ function assignDesiredPositionsInLayer(layerSource, layerNodes, adj, positions) 
  * @returns {Number} height of node
  */
 function getNodeHeight(nodeId, graph) {
-    const dummyNodeHeight = 50;
-    if (!nodeId.startsWith('dummy:')) { return graph.nodes.find((n) => n.id === nodeId).height; }
+    if (nodeHeights === undefined) {
+        nodeHeights = new Map();
+        graph.nodes.forEach((node) => {
+            nodeHeights.set(node.id, node.height);
+        });
+    }
+
+    if (!nodeId.startsWith('dummy:')) { return nodeHeights.get(nodeId); }
     return dummyNodeHeight;
 }
 
@@ -196,11 +209,7 @@ function getNodeHeight(nodeId, graph) {
  * @param graph
  * @returns {Map} map of positions that should be assigned to nodes
  */
-function computePostitionsOfNodes(layers, adj, graph) {
-    const dummyNodeWidth = 300;
-    const nodeMarginVertical = 100;
-    const nodeMarginHorizontal = 50;
-
+function computePositionsOfNodes(layers, adj, graph) {
     const positions = new Map();
 
     let horizontalPosition = 0;
@@ -283,7 +292,7 @@ function sugiyamaApproach(graph) {
 
     addDummyNodes(layers, assigned, graph, adj);
     sortLayersUsingCenters(layers, adj);
-    return computePostitionsOfNodes(layers, adj, graph);
+    return computePositionsOfNodes(layers, adj, graph);
 }
 
 /**
@@ -745,15 +754,27 @@ function sizePortApproach(graph) {
     const [layers, assigned] = calculateLayers(sorted, adj);
     addDummyNodes(layers, assigned, graph, adj, parents);
     layers.reverse();
+
+    assigned.forEach((a, k) => assigned.set(k, layers.length - a - 1));
     const conflicts = markFirstTypeConflicts(parents, layers);
     const { root, align } = verticalAlignment(layers, conflicts, parents);
     const { innerShift } = calculateInnerShift(root, align, layers, adj, graph);
     const positionsInLayers = horizontalCompactionWithSize(layers, root, align, graph, innerShift);
     const positions = new Map();
+    const layerOffsets = new Array(layers.length).fill(0);
+
+    graph.nodes.forEach((node) => {
+        if (layerOffsets[assigned.get(node.id)] < node.width) {
+            layerOffsets[assigned.get(node.id)] = node.width;
+        }
+    });
+    for (let i = 1; i < layers.length; i += 1) {
+        layerOffsets[i] += layerOffsets[i - 1] + nodeMarginHorizontal;
+    }
     positionsInLayers.forEach((v, k, _) => {
         positions.set(k,
             {
-                x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1)) * 400,
+                x: layerOffsets[assigned.get(k)],
                 y: v,
             });
     });
@@ -764,6 +785,7 @@ export default class FlowEngine extends BaseLayoutEngine {
     availableAlgorithms = ['brandes-kopf-a', 'brandes-kopf-b', 'size-port-aware', 'sugiyama'];
 
     async calculate(graph) {
+        if (graph?.nodes?.length === 0) return graph;
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }
