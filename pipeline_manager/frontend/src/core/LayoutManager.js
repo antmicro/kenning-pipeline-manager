@@ -27,7 +27,7 @@ import D3Engine from './layoutEngines/d3Engine.js';
 import FlowEngine from './layoutEngines/flowEngine.js';
 
 /* eslint-disable no-param-reassign */
-function dataflowToGraph(dataflow) {
+function stripPositionedNodes(dataflow) {
     const interfaceToNodeId = new Map();
     dataflow.nodes.forEach((node) => {
         node.interfaces.forEach((intf) => interfaceToNodeId.set(intf.id, node.id));
@@ -54,7 +54,7 @@ function dataflowToGraph(dataflow) {
     return { nodes, connections };
 }
 
-function graphToDataflow(graph, dataflow) {
+function addPositionedNodes(graph, dataflow) {
     const idToPosition = new Map();
     graph.nodes.forEach((node) => idToPosition.set(node.id, node.position));
     dataflow.nodes = dataflow.nodes.map((node) => ({
@@ -113,13 +113,13 @@ export default class LayoutManager {
     }
 
     registerGraph(dataflow) {
-        this.graph = dataflowToGraph(dataflow);
+        this.graph = stripPositionedNodes(dataflow);
     }
 
     async computeLayout(dataflow) {
         this.updateDimensions();
         const layout = await this.runEngine(this.graph);
-        return graphToDataflow(layout, dataflow);
+        return addPositionedNodes(layout, dataflow);
     }
 
     async runEngine(graph) {
