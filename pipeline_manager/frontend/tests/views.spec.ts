@@ -40,10 +40,13 @@ test('test node position across views', async ({ page }) => {
     await openSettingsPanel(page);
 
     const selectedView = page.getByTitle('Switches between preconfigured views for the graph');
+    await selectedView.hover();
+    await page.mouse.wheel(0, 250);
     await selectedView.click();
     const dropdown = selectedView.locator('.__dropdown');
 
     await dropdown.getByText('tree').click({ force: true });
+
     await zoomButton.dispatchEvent('click');
 
     const nodeTreePosition = await getNodePositions(node);
