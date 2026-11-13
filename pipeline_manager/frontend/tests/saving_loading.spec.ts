@@ -442,3 +442,22 @@ test('test loading of sample with absent style', async ({ page }, testInfo) => {
 
     await expectErrors(page);
 });
+
+test('persistent connection descriptions', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+    await loadSpecification(page, 'sample-specification.json');
+    await expectNoErrors(page);
+    await loadDataflow(page, 'sample-dataflow.json');
+    await expectNoErrors(page);
+    const connectionDescription = page.getByText('Connection A');
+    await expect(connectionDescription).toBeVisible();
+    await connectionDescription.dblclick({ force: true });
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('Connection 2137');
+    await page.keyboard.press('Escape');
+    const filepath = await saveSpecificationAs(page, testInfo, 'temp');
+    await expectNoErrors(page);
+    await loadSpecificationFromFile(page, filepath);
+    await expectNoErrors(page);
+    expect(page.getByText('Connection 2137')).toBeVisible();
+});
