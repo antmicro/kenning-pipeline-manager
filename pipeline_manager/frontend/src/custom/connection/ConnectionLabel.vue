@@ -35,7 +35,7 @@ Component defining connection label containing its description
             class="description-rect description-clickable"
         />
         <text
-            v-for="(line, lineIndex) in labelLines"
+            v-for="(line, lineIndex) in visibleLabelLines"
             :key="lineIndex"
             :x="labelPosition.x + labelPaddingX"
             :y="labelPosition.y + 0.9 * labelFontSize + labelPaddingY"
@@ -122,6 +122,34 @@ export default defineComponent({
             () => Math.min(120, labelLines.value.length * lineHeight + 2 * labelPaddingY),
         );
 
+        const truncateLine = (line, maxWidth) => {
+            if (context.measureText(line).width <= maxWidth) {
+                return line;
+            }
+
+            let left = 0;
+            let right = line.length;
+
+            while (left < right) {
+                const middle = Math.ceil((left + right) / 2);
+                const substring = line.slice(0, middle);
+
+                if (context.measureText(substring).width <= maxWidth) {
+                    left = middle;
+                } else {
+                    right = middle - 1;
+                }
+            }
+
+            return line.slice(0, left);
+        };
+
+        const visibleLabelLines = computed(() => labelLines.value
+            .filter((_, idLine) => ((idLine + 1) * lineHeight <= labelHeight.value))
+            .map((labelLine) =>
+                truncateLine(labelLine, labelWidth.value - 2 * labelPaddingX),
+            ));
+
         const labelPosition = computed(() => {
             if (['straight', 'curved'].includes(props.connectionStyle) || !props.unparsedPath?.length) {
                 return {
@@ -152,6 +180,7 @@ export default defineComponent({
         return {
             labelPosition,
             labelLines,
+            visibleLabelLines,
             lineHeight,
             labelHeight,
             labelWidth,
