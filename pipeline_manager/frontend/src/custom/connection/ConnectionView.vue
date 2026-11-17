@@ -77,7 +77,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
 
 <script>
 import {
-    defineComponent, computed, toRef, ref, nextTick,
+    defineComponent, computed, toRef, ref, nextTick, markRaw,
 } from 'vue';
 import { Components, useGraph, useViewModel } from '@baklavajs/renderer-vue';
 import doubleClick from '../../core/doubleClick';
@@ -144,13 +144,13 @@ export default defineComponent({
         );
 
         /* eslint-disable default-case */
-        const contextMenuConnectionsItems = computed(() => ([
+        const createcContextMenuConnectionsItems = () => ([
             {
                 value: 'AddDescription',
                 label: showDescription.value ? 'Edit Description' : 'Add Description',
                 icon: showDescription.value ? icons.Pencil : icons.Plus,
             },
-        ]));
+        ]);
 
         const onContextMenuConnectionClick = async (action) => {
             switch (action) {
@@ -180,7 +180,7 @@ export default defineComponent({
                 showContextMenuConnection,
                 contextMenuInterfaceX,
                 contextMenuInterfaceY,
-                contextMenuConnectionsItems,
+                markRaw(createcContextMenuConnectionsItems()),
                 onContextMenuConnectionClick,
             );
         };
