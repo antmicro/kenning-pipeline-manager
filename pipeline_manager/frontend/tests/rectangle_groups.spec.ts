@@ -1,4 +1,3 @@
-import YAML from 'yaml';
 import {
     test, expect, Page,
     Locator,

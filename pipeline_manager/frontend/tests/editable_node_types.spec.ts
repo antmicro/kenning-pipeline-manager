@@ -76,7 +76,7 @@ async function saveSpecificationAs(page: Page, filenameWithoutExtension: string)
     return downloadedFilePath;
 }
 
-async function verifyNodePresence(page: Page,
+async function verifyNodePresence(
     specificationPath: string,
     nodeName: string,
     intflen = 0,
@@ -300,7 +300,7 @@ test('register custom node in specification with "include" keyword', async ({ pa
     await createNewNodeType(page);
     await addNode(page, 'Default category', nodeName, 750, 80);
     const specificationPath = await saveSpecificationAs(page, 'new_specification');
-    await verifyNodePresence(page, specificationPath, nodeName);
+    await verifyNodePresence(specificationPath, nodeName);
 });
 
 test('rename extending node', async ({ page }, testInfo) => {
@@ -582,7 +582,7 @@ test('hiding property', async ({ page }, testInfo) => {
     expect(await nodePropertiesBefore.count()).toBe(3);
 });
 
-test('editing properties', async ({ page }, testInfo) => {
+test('editing properties', async ({ page }) => {
     await page.goto(getUrl());
     // eslint-disable-next-line max-len
     const TO = 500;
@@ -743,7 +743,7 @@ test('editing bus node', async ({ page }) => {
     expect(await buses.count()).toBe(3);
     expect(await ports.count()).toBe(prevPorts + 1);
     const specificationPath = await saveSpecificationAs(page, 'new_specification_bussin');
-    await verifyNodePresence(page, specificationPath, nodeName, -1, -1);
+    await verifyNodePresence(specificationPath, nodeName, -1, -1);
 });
 
 test('generalize and specialize node', async ({ page }) => {

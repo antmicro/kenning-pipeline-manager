@@ -2,7 +2,6 @@ import {
     test, expect, Page, Locator,
 } from '@playwright/test';
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import crypto from 'node:crypto';
 import {
     getContextMenu, getNode, getPathToJsonFile, getUrl, loadDataflow, openFileChooser,

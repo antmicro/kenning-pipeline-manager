@@ -29,7 +29,7 @@ import {
 // eslint-disable-next-line import/no-cycle
 import getExternalApplicationManager from './ExternalApplicationManager';
 import { checkTerminalExistence, TerminalView } from './utils';
-import { ConnectionStyles, loadingScreen, sleep } from '../utils';
+import { ConnectionStyles, loadingScreen } from '../utils';
 import { prepareSubgraphInstance, buildSubgraphById } from '../../custom/CustomGraphNode';
 import PipelineManagerEditor from '../../custom/Editor.js';
 

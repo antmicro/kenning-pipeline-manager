@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+ const noUnusedVarsConf = ['error', {'vars': 'all', 'args': 'all', 'argsIgnorePattern': '^_'}];
+
 module.exports = {
     env: {
         browser: true,
@@ -17,6 +19,7 @@ module.exports = {
         extends: ['plugin:@typescript-eslint/recommended'],
         rules: {
             'jsdoc/no-types': 1,
+            '@typescript-eslint/no-unused-vars': noUnusedVarsConf,
         },
     }, {
         files: ['tests/**/*.{spec.ts,js}'],
@@ -42,7 +45,7 @@ module.exports = {
         'vue/multi-word-component-names': 0,
         quotes: ['error', 'single', { allowTemplateLiterals: true }],
         'import/extensions': ['error', { js: 'ignorePackages', json: 'ignorePackages', ts: 'ignorePackages' }],
-        'no-unused-vars': ['error', {'vars': 'all', 'args': 'all', 'argsIgnorePattern': '^_'}],
+        'no-unused-vars': noUnusedVarsConf,
         'no-console': ["error", { allow: ["warn", "error"] }],
         'no-restricted-syntax': ['off', 'ForOfStatement'],
         'jsdoc/valid-types': ['error'],

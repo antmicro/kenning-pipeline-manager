@@ -421,7 +421,7 @@ const exampleSubgraphStyles = {
     dataflow: 'sample-hifive-dataflow.json',
 };
 
-test('test loading of sample with styles defined for subgraph', async ({ page }, testInfo) => {
+test('test loading of sample with styles defined for subgraph', async ({ page }) => {
     await page.goto(getUrl());
     await loadSpecification(page, exampleSubgraphStyles.specification);
     await expectNoErrors(page);

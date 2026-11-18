@@ -1,6 +1,6 @@
 import YAML from 'yaml';
 import {
-    test, expect, Page, Locator,
+    test, expect,
 } from '@playwright/test';
 import {
     setYAMLEditorContent, getYAMLEditorContent, getUrl, addProperty, checkForSubgraph, addSubgraph,

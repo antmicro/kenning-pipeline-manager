@@ -11,14 +11,11 @@
 import { type Graph, useViewModel } from 'baklavajs';
 import {
     computed,
-    ref,
     type Reactive,
     type Ref,
 } from 'vue';
 import PipelineManagerEditor from '../../custom/Editor';
 import {
-    type CustomGraph,
-    type CustomNodeTypeInformation,
     type CustomViewModel,
     type IEntry,
     type IVEntry,

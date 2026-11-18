@@ -3,10 +3,10 @@ import {
 } from '@playwright/test';
 import {
     getUrl, getNodeByID, assertInputCount, assertOutputCount, waitForSubgraph, enterSubgraph,
-    leaveSubgraph, expectNode, getNode, deleteNode, loadVideoNodeId, enableNavigationBar, addNode,
-    dragAndDrop, closeTerminal, loadSpecification, loadDataflow, getContextMenu,
+    leaveSubgraph, expectNode, getNode, deleteNode, loadVideoNodeId, addNode,
+    dragAndDrop, loadSpecification, loadDataflow, getContextMenu,
     AddConnection, getYAMLEditorContent, setYAMLEditorContent, assertPropertyCount,
-    enableSubgraphRemoval, addProperty, addInterface, assertInoutCount, getGroup, getNodeInterfaces,
+    enableSubgraphRemoval, addProperty, addInterface, getNodeInterfaces,
 } from './config.js';
 
 async function renameNodeType(page: Page, oldName: string, newName: string) {
@@ -757,11 +757,9 @@ test('test node history in node groups', async ({ page }) => {
     await loadSpecification(page, 'sample-rectangle-grouping-specification.json');
     await loadDataflow(page, 'sample-rectangle-grouping-dataflow.json');
 
-    const group = getGroup(page, 'Dataset Wrapper');
     const nodeA = getNode(page, 'Dataset');
 
     const nodeBBoxBefore = await nodeA.boundingBox();
-    const groupBBoxBefore = await group.boundingBox();
 
     await nodeA.click();
     await page.mouse.down({ button: 'left' });

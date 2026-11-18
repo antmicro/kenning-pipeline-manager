@@ -1,7 +1,5 @@
-import YAML from 'yaml';
 import {
     test, expect, Page,
-    Locator,
 } from '@playwright/test';
 import {
     closeYAMLEditor, setYAMLEditorContent, getYAMLEditorContent, createNewNodeType,

@@ -9,7 +9,7 @@ import {
     reactive, Ref, ref, toRaw, watch,
 } from 'vue';
 import {
-    Graph, AbstractNode, Connection,
+    Graph, AbstractNode,
 } from '@baklavajs/core';
 
 import { v4 as uuidv4 } from 'uuid';
@@ -46,18 +46,15 @@ export class Step {
         this.transactionId = tid;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    add(graph: Ref<Graph>) {
+    add(_graph: Ref<Graph>) {
         throw new Error(`Method add has thrown an error for topic: ${this.topic}`);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    remove(graph: Ref<Graph>) {
+    remove(_graph: Ref<Graph>) {
         throw new Error(`Method remove has thrown an error for topic: ${this.topic}`);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    edit(graph: Ref<Graph>) {
+    edit(_graph: Ref<Graph>) {
         throw new Error(`Method edit has thrown an error for topic: ${this.topic}`);
     }
 }
@@ -207,14 +204,14 @@ class NodeSpecStep extends Step {
             .replaceNodeSpecificationInEditor(nodeType, specification);
     }
 
-    remove(graph: Ref<Graph>) {
+    remove(_graph: Ref<Graph>) {
         // restore node specification
         const specification = this.specTuple[2];
 
         this.updateSpec(specification);
     }
 
-    add(graph: Ref<Graph>) {
+    add(_graph: Ref<Graph>) {
         // restore node specification
         const specification = this.specTuple[1];
 
@@ -456,8 +453,8 @@ export function useHistory(graph: Ref<any>, commandHandler: ICommandHandler): IH
     let warningCallback: () => void;
 
     const clearHistory = (callback = () => undefined) => {
-        history.forEach((arr, key) => arr.splice(0, arr.length));
-        undoneHistory.forEach((arr, key) => arr.splice(0, arr.length));
+        history.forEach((arr) => arr.splice(0, arr.length));
+        undoneHistory.forEach((arr) => arr.splice(0, arr.length));
         justCleared = true;
         warningCallback = callback;
     };

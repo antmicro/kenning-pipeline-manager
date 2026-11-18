@@ -1,7 +1,5 @@
-import { JSONRPCServerAndClient } from 'json-rpc-2.0';
 import NotificationHandler from '../notifications.js';
 import ExternalApp from './externalApp/base';
-import { ClientParams } from './utils';
 
 export default class ConnectionManager {
     private isRunning = false;

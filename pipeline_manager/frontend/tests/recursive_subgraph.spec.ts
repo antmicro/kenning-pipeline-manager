@@ -1,4 +1,4 @@
-import { test, expect, TestInfo } from '@playwright/test';
+import { test, TestInfo } from '@playwright/test';
 import fs from 'fs/promises';
 import { getUrl, openFileChooser, expectSomeErrors } from './config.js';
 

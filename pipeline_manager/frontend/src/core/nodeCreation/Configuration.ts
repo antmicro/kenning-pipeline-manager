@@ -20,7 +20,7 @@ import {
 } from './ConfigurationState.ts';
 
 import {
-    createProperties, parseProperties, createBaklavaInterfaces, GraphFactory,
+    createProperties, parseProperties, createBaklavaInterfaces,
 } from '../NodeFactory.js';
 import NotificationHandler from '../notifications.js';
 import { suppressHistoryLogging } from '../History.ts';
@@ -596,7 +596,7 @@ export function removeProperties(properties: PropertyConfiguration[]): void {
 
     updateExtendedProperties(currentType!, [], properties);
 
-    function removeFromSubgraph(graph: any, nodesToUpdate: any[], names: string[]): string[] {
+    function removeFromSubgraph(nodesToUpdate: any[], names: string[]): string[] {
         const externalNames: string[] = [];
         nodesToUpdate.forEach((node: any) => {
             const propertiesToRemove = node.properties
@@ -620,10 +620,10 @@ export function removeProperties(properties: PropertyConfiguration[]): void {
         ...editorManager.specification.currentSpecification.graphs ?? [],
     ].forEach((graph: any) => {
         const nodesToUpdate = graph.nodes.filter((n: any) => n.name === currentType);
-        let externalNames = removeFromSubgraph(graph, nodesToUpdate, names);
+        let externalNames = removeFromSubgraph(nodesToUpdate, names);
 
         while (externalNames.length > 0) {
-            const newExternalNames = removeFromSubgraph(graph, graph.nodes, externalNames);
+            const newExternalNames = removeFromSubgraph(graph.nodes, externalNames);
             externalNames = newExternalNames;
         }
     });

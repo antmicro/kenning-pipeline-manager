@@ -15,7 +15,6 @@ import {
     type Ref,
     watch,
     reactive,
-    ref,
 } from 'vue';
 import {
     AbstractNode,
@@ -79,7 +78,6 @@ const getSpecialEntries = (
 ): IVEntry<IEntryDataNode>[] => {
     const specialEntries: IVEntry<IEntryDataNode>[] = [];
     const specialEntriesIcon = { component: Cross, props: { rotate: 45, color: 'white' }, classes: ['cross'] };
-    const editorManager = EditorManager.getEditorManagerInstance();
 
     if ((viewModel as CustomViewModel).settings.editableNodeTypes &&
         (viewModel as CustomViewModel).settings.newNodeType) {
@@ -437,7 +435,7 @@ export function createNodeListPalette(
     const defaultCollapse = Boolean((viewModel.value as CustomViewModel).collapseSidebar);
 
     watch(sectionNames, () => {
-        entries.value.forEach((value, key) => {
+        entries.value.forEach((_value, key) => {
             if (!paletteList.has(key)) {
                 const entry = usePalette(
                     computed(() => entries.value.get(key) ?? []),

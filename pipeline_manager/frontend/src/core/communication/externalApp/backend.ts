@@ -1,6 +1,5 @@
 import {
-    JSONRPC,
-    JSONRPCError, JSONRPCID, JSONRPCRequest, JSONRPCResponse, JSONRPCServerAndClient,
+    JSONRPCError, JSONRPCRequest, JSONRPCResponse, JSONRPCServerAndClient,
     JSONRPCSuccessResponse,
 } from 'json-rpc-2.0';
 import { io, Socket } from 'socket.io-client';

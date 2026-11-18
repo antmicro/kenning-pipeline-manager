@@ -1,6 +1,5 @@
 import {
-    test, expect, Page,
-    TestInfo,
+    test, Page, TestInfo,
 } from '@playwright/test';
 import {
     getUrl,
