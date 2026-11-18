@@ -185,8 +185,8 @@ async function removeConnection(page: Page, inputInterface: Locator) {
 
 test('test history by checking connection description', async ({ page }) => {
     await loadWebsite(page, loadVideoNodeId);
-    await loadSpecification(page, "sample-specification.json");
-    await loadDataflow(page, "sample-dataflow.json");
+    await loadSpecification(page, 'sample-specification.json');
+    await loadDataflow(page, 'sample-dataflow.json');
 
     const outputPort = page.locator(`#${loadVideoNodeId} .__content .__interfaces .__outputs .__port`);
     const connections = page.locator('.custom-connections-container > g');
@@ -196,7 +196,7 @@ test('test history by checking connection description', async ({ page }) => {
     }).toHaveCount(6);
 
     // check description
-    const connectionDescription = page.getByText("Connection A");
+    const connectionDescription = page.getByText('Connection A');
     expect(connectionDescription).toBeVisible();
 
     await removeConnection(page, outputPort);
