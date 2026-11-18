@@ -134,21 +134,30 @@ export default defineComponent({
                 const middle = Math.ceil((left + right) / 2);
                 const substring = line.slice(0, middle);
 
-                if (context.measureText(substring).width <= maxWidth) {
+                if (context.measureText(substring.concat('⋯')).width <= maxWidth) {
                     left = middle;
                 } else {
                     right = middle - 1;
                 }
             }
 
-            return line.slice(0, left);
+            return line.slice(0, left).concat('⋯');
         };
 
-        const visibleLabelLines = computed(() => labelLines.value
-            .filter((_, idLine) => ((idLine + 1) * lineHeight <= labelHeight.value))
-            .map((labelLine) =>
-                truncateLine(labelLine, labelWidth.value - 2 * labelPaddingX),
-            ));
+        const visibleLabelLines = computed(() => {
+            const allLinesFit = labelLines.value.length * lineHeight <= labelHeight.value;
+            const maxLines = Math.floor(labelHeight.value / lineHeight) - (allLinesFit ? 0 : 1);
+
+            const result = labelLines.value
+                .slice(0, maxLines)
+                .map((labelLine) =>
+                    truncateLine(labelLine, labelWidth.value - 2 * labelPaddingX),
+                );
+            if (!allLinesFit) {
+                result.push('⁝');
+            }
+            return result;
+        });
 
         const labelPosition = computed(() => {
             if (['straight', 'curved'].includes(props.connectionStyle) || !props.unparsedPath?.length) {
