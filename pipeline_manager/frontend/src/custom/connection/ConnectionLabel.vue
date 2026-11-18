@@ -33,6 +33,8 @@ Component defining connection label containing its description
             :width="labelWidth"
             :height="labelHeight"
             class="description-rect description-clickable"
+            @mouseover="maximize = true"
+            @mouseleave="maximize = false"
         />
         <text
             v-for="(line, lineIndex) in visibleLabelLines"
@@ -63,6 +65,8 @@ export default defineComponent({
         y2: { required: true, type: Number },
     },
     setup(props, { expose }) {
+        const maximize = ref(false);
+
         const editedDescription = ref(props.connection?.description ?? '');
 
         const labelLines = computed(() =>
@@ -74,7 +78,7 @@ export default defineComponent({
 
         const startEditing = async () => {
             isEditing.value = true;
-
+            maximize.value = false;
             await nextTick();
             editedDescription.value = props.connection?.description ?? '';
             descriptionInput.value?.focus();
@@ -84,6 +88,7 @@ export default defineComponent({
 
         const endEditing = () => {
             isEditing.value = false;
+            maximize.value = false;
             connRenameEvent(props.connection, editedDescription.value);
         };
 
@@ -112,14 +117,21 @@ export default defineComponent({
         const labelWidth = computed(() => {
             if (!context) return 0;
 
-            return Math.min(200, Math.max(
+            const width = Math.max(
                 50, // minimal width of the ConnectionLabel
                 ...labelLines.value.map((line) => context.measureText(line).width),
-            ) + 2 * labelPaddingX);
+            ) + 2 * labelPaddingX;
+
+            // if not maximized, make upper bound
+            return maximize.value ? width : Math.min(200, width);
         });
 
         const labelHeight = computed(
-            () => Math.min(120, labelLines.value.length * lineHeight + 2 * labelPaddingY),
+            () => {
+                const height = labelLines.value.length * lineHeight + 2 * labelPaddingY;
+                // if not maximized, make upper bound
+                return maximize.value ? height : Math.min(120, height);
+            },
         );
 
         const truncateLine = (line, maxWidth) => {
@@ -144,7 +156,7 @@ export default defineComponent({
             return line.slice(0, left).concat('⋯');
         };
 
-        const visibleLabelLines = computed(() => {
+        const truncatedLabelLines = computed(() => {
             const allLinesFit = labelLines.value.length * lineHeight <= labelHeight.value;
             const maxLines = Math.floor(labelHeight.value / lineHeight) - (allLinesFit ? 0 : 1);
 
@@ -158,6 +170,10 @@ export default defineComponent({
             }
             return result;
         });
+
+        const visibleLabelLines = computed(() =>
+            (maximize.value ? labelLines.value : truncatedLabelLines.value),
+        );
 
         const labelPosition = computed(() => {
             if (['straight', 'curved'].includes(props.connectionStyle) || !props.unparsedPath?.length) {
@@ -188,7 +204,6 @@ export default defineComponent({
 
         return {
             labelPosition,
-            labelLines,
             visibleLabelLines,
             lineHeight,
             labelHeight,
@@ -204,6 +219,7 @@ export default defineComponent({
             editedDescription,
             startEditing,
             endEditing,
+            maximize,
         };
     },
 });
