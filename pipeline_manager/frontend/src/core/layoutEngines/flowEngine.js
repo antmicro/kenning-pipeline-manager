@@ -440,8 +440,109 @@ function sizePortApproach(graph) {
 }
 
 /**
+ * Build an undirected adjacency list from a graph
+   * @param {Object<Node[], Connection[]>} graph
+ * @returns {Map<string, string[]>} - the undirected adjacency list
+ */
+function buildUndirectedAdjacency(graph) {
+    const adj = new Map();
+    graph.nodes.forEach((node) => {
+        adj.set(node.id, []);
+    });
+    graph.connections.forEach((con) => {
+        if (con.from === con.to) return;
+        adj.get(con.from).push(con.to);
+        adj.get(con.to).push(con.from);
+    });
+    return adj;
+}
+
+/**
+ * Compute the eigenvector center of a graph. The eigenvector centrality is
+ * approximated with the power method on the undirected adjacency matrix and
+ * the node with the highest centrality score is considered the center.
+   * @param {Object<Node[], Connection[]>} graph
+ * @returns {string} - id of the node with the highest eigenvector centrality
+ */
+function computeEigenvectorCenter(graph) {
+    const ids = graph.nodes.map((n) => n.id);
+    const index = new Map();
+    ids.forEach((id, i) => {
+        index.set(id, i);
+    });
+    const size = ids.length;
+    const adjMatrix = Array.from({ length: size }, () => new Array(size).fill(0));
+    graph.connections.forEach((con) => {
+        const from = index.get(con.from);
+        const to = index.get(con.to);
+        if (from === undefined || to === undefined || from === to) return;
+        adjMatrix[from][to] += 1;
+        adjMatrix[to][from] += 1;
+    });
+    let scores = new Array(size).fill(1);
+    for (let iter = 0; iter < 100; iter += 1) {
+        const next = new Array(size).fill(0);
+        for (let i = 0; i < size; i += 1) {
+            for (let j = 0; j < size; j += 1) {
+                next[i] += adjMatrix[i][j] * scores[j];
+            }
+        }
+        const norm = Math.sqrt(next.reduce((sum, v) => sum + v * v, 0));
+        if (norm === 0) break;
+        scores = next.map((v) => v / norm);
+    }
+    let centerIndex = 0;
+    scores.forEach((v, i) => {
+        if (v > scores[centerIndex]) {
+            centerIndex = i;
+        }
+    });
+    return ids[centerIndex];
+}
+
+/**
+ * Create a DAG from a graph by numbering the nodes in a BFS-style manner.
+   * @param {Object<Node[], Connection[]>} graph
+ * @param {string} center - id of the node the BFS starts from
+ * @returns {Object<Node[], Connection[]>} - the created DAG
+ */
+function createDagByBfsNumbering(graph, center) {
+    const adj = buildUndirectedAdjacency(graph);
+    const numbers = new Map();
+    const roots = [center, ...graph.nodes.map((n) => n.id)];
+    roots.forEach((root) => {
+        if (numbers.has(root)) return;
+        const queue = [root];
+        numbers.set(root, numbers.size);
+        while (queue.length > 0) {
+            const current = queue.shift();
+            adj.get(current).forEach((next) => {
+                if (!numbers.has(next)) {
+                    numbers.set(next, numbers.size);
+                    queue.push(next);
+                }
+            });
+        }
+    });
+    const connections = graph.connections
+        .filter((con) => con.from !== con.to)
+        .map((con) => {
+            const fromFirst = numbers.get(con.from) <= numbers.get(con.to);
+            return {
+                ...con,
+                from: fromFirst ? con.from : con.to,
+                to: fromFirst ? con.to : con.from,
+            };
+        });
+    return {
+        ...graph,
+        connections,
+    };
+}
+
+/**
  * Check whether a graph is a DAG
-  * @param {Graph} graph
+   * @param {Object<Node[], Connection[]>} graph
  * @returns {boolean} - true if the graph is a DAG
  */
 function isDag(graph) {
@@ -457,13 +558,41 @@ function isDag(graph) {
     return sorted.length === graph.nodes.length;
 }
 
+/**
+ * Compute the positions of nodes. If the graph is not a DAG, it is converted
+ * into one by numbering the nodes in a BFS-style manner starting from the
+ * eigenvector center of the graph and then this approach is run on the
+ * created DAG.
+   * @param {Object<Node[], Connection[]>} graph
+ * @param {boolean} compactionA - flag describing whether the
+ * algorithm should use horizontalCompactionA
+ * (false by default)
+ * @returns {Map<string, Object<number, number>>} -
+      map of positions that should be assigned to nodes
+ */
+function dagCreationApproach(graph) {
+    const normalized = {
+        ...graph,
+        connections: graph.connections.filter((con) => con.from !== con.to),
+    };
+    if (isDag(normalized)) {
+        return sizePortApproach(normalized);
+    }
+    const center = computeEigenvectorCenter(normalized);
+    const dag = createDagByBfsNumbering(normalized, center);
+    return sizePortApproach(dag);
+}
+
 export default class FlowEngine extends BaseLayoutEngine {
     availableAlgorithms = ['size-port-aware'];
 
+    requireDag = [true, false, true];
+
     async calculate(graph) {
         if (graph?.nodes?.length === 0) return graph;
-        if (!isDag(graph)) {
-            NotificationHandler.showToast('warning', 'This graph is not a DAG, flow layout engine won\'t work.');
+        const curIndxChoice = this.availableAlgorithms.indexOf(this.activeAlgorithm);
+        if (!isDag(graph) && this.requireDag[curIndxChoice]) {
+            NotificationHandler.showToast('warning', 'This graph is not a DAG, this layout engine won\'t work.');
             return {
                 ...graph,
                 nodes: graph.nodes.map((node) => ({
@@ -479,7 +608,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         try {
             switch (this.activeAlgorithm) {
                 case 'size-port-aware':
-                    positions = sizePortApproach(graph);
+                    positions = dagCreationApproach(graph);
                     break;
                 default:
                     positions = undefined;
@@ -494,7 +623,6 @@ export default class FlowEngine extends BaseLayoutEngine {
                 ),
             };
         } catch (err) {
-            NotificationHandler.terminalLog(err);
             return {
                 ...graph,
                 nodes: graph.nodes.map((node) => ({
