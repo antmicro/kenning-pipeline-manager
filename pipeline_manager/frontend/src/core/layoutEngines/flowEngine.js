@@ -417,15 +417,16 @@ function sizePortApproach(graph) {
     const { innerShift } = calculateInnerShift(root, align, layers, adj, graph);
     const positionsInLayers = horizontalCompactionWithSize(layers, root, align, graph, innerShift);
     const positions = new Map();
-    const layerOffsets = new Array(layers.length).fill(0);
+    const layerOffsets = new Array(layers.length + 1).fill(0);
 
     graph.nodes.forEach((node) => {
-        if (layerOffsets[assigned.get(node.id)] < node.width) {
-            layerOffsets[assigned.get(node.id)] = node.width;
+        if (layerOffsets[assigned.get(node.id) + 1] < node.width) {
+            layerOffsets[assigned.get(node.id) + 1] = node.width;
+            layerOffsets[assigned.get(node.id) + 1] = node.width;
         }
     });
     for (let i = 1; i < layers.length; i += 1) {
-        layerOffsets[i] += layerOffsets[i - 1] + nodeMarginHorizontal;
+        layerOffsets[i] += layerOffsets[i - 1] + layerOffsets[i] * 0.2 + nodeMarginHorizontal;
     }
     positionsInLayers.forEach((v, k, _) => {
         positions.set(k,
