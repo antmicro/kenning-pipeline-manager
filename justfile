@@ -49,3 +49,11 @@ test-all: test-python-current-venv test-frontend
 # Build documentation with the given Sphinx builder
 docs target="html":
 	cd docs && make {{target}}
+
+# Run the frontend dev server with hot reload
+dev: build-frontend
+	#!/usr/bin/env bash
+	set -euo pipefail
+	cd {{frontend_dir}}
+	mkdir -p assets
+	npm run serve
