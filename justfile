@@ -4,6 +4,7 @@
 
 tested_python_versions := "3.11 3.12 3.13 3.14 3.15"
 frontend_dir := "pipeline_manager/frontend"
+server_app_dir := "pipeline_manager/frontend_tester/build/server-app"
 
 [private]
 default:
@@ -13,6 +14,10 @@ default:
 build-frontend:
 	#!/usr/bin/env bash
 	cd {{frontend_dir}} && npm install
+
+# Build the frontend as a server app
+build-server-app:
+	./build server-app --output-directory {{server_app_dir}}
 
 # Build the static frontend with the sample specification and dataflow
 _build-frontend-test:
@@ -57,3 +62,20 @@ dev: build-frontend
 	cd {{frontend_dir}}
 	mkdir -p assets
 	npm run serve
+
+# Run two mirrored Pipeline Manager instances at localhost:5000 and localhost:5001
+tester-mirror *args: build-server-app
+	python -m pipeline_manager.frontend_tester.tester_mirror --frontend-path {{server_app_dir}} {{args}}
+
+# Run Pipeline Manager at localhost:5000 with the tester client as its backend
+tester-client *args: build-server-app
+	#!/usr/bin/env bash
+	set -euo pipefail
+	./run --frontend-directory {{server_app_dir}} &
+	server_pid=$!
+	trap 'kill $server_pid 2>/dev/null' EXIT
+	until curl -s -o /dev/null http://127.0.0.1:5000; do
+		kill -0 $server_pid 2>/dev/null || { echo "Pipeline Manager server exited" >&2; exit 1; }
+		sleep 0.5
+	done
+	python -m pipeline_manager.frontend_tester.tester_client {{args}}
