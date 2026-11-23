@@ -436,11 +436,12 @@ test('test history by adding and removing anchor', async ({ page }) => {
     const outputPort = node.locator('.__content .__interfaces .__outputs .__port');
     const interfaceLocation = await outputPort.boundingBox() ?? { x: 0, y: 0 };
     const shiftToConnectionInPx = 50;
+    await page.keyboard.down('Control');
     await page.mouse.click(
         interfaceLocation.x + shiftToConnectionInPx,
         interfaceLocation.y + interfaceLocation.height / 2,
-        { button: 'right' },
     );
+    await page.keyboard.up('Control');
 
     const connection = page.locator('.custom-connections-container > g').first();
     const anchor = connection.locator('.anchor');
@@ -453,11 +454,12 @@ test('test history by adding and removing anchor', async ({ page }) => {
     await expect(anchor, { message: 'Adding anchor cannot be redone' }).toBeVisible();
 
     // Click on the anchor again to remove it.
+    await page.keyboard.down('Control');
     await page.mouse.click(
         interfaceLocation.x + shiftToConnectionInPx,
         interfaceLocation.y + interfaceLocation.height / 2,
-        { button: 'right' },
     );
+    await page.keyboard.up('Control');
     await expect(anchor, { message: 'Anchor cannot be removed' }).not.toBeVisible();
 
     await page.keyboard.press('Control+KeyZ');
