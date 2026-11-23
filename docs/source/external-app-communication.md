@@ -277,6 +277,16 @@ Example dictionary defining simple form:
         "title": "Optimization task",
         "confirmText": "Ok",
         "template": {
+            "taskFile": {
+                "name": "File to read",
+                "type": "button",
+                "requestName": "open",
+            },
+            "taskSaveFile": {
+                "name": "File to save",
+                "type": "button",
+                "requestName": "save",
+            },
             "taskName": {
                 "name": "task",
                 "type": "text",
@@ -337,6 +347,7 @@ Nested `name` property represents a name of the input it will be shown in a dial
 * `select` - a dropdown selection input
 * `nested` - a nested form
 * `dynamic` - a dynamic form
+* `button` - a button input
 
 `default` properties in the template allows for setting an initial value in user data form.
 
@@ -362,6 +373,9 @@ In case of an error with the provided template, an error message will be sent th
     * when an integer value higher than 0 is set as default value, it is used to define initial amount of dynamic inputs.
     * when the default value is an array, it creates dynamic inputs based on values defined in the array.
     It allows for setting default value for each element in form.
+* `button` - Represents a button input, which when pressed sends to `dialog_button_click` endpoint with message defined in `requestName`.
+    It sends back text output received from `dialog_button_click` response.
+    It allows for creating arbitrary actions from backend side, like custom file dialog box which is presented in `tester_client.py` test script.
 
 Example usage of a default value in the dynamic input, based on a dialog box template presented below:
 
