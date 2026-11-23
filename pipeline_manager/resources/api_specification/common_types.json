@@ -31,7 +31,8 @@
                         "bool",
                         "select",
                         "dynamic",
-                        "nested"
+                        "nested",
+                        "button"
                     ]
                 },
                 "default": {
