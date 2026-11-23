@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import NotificationHandler from '../notifications.js';
 import BaseLayoutEngine from './baseEngine.js';
 
 /**
@@ -438,11 +439,39 @@ function sizePortApproach(graph) {
     return positions;
 }
 
+/**
+ * Check whether a graph is a DAG
+  * @param {Graph} graph
+ * @returns {boolean} - true if the graph is a DAG
+ */
+function isDag(graph) {
+    const adj = new Map();
+    graph.nodes.forEach((node) => {
+        adj.set(node.id, []);
+    });
+    graph.connections.forEach((con) => {
+        if (con.from === con.to) return;
+        adj.get(con.from).push(con.to);
+    });
+    const sorted = topoSort(adj);
+    return sorted.length === graph.nodes.length;
+}
+
 export default class FlowEngine extends BaseLayoutEngine {
     availableAlgorithms = ['size-port-aware'];
 
     async calculate(graph) {
         if (graph?.nodes?.length === 0) return graph;
+        if (!isDag(graph)) {
+            NotificationHandler.showToast('warning', 'This graph is not a DAG, flow layout engine won\'t work.');
+            return {
+                ...graph,
+                nodes: graph.nodes.map((node) => ({
+                    ...node,
+                    position: { x: 0, y: 0 },
+                })),
+            };
+        }
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }

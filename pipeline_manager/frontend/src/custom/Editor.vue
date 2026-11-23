@@ -227,6 +227,9 @@ export default defineComponent({
         } = EditorComponent.setup(props);
 
         initNotificationEvents();
+        watch(() => props.viewModel.logLevel, () => {
+            NotificationHandler.logLevel = props.viewModel.logLevel;
+        });
 
         const connRefs = ref([]);
         const { graph } = useGraph();

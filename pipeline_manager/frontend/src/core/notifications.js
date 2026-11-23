@@ -10,18 +10,8 @@
  * logs appropriate notification to terminal window
  */
 
-import { createToastInterface, POSITION } from 'vue-toastification';
 import { notificationStore, terminalStore } from './stores.js';
-import Notification from '../components/Notification.vue';
-import EditorManager from './EditorManager';
 import CombinedError from './errors.js';
-
-const toast = createToastInterface({
-    timeout: 5000,
-    position: POSITION.BOTTOM_RIGHT,
-    icon: false,
-    closeButton: false,
-});
 
 export const LOG_LEVEL = {
     info: 0,
@@ -29,10 +19,15 @@ export const LOG_LEVEL = {
     error: 2,
 };
 
+let toast;
+
 export default class NotificationHandler {
     static NotificationHandler = true;
 
     static defaultShowOption = true;
+
+    /** @type{ keyof LOG_LEVEL | undefined } */
+    static logLevel = undefined;
 
     static showNotifications = true;
 
@@ -73,32 +68,64 @@ export default class NotificationHandler {
         return `${hours}:${minutes}:${seconds}`;
     }
 
+    // These two modules are imported this way because when importing them statically
+    // the validate script does not work because it does not understand vue files
+    static vueToastification = undefined;
+
+    static async importToastification() {
+        if (NotificationHandler.vueToastification === undefined) {
+            const v = await import(/* webpackMode: "eager" */ 'vue-toastification');
+            NotificationHandler.vueToastification = v;
+        }
+    }
+
+    static notification = undefined;
+
+    static async importNotification() {
+        if (NotificationHandler.notification === undefined) {
+            const n = await import(/* webpackMode: "eager" */ '../components/Notification.vue');
+            NotificationHandler.notification = n;
+        }
+    }
+
     static showToast(type, message, timestamp = null, showPopUp = false) {
         const timestampCurrent = timestamp ?? NotificationHandler.#currentTimestamp();
-
-        const content = {
-            component: Notification,
-            props: {
-                type,
-                message,
-                timestamp: timestampCurrent,
-            },
-        };
-
-        if (
-            (LOG_LEVEL[type] >= LOG_LEVEL[
-                EditorManager.getEditorManagerInstance().baklavaView.logLevel?.toLowerCase()
-            ] && NotificationHandler.showNotifications) || showPopUp
-        ) {
-            toast(content);
-        } else {
-            const bell = document.querySelector('#navbar-bell>.indicator');
-            if (bell) {
-                bell.classList.remove('animate');
-                setTimeout(() => bell.classList.add('animate'), 300);
+        NotificationHandler.importToastification().then(() => {
+            if (toast === undefined) {
+                toast = NotificationHandler.vueToastification.createToastInterface({
+                    timeout: 5000,
+                    position: NotificationHandler.vueToastification.POSITION.BOTTOM_RIGHT,
+                    icon: false,
+                    closeButton: false,
+                });
             }
-        }
-        notificationStore.add({ type, message, timestamp: timestampCurrent });
+
+            NotificationHandler.importNotification().then(() => {
+                const content = {
+                    component: NotificationHandler.notification.default,
+                    props: {
+                        type,
+                        message,
+                        timestamp: timestampCurrent,
+                    },
+                };
+
+                if (
+                    (LOG_LEVEL[type] >= LOG_LEVEL[
+                        NotificationHandler.logLevel?.toLowerCase() ?? 'warning'
+                    ] && NotificationHandler.showNotifications) || showPopUp
+                ) {
+                    toast(content);
+                } else {
+                    const bell = document.querySelector('#navbar-bell>.indicator');
+                    if (bell) {
+                        bell.classList.remove('animate');
+                        setTimeout(() => bell.classList.add('animate'), 300);
+                    }
+                }
+                notificationStore.add({ type, message, timestamp: timestampCurrent });
+            });
+        });
     }
 
     /**
