@@ -45,3 +45,7 @@ test-frontend *args: _build-frontend-test
 
 # Run both Python and Playwright tests in the current virtualenv
 test-all: test-python-current-venv test-frontend
+
+# Build documentation with the given Sphinx builder
+docs target="html":
+	cd docs && make {{target}}
