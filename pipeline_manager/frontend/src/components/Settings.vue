@@ -397,26 +397,27 @@ export default {
                 logLevel.value,
                 connectionStyleOption.value,
                 LayoutOption.value,
-                LayoutApply.value,
-                swapInterfaces.value,
-                hideUnconnectedButton.value,
-                showHiddenInterfacesButton.value,
-                backgroundGridSize.value,
             ];
             if (viewsPresent.value) {
                 options.push(viewSelected.value);
             }
             options.push(
-                clearEditor.value,
-                movementStep.value,
-                hideAnchors.value,
-                alignInterfaceSidesOption.value,
-                showIds.value,
-                showHiddenProperties.value,
-                squashEmptySpace.value,
-                showConnectionDescriptions.value,
-                removeEmptySubgraphs.value,
-            );
+                ...[
+                    LayoutApply.value,
+                    swapInterfaces.value,
+                    hideUnconnectedButton.value,
+                    showHiddenInterfacesButton.value,
+                    backgroundGridSize.value,
+                    clearEditor.value,
+                    movementStep.value,
+                    hideAnchors.value,
+                    alignInterfaceSidesOption.value,
+                    showIds.value,
+                    showHiddenProperties.value,
+                    squashEmptySpace.value,
+                    showConnectionDescriptions.value,
+                    removeEmptySubgraphs.value,
+                ]);
             if (props.viewModel.settings.toggleableEditableTypes) {
                 options.push(editableNodeTypes.value);
             }
