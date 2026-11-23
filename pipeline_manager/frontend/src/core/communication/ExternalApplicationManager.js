@@ -139,6 +139,19 @@ class ExternalApplicationManager {
     }
 
     /**
+     * Call request assigned to button click in custom user dialog.
+     *
+     * @param {boolean} requestName - Name of target request.
+     * @returns RPC response.
+     */
+    /* eslint-disable camelcase */
+    async callButtonRequest(requestName) {
+        return this.request('dialog_button_click', {
+            requestName,
+        });
+    }
+
+    /**
      * Wrap the RPC request with the current application.
      *
      * @param {string} method - API endpoint.
