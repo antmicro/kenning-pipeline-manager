@@ -307,6 +307,57 @@ class RPCMethods:
             return
         self.input_queue.put(message)
 
+    def dialog_button_click(self, requestName: str) -> Dict:
+        """
+        RPC method for handling button click request from custom dialog box.
+
+        Parameters
+        ----------
+        requestName : str
+            Name of request to execute.
+
+        Returns
+        -------
+        Dict
+            Response with results.
+
+        Raises
+        ------
+        Exception
+            Raised when crossfiledialog is not installed or backend
+            for system's file dialogs is unavailable.
+        """
+        logging.info(f"Got request {requestName}")
+
+        try:
+            import crossfiledialog
+        except ImportError:
+            raise Exception("Missing dependency crossfiledialog.")
+        except Exception as e:
+            exception_name = type(e).__name__
+            if exception_name == "NoImplementationFoundException":
+                raise Exception(
+                    "Dialog box backend for crossfiledialog unavailable"
+                    " - please install it."
+                )
+            else:
+                raise Exception(
+                    f"Dialog box error: {e}",
+                )
+
+        file_types = {"All files": "*.*"}
+
+        filename = "OK"
+
+        if requestName == "open":
+            filename = crossfiledialog.open_file(filter=file_types)
+        elif requestName == "save":
+            filename = crossfiledialog.save_file()
+
+        filename = Path(filename).name
+
+        return {"result": filename}
+
     def dialog_boxes_get(self) -> object:
         """
         RPC method that responds to dialog boxes request.
@@ -321,6 +372,16 @@ class RPCMethods:
                 "title": "Optimization task",
                 "confirmText": "Ok",
                 "template": {
+                    "taskFile": {
+                        "name": "File to read",
+                        "type": "button",
+                        "requestName": "open",
+                    },
+                    "taskSaveFile": {
+                        "name": "File to save",
+                        "type": "button",
+                        "requestName": "save",
+                    },
                     "taskName": {
                         "name": "task",
                         "type": "text",
