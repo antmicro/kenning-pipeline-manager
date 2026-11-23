@@ -35,6 +35,7 @@ import NumberInterface from '../../interfaces/NumberInterface.js';
 import IntegerInterface from '../../interfaces/IntegerInterface.js';
 import DynamicFormInterface from './DynamicForm.js';
 import NestedFormInterface from './NestedForm.js';
+import ButtonFormInterface from './ButtonForm.js';
 import CustomMenusManager from '../../custom/CustomMenus.js';
 
 export default defineComponent({
@@ -56,7 +57,23 @@ export default defineComponent({
         const saveConfigurationTemplate = toRef(props, 'saveConfigurationTemplate');
 
         // Lets create dedicated component for it
-        /* eslint-disable vue/no-mutating-props, max-len, no-param-reassign */
+        /* eslint-disable vue/no-mutating-props, max-len, no-param-reassign, camelcase */
+        const createButtonOption = (params, label) => {
+            const {
+                name, requestName,
+            } = params;
+            if (!Object.hasOwn(props.saveConfiguration, label)) {
+                props.saveConfiguration[label] = CustomMenusManager
+                    .getDefaultValues(label, saveConfigurationTemplate.value);
+            }
+            return [computed(() =>
+                new ButtonFormInterface(
+                    name,
+                    props.saveConfiguration[label],
+                    requestName,
+                )),
+            label];
+        };
         const createNestedOption = (params, label) => {
             const { name, template } = params;
             if (!Object.hasOwn(props.saveConfiguration, label)) {
@@ -198,6 +215,7 @@ export default defineComponent({
                 ['select', createSelectOption],
                 ['dynamic', createDynamicOption],
                 ['nested', createNestedOption],
+                ['button', createButtonOption],
             ],
         );
 
