@@ -55,6 +55,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
     <g
         v-else
         @pointerdown.left.exact="onMouseDown"
+        @pointerdown.right.exact="(ev) => openContextMenuConnection(ev)"
         @pointerdown="(ev) => { if(ev.pointerType === 'touch') onMouseDown(ev) }"
         @pointerdown.left.ctrl.exact="(ev) => onMouseCtrlDown(ev, 0)"
     >
@@ -110,6 +111,7 @@ export default defineComponent({
 
         const contextMenuInterfaceX = ref(0);
         const contextMenuInterfaceY = ref(0);
+        const contextMenuClickPosition = ref({ x: 0, y: 0 });
 
         const connectionStyle = interfaceTypes.getConnectionStyle(
             props.connection.from,
@@ -143,23 +145,73 @@ export default defineComponent({
             ) && visibleDescriptions.value,
         );
 
+        const removeConnection = () => {
+            startTransaction();
+            const { from, to } = props.connection;
+            graph.value.connections
+                .filter((c) => c.from.id === from.id && c.to.id === to.id)
+                .forEach((c) => graph.value.removeConnection(c));
+            commitTransaction();
+        };
+
+        const addAnchor = () => {
+            if (
+                viewModel.value.editor.readonly ||
+                !viewModel.value.connectionRenderer.supportsAnchors()
+            ) return;
+            const newAnchor = {
+                ...contextMenuClickPosition.value,
+                id: Date.now(),
+            };
+            const index = props.connection.anchors?.at(-1)?.index ?? -1;
+            graph.value.addAnchor(newAnchor, props.connection, index + 1);
+        };
+
+        const removeAnchor = (idx) => {
+            if (viewModel.value.editor.readonly) return;
+            graph.value.removeAnchor(props.connection, idx);
+        };
+
         /* eslint-disable default-case */
-        const createcContextMenuConnectionsItems = () => ([
-            {
-                value: 'AddDescription',
-                label: showDescription.value ? 'Edit Description' : 'Add Description',
+        const contextMenuConnectionItems = computed(() => {
+            const items = [];
+            items.push({
+                value: 'add-description',
+                label: showDescription.value ? 'Edit description' : 'Add description',
                 icon: showDescription.value ? icons.Pencil : icons.Plus,
-            },
-        ]);
+            });
+            if (showDescription.value) {
+                items.push({
+                    value: 'remove-description', label: 'Remove description', icon: icons.Bin, endSection: true,
+                });
+            }
+            if (viewModel.value.connectionRenderer.supportsAnchors()) {
+                items.push({
+                    value: 'add-anchor', label: 'Add anchor', icon: icons.Plus, endSection: true,
+                });
+            }
+            items.push({ value: 'remove-connection', label: 'Remove connection', icon: icons.Disconnect });
+            return items;
+        });
 
         const onContextMenuConnectionClick = async (action) => {
             switch (action) {
-                case 'AddDescription':
+                case 'add-description':
                     showEmptyDescription.value = true;
 
                     await nextTick();
 
                     connectionLabelRef.value?.startEditing();
+                    break;
+                case 'remove-description':
+                    showEmptyDescription.value = false;
+                    props.connection.description = '';
+                    break;
+                case 'add-anchor':
+                    addAnchor();
+                    break;
+                case 'remove-connection':
+                    removeConnection();
                     break;
             }
         };
@@ -167,6 +219,7 @@ export default defineComponent({
         const showContextMenuConnection = ref(false);
 
         const openContextMenuConnection = async (ev) => {
+            if (viewModel.value.editor.readonly) return;
             showContextMenuConnection.value = false;
 
             await nextTick();
@@ -174,33 +227,23 @@ export default defineComponent({
             showContextMenuConnection.value = true;
             contextMenuInterfaceX.value = ev.clientX + 10;
             contextMenuInterfaceY.value = ev.clientY + 12.5;
+            contextMenuClickPosition.value = { x: ev.offsetX, y: ev.offsetY };
 
             emit(
                 'openContextMenu',
                 showContextMenuConnection,
                 contextMenuInterfaceX,
                 contextMenuInterfaceY,
-                markRaw(createcContextMenuConnectionsItems()),
+                markRaw(contextMenuConnectionItems.value),
                 onContextMenuConnectionClick,
             );
         };
 
         const onMouseDown = doubleClick(700, (ev) => {
-            if (!viewModel.value.editor.readonly) {
-                ev.preventDefault();
-                startTransaction();
-                const { from, to } = props.connection;
-                graph.value.connections
-                    .filter((c) => c.from.id === from.id && c.to.id === to.id)
-                    .forEach((c) => graph.value.removeConnection(c));
-                commitTransaction();
-            }
-        });
-
-        const removeAnchor = (idx) => {
             if (viewModel.value.editor.readonly) return;
-            graph.value.removeAnchor(props.connection, idx);
-        };
+            ev.preventDefault();
+            removeConnection();
+        });
 
         const onMouseCtrlDown = (ev, index) => {
             if (
