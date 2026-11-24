@@ -261,7 +261,6 @@ export default defineComponent({
                 viewModel.value.editor.readonly ||
                 !viewModel.value.connectionRenderer.supportsAnchors()
             ) return;
-            ev.preventDefault();
 
             const newAnchor = {
                 x: ev.offsetX,
