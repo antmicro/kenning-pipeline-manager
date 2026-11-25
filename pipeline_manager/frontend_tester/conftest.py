@@ -190,7 +190,7 @@ def _run_server_app_build(output_directory: Path):
     Builds the server app into `output_directory`.
 
     `npm install` is skipped when `node_modules` is already present
-    (e.g. installed by `just build-frontend`).
+    (e.g. installed by `just install-frontend-deps`).
     """
     args = [
         str(REPOSITORY_ROOT / "build"),

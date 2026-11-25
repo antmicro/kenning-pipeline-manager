@@ -11,7 +11,7 @@ default:
 	@just --list
 
 # Install frontend npm dependencies
-build-frontend:
+install-frontend-deps:
 	#!/usr/bin/env bash
 	cd {{frontend_dir}} && npm install
 
@@ -24,7 +24,7 @@ _build-frontend-test:
 	./build static-html examples/sample-specification.json examples/sample-dataflow.json --assets-directory docs/source/_static
 
 # Run all Python tests in a fresh virtualenv for the given Python version
-test-python version="3.11" workers="8" retries="2": build-frontend
+test-python version="3.11" workers="8" retries="2": install-frontend-deps
 	#!/usr/bin/env bash
 	set -euo pipefail
 	uv venv --clear --python {{version}} .venv-{{version}}
@@ -58,7 +58,7 @@ docs target="html":
 	cd docs && make {{target}}
 
 # Run the frontend dev server with hot reload
-dev: build-frontend
+dev: install-frontend-deps
 	#!/usr/bin/env bash
 	set -euo pipefail
 	cd {{frontend_dir}}
