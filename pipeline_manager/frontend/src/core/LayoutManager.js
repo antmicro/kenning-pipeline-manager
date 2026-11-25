@@ -30,7 +30,23 @@ import FlowEngine from './layoutEngines/flowEngine.js';
 function stripPositionedNodes(dataflow) {
     const interfaceToNodeId = new Map();
     dataflow.nodes.forEach((node) => {
-        node.interfaces.forEach((intf) => interfaceToNodeId.set(intf.id, node.id));
+        node.interfaces.forEach((intf) => {
+            if (intf?.composite !== undefined) {
+                const unwrapComposite = (composite) => {
+                    composite.forEach((comp) => {
+                        if (comp?.composite !== undefined) {
+                            unwrapComposite(comp.composite);
+                        }
+
+                        interfaceToNodeId.set(comp.id, node.id);
+                    });
+                };
+
+                unwrapComposite(intf.composite);
+            } else {
+                interfaceToNodeId.set(intf.id, node.id);
+            }
+        });
     });
 
     const nodes = dataflow.nodes
