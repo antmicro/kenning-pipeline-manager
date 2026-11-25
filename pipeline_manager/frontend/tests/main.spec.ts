@@ -81,6 +81,28 @@ test('show menu by right-clicking on interface', async ({ page }) => {
     expect(await menu.filter({ hasText: 'Space Up' }).count()).toBeGreaterThan(0);
 });
 
+test('show menu by right-clicking on connection', async ({ page }) => {
+    // Load a website.
+    await page.goto(getUrl());
+    await page.waitForSelector(`#${loadVideoNodeId}`);
+    const node = page.locator(`#${loadVideoNodeId}`);
+
+    // Right-click on a connection.
+    const outputPort = node.locator('.__content .__interfaces .__outputs .__port');
+    const interfaceLocation = await outputPort.boundingBox() ?? { x: 0, y: 0 };
+    const shiftToConnectionInPx = 50;
+    await page.mouse.click(
+        interfaceLocation.x + shiftToConnectionInPx,
+        interfaceLocation.y + interfaceLocation.height / 2,
+        { button: 'right' },
+    );
+
+    // Verify presence and content of a context menu.
+    const menu = getContextMenu(page);
+    await menu.waitFor();
+    expect(await menu.filter({ hasText: 'Edit description' }).count()).toBeGreaterThan(0);
+});
+
 test('show context menu with URLs button and click it', async ({ page }) => {
     // Do not allow errors in console, apart from Failed to load resource
     expectNoConsoleErrors(page, ['Failed to load resource: net::ERR_FILE_NOT_FOUND']);
