@@ -1456,6 +1456,25 @@ export default class PipelineManagerEditor extends Editor {
 
         graphs.graphs.forEach((state) => {
             if (state.id !== this.editorManager?.baklavaView.displayedGraph.id) return;
+
+            // get composite interfaces and create a mapping from sub interfaces to parent
+            // interfaces
+            const compositeInterfaces = new Map();
+
+            const unwrapComposite = (composite, id) => {
+                composite.forEach((comp) => {
+                    if (comp?.composite !== undefined) {
+                        unwrapComposite(comp.composite, id);
+                    }
+                    compositeInterfaces.set(comp.id, id);
+                });
+            };
+
+            state.nodes.forEach((node) => {
+                const interfaces = node.interfaces.filter((inf) => inf?.composite !== undefined);
+                interfaces.forEach((inf) => unwrapComposite(inf.composite, inf.id));
+            });
+
             state.nodes.forEach((node) => {
                 const nodeType = this.nodeTypes.get(node.name);
                 const nodeStyle = this.getNodeStyle(nodeType?.style);
@@ -1467,7 +1486,12 @@ export default class PipelineManagerEditor extends Editor {
                     !positionedInterfaces?.includes(i.name)).concat(twoSidedStubs);
                 movableInterfaces.forEach((intf) => {
                     let connections = state.connections.filter(
-                        (conn) => conn?.from === intf.id || conn?.to === intf.id,
+                        (conn) => {
+                            const from = compositeInterfaces.get(conn?.from) ?? conn?.from;
+                            const to = compositeInterfaces.get(conn?.to) ?? conn?.to;
+
+                            return from === intf.id || to === intf.id;
+                        },
                     );
                     if (intf?.bus?.type === 'oneSided') {
                         const stubConnections = state.connections.filter(
@@ -1476,13 +1500,16 @@ export default class PipelineManagerEditor extends Editor {
                         );
                         connections = connections.concat(stubConnections);
                     }
+
                     // how many nodes are there on the left
                     // and on the right of the current one
                     let lefts = 0;
                     let rights = 0;
                     connections.forEach((connection) => {
-                        const key = (connection.from === intf.id || CustomNodeInterface.hasBusStub(intf, connection.from)) ? 'from' : 'to';
-                        const nextIntfId = key === 'from' ? connection.to : connection.from;
+                        const from = compositeInterfaces.get(connection.from) ?? connection.from;
+                        const to = compositeInterfaces.get(connection.to) ?? connection.to;
+                        const key = (from === intf.id || CustomNodeInterface.hasBusStub(intf, from)) ? 'from' : 'to';
+                        const nextIntfId = key === 'from' ? to : from;
                         const nextNode = state.nodes.find(
                             (n) => n.interfaces.some((el) => el.id === nextIntfId
                                 || CustomNodeInterface.hasBusStub(el, nextIntfId)),
