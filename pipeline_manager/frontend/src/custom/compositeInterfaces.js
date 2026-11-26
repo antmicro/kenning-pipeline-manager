@@ -418,10 +418,12 @@ export function addCompositeConnection(graph, from, to) {
  * Resolves the endpoint ids a connection should be saved with.
  *
  * @param {Object} connection - The connection to serialize.
+ * @param {boolean} returnParentId - When set to true, parent id is returned when
+ * interface is bus interface
  * @returns {Object} `{ from, to }` with the ids of the leaf ports (or of the
  * plain endpoints when they do not belong to a composite interface).
  */
-export function connectionSaveState(connection) {
+export function connectionSaveState(connection, returnParentId = false) {
     const savedId = (endpoint) => {
         const raw = toRaw(endpoint);
         if (raw === undefined) return undefined;
@@ -429,8 +431,7 @@ export function connectionSaveState(connection) {
             const leaf = provenanceLeaf(raw, connection.id);
             if (leaf !== undefined) return toRaw(leaf).id;
         }
-        // bus stub
-        if (raw.parent) return raw.parent.id;
+        if (raw.parent && returnParentId) return raw.parent.id;
         return raw.id;
     };
     return { from: savedId(connection.from), to: savedId(connection.to) };
