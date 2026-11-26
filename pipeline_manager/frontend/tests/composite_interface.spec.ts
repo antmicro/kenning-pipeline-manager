@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
     getUrl, loadSpecification, loadDataflow, AddConnection, getContextMenu, expectNoErrors,
     getPathToJsonFile, saveFileAs, openFileChooser, getNode,
+    assertInputCount, assertOutputCount, dragAndDrop, openSettingsPanel,
 } from './config.js';
 
 const subInterfaceNames = ['AW', 'W', 'B', 'AR', 'R'];
@@ -268,4 +269,34 @@ test('manually connected sub-interfaces kept through save and load', async ({ pa
     await expect(subRow(consumer, 'W')).toHaveClass(/--connected/);
 
     await expectNoErrors(page);
+});
+
+test('check composite interface swap interfaces', async ({ page }) => {
+    await page.goto(getUrl());
+    await loadSpecification(page, 'sample-composite-specification.json');
+    await loadDataflow(page, 'sample-composite-dataflow.json');
+
+    const compositeConsumer = getNode(page, 'CompositeConsumer');
+    const compositeGenerator = getNode(page, 'CompositeGenerator');
+
+    // check number of stubs on each side
+    await assertInputCount(compositeConsumer, 2, true);
+    await assertOutputCount(compositeConsumer, 0, true);
+
+    await assertInputCount(compositeGenerator, 0, true);
+    await assertOutputCount(compositeGenerator, 2, true);
+
+    const compositeGeneratorBBox = await compositeGenerator.boundingBox();
+
+    await dragAndDrop(page, compositeGenerator.locator('.__title'), compositeGeneratorBBox.x + 1000, compositeGeneratorBBox.y);
+
+    // swap interfaces
+    await openSettingsPanel(page);
+    await page.getByRole('button', { name: 'Swap interfaces' }).click();
+
+    await assertInputCount(compositeConsumer, 1, true);
+    await assertOutputCount(compositeConsumer, 1, true);
+
+    await assertInputCount(compositeGenerator, 1, true);
+    await assertOutputCount(compositeGenerator, 1, true);
 });
