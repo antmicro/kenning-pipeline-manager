@@ -43,6 +43,8 @@ function stripPositionedNodes(dataflow) {
                 };
 
                 unwrapComposite(intf.composite);
+            } else if (intf?.bus?.stubs !== undefined) {
+                intf.bus.stubs.forEach((stub) => interfaceToNodeId.set(stub.id, node.id));
             } else {
                 interfaceToNodeId.set(intf.id, node.id);
             }
