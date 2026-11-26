@@ -55,7 +55,7 @@ from moving or deleting the nodes.
                 class="baklava-input"
                 v-model="tempName"
                 placeholder="Node Name"
-                ref="renameField"
+                ref="titleTextRef"
                 v-click-outside="doneRenaming"
                 @keydown="(ev) => ev.stopPropagation()"
                 @keydown.enter="doneRenaming"
@@ -252,7 +252,6 @@ const titleTextRef = ref(null);
 const titleRef = ref(null);
 const propertiesRef = useTemplateRef('propertiesRef');
 const renaming = ref(false);
-const renameField = ref(null);
 const tempName = ref('');
 const mouse = reactive(useMouseInElement(nodeRef));
 
@@ -378,8 +377,8 @@ watch(() => props.node.title, async (value) => {
 });
 
 const focusOnRename = () => {
-    renameField.value.focus();
-    renameField.value.select();
+    titleTextRef.value.focus();
+    titleTextRef.value.select();
 };
 
 // Title context menu
@@ -1043,11 +1042,13 @@ const getRows = (sockets) => {
 
 const fitTitle = computed(() => viewModel.value.editor.getNodeStyleFitTitle(props.node));
 
-const getTitlePadding = computed(() => viewModel.value.editor
-    .getNodeStyleTitlePadding(props.node) ?? {
-    x: 0,
-    y: 0,
-},
+const getTitlePadding = computed(() =>
+    viewModel.value.editor
+        .getNodeStyleTitlePadding(props.node) ?? {
+        x: 0,
+        y: 0,
+    },
+
 );
 
 const path = viewModel.value.editor.getNodeIconPath(props.node.type);
@@ -1070,7 +1071,7 @@ const minimalWidth = computed(() => {
         if (props.node.width > 0) {
             return props.node.width;
         }
-        if (titleTextRef.value === null || titleRef.value === null) {
+        if (titleRef.value === null || titleTextRef.value === null) {
             return 0;
         }
         const titleStyle = getComputedStyle(titleRef.value);
