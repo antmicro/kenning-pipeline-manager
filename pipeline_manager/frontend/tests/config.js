@@ -523,11 +523,12 @@ export async function deleteProperty(page, node, propName) {
  * @async
  * @param {import('@playwright/test').Locator} node - The Playwright Locator representing a node.
  * @param {number} count - An expected number of inputs.
+ * @param {boolean} ignoreEmpty - When set to true only non empty interfaces will be counted.
  * @returns {Promise<void>} Resolves when inputs count match expected count.
  */
-export async function assertInputCount(node, count) {
+export async function assertInputCount(node, count, ignoreEmpty = false) {
     const inputs = await node
-        .locator('.__interfaces .__inputs > div')
+        .locator(`.__interfaces .__inputs > div${ignoreEmpty ? '[data-port-name]' : ''}`)
         .count();
     const positionedInputs = await node
         .locator('.baklava-node-interface.--positioned > .--input')
@@ -541,11 +542,12 @@ export async function assertInputCount(node, count) {
  * @async
  * @param {import('@playwright/test').Locator} node - The Playwright Locator representing a node.
  * @param {number} count - An expected number of inputs.
+ * @param {boolean} ignoreEmpty - When set to true only non empty interfaces will be counted.
  * @returns {Promise<void>} Resolves when inputs count match expected count.
  */
-export async function assertInoutCount(node, count) {
+export async function assertInoutCount(node, count, ignoreEmpty = false) {
     const inputs = await node
-        .locator('.__interfaces .__inputs > div')
+        .locator(`.__interfaces .__inputs > div${ignoreEmpty ? '[data-port-name]' : ''}`)
         .count();
     const positionedInputs = await node
         .locator('.baklava-node-interface.--positioned > .--inout')
@@ -559,11 +561,12 @@ export async function assertInoutCount(node, count) {
  * @async
  * @param {import('@playwright/test').Locator} node - The Playwright Locator representing a node.
  * @param {number} count - An expected number of inputs.
+ * @param {boolean} ignoreEmpty - When set to true only non empty interfaces will be counted.
  * @returns {Promise<void>} Resolves when outputs count match expected count.
  */
-export async function assertOutputCount(node, count) {
+export async function assertOutputCount(node, count, ignoreEmpty = false) {
     const inputs = await node
-        .locator('.__interfaces .__outputs > div')
+        .locator(`.__interfaces .__outputs > div${ignoreEmpty ? '[data-port-name]' : ''}`)
         .count();
     const positionedOutputs = await node
         .locator('.baklava-node-interface.--positioned > .--output')
