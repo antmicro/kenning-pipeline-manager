@@ -628,7 +628,7 @@ export class CustomNode extends Node {
             if (entry === undefined) {
                 this.internalPosition = pos;
             } else {
-                entry.internalPosition = pos;
+                entry.position = pos;
             }
         } catch {
             this.internalPosition = pos;
