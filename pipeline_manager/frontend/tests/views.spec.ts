@@ -63,3 +63,58 @@ test('test node position across views', async ({ page }) => {
     expect((nodeBoxDefaultView.x === nodeCurrentPosition.x) &&
         (nodeBoxDefaultView.y === nodeCurrentPosition.y)).toBeTruthy();
 });
+
+test('test auto layout with views', async ({ page }) => {
+    await page.goto(getUrl());
+    await loadSpecification(page, 'sample-views-specification.json');
+    await loadDataflow(page, 'sample-views-dataflow.json');
+
+    const zoomButton = page.locator('.zoom-center');
+
+    // Switch views.
+    await openSettingsPanel(page);
+
+    const selectedView = page.getByTitle('Switches between preconfigured views for the graph');
+    await selectedView.click();
+    const dropdown = selectedView.locator('.__dropdown');
+
+    await dropdown.getByText('tree').click({ force: true });
+    await zoomButton.dispatchEvent('click');
+
+    // dump nodes positions before auto layout
+    const nodes = page.locator('.baklava-node');
+    const nodesCount = await nodes.count();
+
+    const nodesPositionBefore = [];
+
+    for (let i = 0; i < nodesCount; i++) {
+        const node = nodes.nth(i);
+        nodesPositionBefore.push(await getNodePositions(node));
+    }
+
+    await openSettingsPanel(page);
+    const selectedAutoLayout = page.getByTitle('Defines the default autolayout algorithm');
+    await selectedAutoLayout.click();
+    const dropdownLayout = selectedAutoLayout.locator('.__dropdown');
+
+    await dropdownLayout.getByText('CytoscapeEngine - grid').click({ force: true });
+
+    await page.getByRole('button', { name: 'Apply autolayout' }).click();
+
+    const nodesPositionAfter = [];
+
+    for (let i = 0; i < nodesCount; i++) {
+        const node = nodes.nth(i);
+        nodesPositionAfter.push(await getNodePositions(node));
+    }
+
+    for (let i = 0; i < nodesCount; i++) {
+        const before = nodesPositionBefore[i];
+        const after = nodesPositionAfter[i];
+
+        const dx = Math.abs(before.x - after.x);
+        const dy = Math.abs(before.y - after.y);
+
+        expect(dx + dy < 10).toBeFalsy();
+    }
+});
