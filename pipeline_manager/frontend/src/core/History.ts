@@ -273,10 +273,12 @@ class ConnectionStep extends Step {
         // connection was removed (e.g. by collapsing composite interfaces),
         // so the endpoints are resolved from the saved leaf-port ids, the
         // same way `graph.load` restores connections.
+
         if (this.saved === undefined) {
-            this.saved = connectionSaveState(this.conn);
+            this.saved = connectionSaveState(this.conn, true);
             this.anchors = [...(this.conn.anchors ?? [])];
         }
+
         const from = (<any>graph.value).findNodeInterface(this.saved.from);
         const to = (<any>graph.value).findNodeInterface(this.saved.to);
         if (from === undefined || to === undefined) return;
@@ -304,7 +306,7 @@ class ConnectionStep extends Step {
                     n.to.id === this.conn.to.id));
         if (connToRemove !== undefined) {
             this.conn = connToRemove;
-            this.saved = connectionSaveState(connToRemove);
+            this.saved = connectionSaveState(connToRemove, true);
             this.anchors = [...((<any>connToRemove).anchors ?? [])];
             graph.value.removeConnection(connToRemove);
         }
@@ -597,7 +599,7 @@ export function useHistory(graph: Ref<any>, commandHandler: ICommandHandler): IH
                 if (!inTransaction) startTransaction();
                 const step = new ConnectionStep('rem', conn.id.toString(), transactionId.value);
                 step.conn = conn;
-                step.saved = connectionSaveState(conn);
+                step.saved = connectionSaveState(conn, true);
                 step.anchors = [...(conn.anchors ?? [])];
                 (conn.anchors ?? []).reverse().forEach((_: any, idx: number) => {
                     newGraph.removeAnchor(conn, idx);
