@@ -176,6 +176,70 @@ export default defineComponent({
         );
 
         const labelPosition = computed(() => {
+            if ((props.connectionStyle === 'orthogonal' || props.connectionStyle === 'alternativeOrthogonal') && props.connection?.anchors?.length) {
+                const points = props.unparsedPath;
+                const pointsLength = points.length;
+
+                let pointLeft;
+                let pointRight;
+
+                if (pointsLength % 2 === 0) {
+                    pointLeft = points[pointsLength / 2 - 1];
+                    pointRight = points[pointsLength / 2];
+                } else {
+                    pointLeft = points[(pointsLength - 3) / 2];
+                    pointRight = points[(pointsLength - 1) / 2];
+                }
+
+                let xOffset = labelWidth.value / 2;
+                let yOffset = labelHeight.value / 2;
+
+                // Detect horizontal or vertical connection
+                if (pointLeft.x === pointRight.x) {
+                    const { x } = pointLeft;
+                    const y = (pointLeft.y + pointRight.y) / 2;
+
+                    if (Math.abs(pointLeft.y - pointRight.y) < labelHeight.value) {
+                        // count points on each side.
+                        const leftSide = points.filter((p) => p.x < x).length;
+                        const rightSide = points.filter((p) => p.x > x).length;
+
+                        if (leftSide > rightSide) {
+                            xOffset = -labelWidth.value / 4;
+                        } else {
+                            xOffset = 1.25 * labelWidth.value;
+                        }
+                    }
+
+                    // Vertical connection
+                    return {
+                        x: x - xOffset,
+                        y: y - yOffset,
+                    };
+                }
+
+                const x = (pointLeft.x + pointRight.x) / 2;
+                const { y } = pointLeft;
+
+                if (Math.abs(pointLeft.x - pointRight.x) < labelWidth.value) {
+                    // count points on each side.
+                    const topSide = points.filter((p) => p.y < y).length;
+                    const bottomSide = points.filter((p) => p.y > y).length;
+
+                    if (topSide > bottomSide) {
+                        yOffset = -labelHeight.value / 4;
+                    } else {
+                        yOffset = 1.25 * labelHeight.value;
+                    }
+                }
+
+                // Horizontal connection
+                return {
+                    x: x - xOffset,
+                    y: y - yOffset,
+                };
+            }
+
             if (props.connectionStyle === 'straight' && props.connection?.anchors?.length) {
                 const points = [{ x: props.x1, y: props.y1 }];
                 (props.connection?.anchors ?? []).forEach((anchor) => {
