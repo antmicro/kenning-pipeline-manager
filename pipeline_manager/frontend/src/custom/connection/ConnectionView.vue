@@ -19,7 +19,7 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
         <g
             v-for="(d, index) in parsedNewD"
             @pointerdown.left.exact="onMouseDown"
-            @pointerdown.right.exact="(ev) => openContextMenuConnection(ev)"
+            @pointerdown.right.exact="(ev) => openContextMenuConnection(ev, null, index)"
             @pointerdown="(ev) => { if(ev.pointerType === 'touch') onMouseDown(ev) }"
             @pointerdown.left.ctrl.exact="(ev) => onMouseCtrlDown(ev, index)"
         >
@@ -114,6 +114,7 @@ export default defineComponent({
         const contextMenuInterfaceY = ref(0);
         const contextMenuClickPosition = ref({ x: 0, y: 0 });
         const contextMenuAnchorIndex = ref(null);
+        const contextMenuSegmentIndex = ref(0);
 
         const connectionStyle = interfaceTypes.getConnectionStyle(
             props.connection.from,
@@ -165,8 +166,7 @@ export default defineComponent({
                 ...contextMenuClickPosition.value,
                 id: Date.now(),
             };
-            const index = props.connection.anchors?.at(-1)?.index ?? -1;
-            graph.value.addAnchor(newAnchor, props.connection, index + 1);
+            graph.value.addAnchor(newAnchor, props.connection, contextMenuSegmentIndex.value);
         };
 
         const removeAnchor = (idx) => {
@@ -227,7 +227,7 @@ export default defineComponent({
 
         const showContextMenuConnection = ref(false);
 
-        const openContextMenuConnection = async (ev, anchorIndex = null) => {
+        const openContextMenuConnection = async (ev, anchorIndex = null, segmentIndex = 0) => {
             if (viewModel.value.editor.readonly) return;
             showContextMenuConnection.value = false;
 
@@ -238,6 +238,7 @@ export default defineComponent({
             contextMenuInterfaceY.value = ev.clientY + 12.5;
             contextMenuClickPosition.value = { x: ev.offsetX, y: ev.offsetY };
             contextMenuAnchorIndex.value = anchorIndex;
+            contextMenuSegmentIndex.value = segmentIndex;
 
             emit(
                 'openContextMenu',
