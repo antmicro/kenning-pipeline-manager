@@ -1483,16 +1483,23 @@ export default class PipelineManagerEditor extends Editor {
 
         this.layoutManager.registerGraph(state);
         const updatedGraph = await this.layoutManager.computeLayout(state);
+        // The layout engine repositions the nodes that had no position (and all of
+        // them when the locations were reset); only their anchors become stale.
+        const updatedNodeIds = new Set(updatedGraph.nodes
+            .filter((updated) => {
+                const node = this.graph.nodes.find((n) => n.id === updated.id);
+                return !node?.position
+                    || node.position.x !== updated.position?.x
+                    || node.position.y !== updated.position?.y;
+            })
+            .map((updated) => updated.id));
         this.updateNodesPosition(updatedGraph);
         this.graph.nodes.filter((n) => !n.position)
             .forEach((n) => { n.position = { x: 0, y: 0 }; });
-        // Only remove anchors on connections from or to nodes
-        // which position were updated
-        const updatedNodeIds = new Set(updatedGraph.nodes.map((n) => n.id));
         this.graph.connections.forEach((conn) => {
             const touchesUpdatedNode = [conn.from, conn.to]
                 .some((intf) => intf && updatedNodeIds.has(intf.nodeId));
-            if (conn.anchors && !touchesUpdatedNode) {
+            if (conn.anchors && touchesUpdatedNode) {
                 conn.anchors.length = 0;
             }
         });
