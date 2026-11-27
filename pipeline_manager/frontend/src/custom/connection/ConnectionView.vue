@@ -34,7 +34,8 @@ Inherits from baklavajs/renderer-vue/src/connection/ConnectionView.vue
                     :position="anchor"
                     :connection="connection"
                     :index="index"
-                    :rightclickCallback="() => removeAnchor(index)"
+                    @pointerdown.right.exact="(ev) => openContextMenuConnection(ev, index)"
+                    @pointerdown.left.ctrl.exact="() => removeAnchor(index)"
                 />
             </template>
         </template>
@@ -112,6 +113,7 @@ export default defineComponent({
         const contextMenuInterfaceX = ref(0);
         const contextMenuInterfaceY = ref(0);
         const contextMenuClickPosition = ref({ x: 0, y: 0 });
+        const contextMenuAnchorIndex = ref(null);
 
         const connectionStyle = interfaceTypes.getConnectionStyle(
             props.connection.from,
@@ -185,7 +187,11 @@ export default defineComponent({
                     value: 'remove-description', label: 'Remove description', icon: icons.Bin, endSection: true,
                 });
             }
-            if (viewModel.value.connectionRenderer.supportsAnchors()) {
+            if (contextMenuAnchorIndex.value !== null) {
+                items.push({
+                    value: 'remove-anchor', label: 'Remove anchor', icon: icons.Bin, endSection: true,
+                });
+            } else if (viewModel.value.connectionRenderer.supportsAnchors()) {
                 items.push({
                     value: 'add-anchor', label: 'Add anchor', icon: icons.Plus, endSection: true,
                 });
@@ -210,6 +216,9 @@ export default defineComponent({
                 case 'add-anchor':
                     addAnchor();
                     break;
+                case 'remove-anchor':
+                    removeAnchor(contextMenuAnchorIndex.value);
+                    break;
                 case 'remove-connection':
                     removeConnection();
                     break;
@@ -218,7 +227,7 @@ export default defineComponent({
 
         const showContextMenuConnection = ref(false);
 
-        const openContextMenuConnection = async (ev) => {
+        const openContextMenuConnection = async (ev, anchorIndex = null) => {
             if (viewModel.value.editor.readonly) return;
             showContextMenuConnection.value = false;
 
@@ -228,6 +237,7 @@ export default defineComponent({
             contextMenuInterfaceX.value = ev.clientX + 10;
             contextMenuInterfaceY.value = ev.clientY + 12.5;
             contextMenuClickPosition.value = { x: ev.offsetX, y: ev.offsetY };
+            contextMenuAnchorIndex.value = anchorIndex;
 
             emit(
                 'openContextMenu',
