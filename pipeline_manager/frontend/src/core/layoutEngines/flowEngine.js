@@ -15,7 +15,7 @@ import BaseLayoutEngine from './baseEngine.js';
 
 /**
  * Create a topological order from an adjacency list
-  * @param {Map<string, string[]>} adj - the adjacency list
+ * @param {Map<string, string[]>} adj - the adjacency list
  * @returns {string[]} list of nodes in topological order
  */
 
@@ -55,10 +55,10 @@ function topoSort(adj) {
 
 /**
  * Create a layering from ordered list of nodes
-  * @param {string[]} sorted - the topologicaly sorted nodes (in reverse order)
-  * @param {Map<string, string[]>} parents map - adjacency list or parent list of nodes
-  * @returns {{layers: string[][], assigned: Map<string, number>}} -
-      list of layers and map of node assignments
+ * @param {string[]} sorted - the topologically sorted nodes (in reverse order)
+ * @param {Map<string, string[]>} parentsMap - adjacency list or parent list of nodes
+ * @returns {{layers: string[][], assigned: Map<string, number>}} -
+ *   list of layers and map of node assignments
  */
 function calculateLayers(sorted, parentsMap) {
     const layers = [[]];
@@ -83,11 +83,11 @@ function calculateLayers(sorted, parentsMap) {
 
 /**
  * Create dummy nodes on connections that span through many layers
-  * @param {string[][]} layers
-  * @param {Map<string, number>} assigned - map of node assignments to layers
-  * @param {Graph} graph
-  * @param {Map<string, string[]>} adj - the adjacency list
-  * @param {Map<string, string[]>} parents - nodes' parents list
+ * @param {string[][]} layers
+ * @param {Map<string, number>} assigned - map of node assignments to layers
+ * @param {Graph} graph
+ * @param {Map<string, string[]>} adj - the adjacency list
+ * @param {Map<string, string[]>} parents - nodes' parents list
  */
 function addDummyNodes(layers, assigned, graph, adj, parents) {
     graph.connections.forEach((con) => {
@@ -121,8 +121,8 @@ function addDummyNodes(layers, assigned, graph, adj, parents) {
 let nodeHeights;
 /**
  * Calculate node's height
-  * @param {string} nodeId
-  * @param {Graph} graph
+ * @param {string} nodeId
+ * @param {Graph} graph
  * @returns {number} - height of node
  */
 function getNodeHeight(nodeId, graph) {
@@ -139,8 +139,8 @@ function getNodeHeight(nodeId, graph) {
 
 /**
  * Calculate the layers, adjacency list, assignments and parents for a graph
-  * @param {Graph} graph
-  * @returns {{
+ * @param {Graph} graph
+ * @returns {{
  *   layers: string[][],
  *   adj: Map<string, string[]>,
  *   assigned: Map<string, number>,
@@ -174,8 +174,8 @@ function preprocess(graph) {
 
 /**
  * Calculate the position of node inside a layer
-  * @param {string[]} layer
-  * @param {string} nodeId
+ * @param {string[]} layer
+ * @param {string} nodeId
  * @returns {number} - position of the node
  */
 function pos(layer, nodeId) {
@@ -184,9 +184,9 @@ function pos(layer, nodeId) {
 
 /**
  * Mark first type conflicts - non inner segments crossing inner segments
-  * @param {Map<string, string[]>} parents - parents list for nodes
-  * @param {string[][]} layers
-  * @returns {Set<string>} Set of edges which are conflicting (stringified for hashing)
+ * @param {Map<string, string[]>} parents - parents list for nodes
+ * @param {string[][]} layers
+ * @returns {Set<string>} Set of edges which are conflicting (stringified for hashing)
  */
 function markFirstTypeConflicts(parents, layers) {
     const marked = new Set();
@@ -221,10 +221,10 @@ function markFirstTypeConflicts(parents, layers) {
  * for calculating the block. This method returns the root map, which maps
  * every node to it's block's root and the align map, which maps every node to its
  * successor in the block (the final block points to the root, forming a circular linked list)
-  * @param {string[][]} layers
-  * @param {Set<[string, string]>} marked - first type conflicts marked
-  * @param {Map<string, string[]>} parents - parents list for nodes
- * @returns {[Map<string, string>, Map<string, string>]} the root and align maps
+ * @param {string[][]} layers
+ * @param {Set<string>} marked - first type conflicts marked
+ * @param {Map<string, string[]>} parents - parents list for nodes
+ * @returns {{root: Map<string, string>, align: Map<string, string>}} the root and align maps
  */
 function verticalAlignment(layers, marked, parents) {
     const root = new Map();
@@ -270,13 +270,12 @@ function verticalAlignment(layers, marked, parents) {
 /**
  * Compute the inner shift of nodes inside blocks.
  * The blocks can be calculated using verticalAlignment
-  * @param {Map<string, string>} root - map of nodes blocks' roots
-  * @param {Map<string, string>} align - map of nodes successors in blocks (circular)
-  * @param {string[][]} layers
-  * @param {string[][]} layers
-  * @param {Graph} graph
-  * @returns {{innerShift: Map<string, number>, blockSize: Map<string, number>}} -
-      map of nodes' inner shifts and the block sizes
+ * @param {Map<string, string>} root - map of nodes blocks' roots
+ * @param {Map<string, string>} align - map of nodes successors in blocks (circular)
+ * @param {string[][]} layers
+ * @param {Graph} graph
+ * @returns {{innerShift: Map<string, number>, blockSize: Map<string, number>}} -
+ *   map of nodes' inner shifts and the block sizes
  */
 function calculateInnerShift(root, align, layers, graph) {
     const innerShift = new Map();
@@ -325,11 +324,11 @@ function calculateInnerShift(root, align, layers, graph) {
 /**
  * Place node blocks in suitable positions. Node blocks are generated during verticalAlignment
  * This is the third variant of this algorithm that also takes into account the sizes of nodes
-  * @param {string[][]} layers
-  * @param {Map<string, string>} root - map of nodes blocks' roots
-  * @param {Map<string, string>} align - map of nodes successors in blocks (circular)
-  * @param {Graph} graph
-  * @param {Map<string, number>} innerShift - map of offsets of nodes in their respective blocks
+ * @param {string[][]} layers
+ * @param {Map<string, string>} root - map of nodes blocks' roots
+ * @param {Map<string, string>} align - map of nodes successors in blocks (circular)
+ * @param {Graph} graph
+ * @param {Map<string, number>} innerShift - map of offsets of nodes in their respective blocks
  * @returns {Map<string, number>} the horizontal positions of nodes
  */
 function horizontalCompactionWithSize(layers, root, align, graph, innerShift) {
@@ -402,9 +401,9 @@ function horizontalCompactionWithSize(layers, root, align, graph, innerShift) {
  * Compute the positions of nodes. This is basically an extension of the
  * Brandes and Kopf approach with the second compaction but also taking into account
  * the node's sizes (and potentially ports' locations)
-  * @param {Graph} graph
-  * @returns {Map<string, {x: number, y: number}>} -
-     map of positions that should be assigned to nodes
+ * @param {Graph} graph
+ * @returns {Map<string, {x: number, y: number}>} -
+ *   map of positions that should be assigned to nodes
  */
 function sizePortApproach(graph) {
     const {
@@ -441,7 +440,7 @@ function sizePortApproach(graph) {
 
 /**
  * Build an undirected adjacency list from a graph
-   * @param {Object<Node[], Connection[]>} graph
+ * @param {Graph} graph
  * @returns {Map<string, string[]>} - the undirected adjacency list
  */
 function buildUndirectedAdjacency(graph) {
@@ -461,7 +460,7 @@ function buildUndirectedAdjacency(graph) {
  * Compute the eigenvector center of a graph. The eigenvector centrality is
  * approximated with the power method on the undirected adjacency matrix and
  * the node with the highest centrality score is considered the center.
-   * @param {Object<Node[], Connection[]>} graph
+ * @param {Graph} graph
  * @returns {string} - id of the node with the highest eigenvector centrality
  */
 function computeEigenvectorCenter(graph) {
@@ -502,9 +501,9 @@ function computeEigenvectorCenter(graph) {
 
 /**
  * Create a DAG from a graph by numbering the nodes in a BFS-style manner.
-   * @param {Object<Node[], Connection[]>} graph
+ * @param {Graph} graph
  * @param {string} center - id of the node the BFS starts from
- * @returns {Object<Node[], Connection[]>} - the created DAG
+ * @returns {Graph} - the created DAG
  */
 function createDagByBfsNumbering(graph, center) {
     const adj = buildUndirectedAdjacency(graph);
@@ -542,7 +541,7 @@ function createDagByBfsNumbering(graph, center) {
 
 /**
  * Check whether a graph is a DAG
-   * @param {Object<Node[], Connection[]>} graph
+ * @param {Graph} graph
  * @returns {boolean} - true if the graph is a DAG
  */
 function isDag(graph) {
@@ -563,12 +562,10 @@ function isDag(graph) {
  * into one by numbering the nodes in a BFS-style manner starting from the
  * eigenvector center of the graph and then this approach is run on the
  * created DAG.
-   * @param {Object<Node[], Connection[]>} graph
- * @param {boolean} compactionA - flag describing whether the
- * algorithm should use horizontalCompactionA
- * (false by default)
- * @returns {Map<string, Object<number, number>>} -
-      map of positions that should be assigned to nodes
+ * @param {Graph} graph
+ * @param {(g: Graph) => Map<string, {x: number, y: number}>} coreLayout
+ * @returns {Map<string, {x: number, y: number}>} -
+ *   map of positions that should be assigned to nodes
  */
 function dagCreationApproach(graph, coreLayout) {
     const normalized = {
