@@ -19,8 +19,6 @@ import BaseLayoutEngine from './baseEngine.js';
  */
 
 const dummyNodeHeight = 50;
-const dummyNodeWidth = 300;
-const nodeMarginVertical = 100;
 const nodeMarginHorizontal = 50;
 
 function topoSort(adj) {
@@ -119,77 +117,6 @@ function addDummyNodes(layers, assigned, graph, adj, parents) {
     });
 }
 
-/**
- * Compute bayrcenters of nodes using a source layer
-  * @param {string[]} layerSource - the source layer
-  * @param {string[]} layerNodes - layer with nodes to compute centers for
-  * @param {Map<string, string[]>} adj - the adjacency list
- * @returns {Map<string, number>} - map of computed centers for nodes
- */
-function computeCenters(layerSource, layerNodes, adj) {
-    const centers = new Map();
-    layerNodes.forEach((nodeId) => {
-        let conCounter = 0;
-        let positionSum = 0;
-        let position = -1;
-        layerSource.forEach((sourceId) => {
-            position += 1;
-            if (adj.get(sourceId)?.includes(nodeId) || adj.get(nodeId)?.includes(sourceId)) {
-                conCounter += 1;
-                positionSum += position;
-            }
-        });
-        if (conCounter !== 0) {
-            centers.set(nodeId, positionSum / conCounter);
-        }
-    });
-    return centers;
-}
-
-/**
- * Sort each layer in accordance to nodes' centers
-  * @param {string[][]} layers
-  * @param {Map<string, string[]>} adj - the adjacency list
- */
-function sortLayersUsingCenters(layers, adj) {
-    for (let i = layers.length - 2; i >= 0; i -= 1) {
-        const centers = computeCenters(layers[i + 1], layers[i], adj);
-        layers[i].sort((a, b) => centers.get(a) - centers.get(b));
-    }
-    for (let i = 1; i < layers.length; i += 1) {
-        const centers = computeCenters(layers[i - 1], layers[i], adj);
-        layers[i].sort((a, b) => centers.get(a) - centers.get(b));
-    }
-}
-
-/**
- * Compute averages of nodes' parents positions
-  * @param {string[]} layerSource - the source layer
-  * @param {string[]} layerNodes - layer with nodes to compute positions for
-  * @param {Map<string, string[]>} adj - the adjacency list
-  * @param {Map<string, number>} positions - already assigned positions
- * @returns {Map<string, number>} - map of computed desired positions for nodes
- */
-function assignDesiredPositionsInLayer(layerSource, layerNodes, adj, positions) {
-    const desiredPositions = new Map();
-    layerNodes.forEach((nodeId) => {
-        let positionSum = 0;
-        let positionCounter = 0;
-        layerSource.forEach((sourceId) => {
-            if (adj.get(sourceId).includes(nodeId)) {
-                positionSum += positions.get(sourceId);
-                positionCounter += 1;
-            }
-        });
-        if (positionCounter !== 0) {
-            desiredPositions.set(nodeId, positionSum / positionCounter);
-        } else {
-            desiredPositions.set(nodeId, 0);
-        }
-    });
-    return desiredPositions;
-}
-
 let nodeHeights;
 /**
  * Calculate node's height
@@ -207,78 +134,6 @@ function getNodeHeight(nodeId, graph) {
 
     if (!nodeId.startsWith('dummy:')) { return nodeHeights.get(nodeId); }
     return dummyNodeHeight;
-}
-
-/**
- * Calculate nodes' positions using bayrcenters with priority.
- * Priority: dummy nodes -> other nodes sorted by degree
-  * @param {string[][]} layers
-  * @param {Map<string, string[]>} adj - the adjacency list
-  * @param {Graph} graph
-  * @returns {Map<string, {x: number, y: number}>} -
-     map of positions that should be assigned to nodes
- */
-function computePositionsOfNodes(layers, adj, graph) {
-    const positions = new Map();
-
-    let horizontalPosition = 0;
-
-    for (let i = layers.length - 1; i >= 0; i -= 1) {
-        if (i === layers.length - 1) {
-            let currentPos = 0;
-            layers[i].forEach((nodeId) => {
-                positions.set(nodeId, { x: 0, y: currentPos });
-                currentPos += getNodeHeight(nodeId, graph) + nodeMarginVertical + 50;
-            });
-        } else {
-            const desiredPositions = assignDesiredPositionsInLayer(
-                layers[i + 1], layers[i], adj, positions);
-
-            let currentPos;
-            for (const nodeId of layers[i]) {
-                if (currentPos === undefined || desiredPositions.get(nodeId) > currentPos) {
-                    positions.set(
-                        nodeId, { x: horizontalPosition, y: desiredPositions.get(nodeId) });
-                } else {
-                    positions.set(nodeId, { x: horizontalPosition, y: currentPos });
-                }
-                currentPos = positions.get(nodeId).y +
-                    getNodeHeight(nodeId, graph) +
-                    nodeMarginVertical + 50;
-            }
-        }
-        let maxWidth = 0;
-        layers[i].forEach((nodeId) => {
-            let width = 0;
-            if (nodeId.startsWith('dummy:')) {
-                width = dummyNodeWidth;
-            } else {
-                width = graph.nodes.find((n) => n.id === nodeId).width;
-            }
-            if (width > maxWidth) {
-                maxWidth = width;
-            }
-        });
-        horizontalPosition += maxWidth + nodeMarginHorizontal;
-    }
-    for (let i = 1; i < layers.length; i += 1) {
-        const desiredPositions = assignDesiredPositionsInLayer(
-            layers[i - 1], layers[i], adj, positions);
-
-        let currentPos;
-        layers[i].forEach((nodeId) => {
-            if (currentPos === undefined || desiredPositions.get(nodeId) > currentPos) {
-                positions.set(nodeId,
-                    { x: positions.get(nodeId).x, y: desiredPositions.get(nodeId) });
-            } else {
-                positions.set(nodeId, { x: positions.get(nodeId).x, y: currentPos });
-            }
-            currentPos = positions.get(nodeId).y +
-                getNodeHeight(nodeId, graph) + nodeMarginVertical;
-        });
-    }
-
-    return positions;
 }
 
 /**
@@ -314,18 +169,6 @@ function preprocess(graph) {
     return {
         layers, adj, assigned, parents,
     };
-}
-
-/**
- * Calculate the positions of nodes using the Sugiyama's approach
-  * @param {Graph} graph
-  * @returns {Map<string, {x: number, y: number}>} -
-     map of positions that should be assigned to nodes
- */
-function sugiyamaApproach(graph) {
-    const { layers, adj } = preprocess(graph);
-    sortLayersUsingCenters(layers, adj);
-    return computePositionsOfNodes(layers, adj, graph);
 }
 
 /**
@@ -423,132 +266,6 @@ function verticalAlignment(layers, marked, parents) {
     return { root, align };
 }
 
-/**
- * Place node blocks in suitable positions. Node blocks are generated during verticalAlignment
- * This is the improved variant of this algorithm
-  * @param {string[][]} layers
-  * @param {Map<string, string>} root - map of nodes blocks' roots
-  * @param {Map<string, string>} align - map of nodes successors in blocks (circular)
- * @returns {Map<string, number>} the horizontal positions of nodes
- */
-function horizontalCompaction(layers, root, align) {
-    const sink = new Map();
-    layers.forEach((layer) => {
-        layer.forEach((node) => {
-            sink.set(node, node);
-        });
-    });
-
-    const shift = new Map();
-    layers.forEach((layer) => {
-        layer.forEach((node) => {
-            shift.set(node, Infinity);
-        });
-    });
-    const x = new Map();
-    layers.forEach((layer) => {
-        layer.forEach((node) => {
-            x.set(node, undefined);
-        });
-    });
-    function placeBlock(v) {
-        if (x.get(v) === undefined) {
-            x.set(v, 0);
-            let w = v;
-            do {
-                // eslint-disable-next-line no-loop-func
-                const wLayer = layers.find((l) => l.indexOf(w) !== -1);
-                if (pos(wLayer, w) > 0) {
-                    const u = root.get(wLayer[pos(wLayer, w) - 1]);
-                    placeBlock(u);
-                    if (sink.get(v) === v) sink.set(v, sink.get(u));
-                    const delta = 500;
-                    if (sink.get(v) !== sink.get(u)) {
-                        shift.set(sink.get(u),
-                            Math.min(shift.get(sink.get(u)), x.get(v) - x.get(u) - delta));
-                    } else {
-                        x.set(v, Math.max(x.get(v), x.get(u) + delta));
-                    }
-                }
-                w = align.get(w);
-            } while (w !== v);
-            while (align.get(w) !== v) {
-                w = align.get(w);
-                x.set(w, x.get(v));
-                sink.set(w, sink.get(v));
-            }
-        }
-    }
-    layers.forEach((layer) => {
-        layer.forEach((v) => {
-            if (root.get(v) === v) {
-                placeBlock(v);
-            }
-        });
-    });
-    for (let i = 0; i < layers.length; i += 1) {
-        const v1i = layers[i][0];
-        if (sink.get(v1i) === v1i) {
-            if (shift.get(sink.get(v1i)) === Infinity) shift.set(sink.get(v1i), 0);
-            let j = i;
-            let k = 0;
-            let v = layers[j][k];
-            const delta = 500;
-            do {
-                v = layers[j][k];
-                while (align.get(v) !== root.get(v)) {
-                    v = align.get(v);
-                    j += 1;
-                    // eslint-disable-next-line no-loop-func
-                    if (pos(layers.find((layer) => layer.includes(v)), v) > 0) {
-                        const u = layers
-                            // eslint-disable-next-line no-loop-func
-                            .find((layer) => layer.includes(v))[pos(layers.find(
-                                // eslint-disable-next-line no-loop-func
-                                (layer) => layer.includes(v)), v) - 1];
-                        shift.set(sink.get(u),
-                            Math.min(shift.get(sink.get(u)),
-                                shift.get(sink.get(v)) + x.get(v) - x.get(u) - delta));
-                    }
-                }
-                // eslint-disable-next-line no-loop-func
-                k = pos(layers.find((layer) => layer.includes(v)), v) + 1;
-            } while (k < layers[i].length && sink.get(v) === sink.get(layers[j][k]));
-        }
-    }
-    layers.forEach((layer) => {
-        layer.forEach((v) => {
-            x.set(v, x.get(v) + shift.get(sink.get(v)));
-        });
-    });
-    return x;
-}
-
-/**
- * Compute the layout using the Brandes and Kopf approach
-  * @param {Graph} graph
-  * @param {boolean} compactionA - flag describing whether the
-  * algorithm should use horizontalCompactionA
-  * (false by default)
-  * @returns {Map<string, {x: number, y: number}>} -
-     map of positions that should be assigned to nodes
- */
-function brandesKopfApproach(graph) {
-    const { layers, parents } = preprocess(graph);
-    layers.reverse();
-    const conflicts = markFirstTypeConflicts(parents, layers);
-    const { root, align } = verticalAlignment(layers, conflicts, parents);
-    const positionsInLayers = horizontalCompaction(layers, root, align);
-    const positions = new Map();
-    positionsInLayers.forEach((v, k, _) => {
-        positions.set(k,
-            {
-                x: layers.indexOf(layers.find((l) => l.indexOf(k) !== -1)) * 400,
-                y: v,
-            });
-    });
-    return positions;
-}
 /**
  * Compute the inner shift of nodes inside blocks.
  * The blocks can be calculated using verticalAlignment
@@ -721,7 +438,7 @@ function sizePortApproach(graph) {
 }
 
 export default class FlowEngine extends BaseLayoutEngine {
-    availableAlgorithms = ['brandes-kopf', 'size-port-aware', 'sugiyama'];
+    availableAlgorithms = ['size-port-aware'];
 
     async calculate(graph) {
         if (graph?.nodes?.length === 0) return graph;
@@ -733,12 +450,6 @@ export default class FlowEngine extends BaseLayoutEngine {
             switch (this.activeAlgorithm) {
                 case 'size-port-aware':
                     positions = sizePortApproach(graph);
-                    break;
-                case 'sugiyama':
-                    positions = sugiyamaApproach(graph);
-                    break;
-                case 'brandes-kopf':
-                    positions = brandesKopfApproach(graph);
                     break;
                 default:
                     positions = undefined;
