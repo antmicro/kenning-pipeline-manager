@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 import {
     dragAndDrop, getNode, getNodeInterfaces, getUrl,
     loadSpecification, loadDataflow, openSettingsPanel,
@@ -34,10 +34,10 @@ async function countInterfaces(page: Page, node: string, type: 'input' | 'output
 test('align interface sides', async ({ page }) => {
     await setOption(page, 'Align interface sides');
 
-    await expect(await countInterfaces(page, 'LoadVideo', 'input')).toBe(0);
-    await expect(await countInterfaces(page, 'LoadVideo', 'output')).toBe(1);
-    await expect(await countInterfaces(page, 'Filter2D', 'input')).toBe(2);
-    await expect(await countInterfaces(page, 'Filter2D', 'output')).toBe(1);
+    expect(await countInterfaces(page, 'LoadVideo', 'input')).toBe(0);
+    expect(await countInterfaces(page, 'LoadVideo', 'output')).toBe(1);
+    expect(await countInterfaces(page, 'Filter2D', 'input')).toBe(2);
+    expect(await countInterfaces(page, 'Filter2D', 'output')).toBe(1);
 
     const node = getNode(page, 'LoadVideo');
     const oldPosition = await node.boundingBox() ?? { x: 0, y: 0 };
@@ -47,10 +47,10 @@ test('align interface sides', async ({ page }) => {
     };
     await dragAndDrop(page, node.locator('.__title'), newCoordinates.x, newCoordinates.y);
 
-    await expect(await countInterfaces(page, 'LoadVideo', 'input')).toBe(1);
-    await expect(await countInterfaces(page, 'LoadVideo', 'output')).toBe(0);
-    await expect(await countInterfaces(page, 'Filter2D', 'input')).toBe(1);
-    await expect(await countInterfaces(page, 'Filter2D', 'output')).toBe(2);
+    expect(await countInterfaces(page, 'LoadVideo', 'input')).toBe(1);
+    expect(await countInterfaces(page, 'LoadVideo', 'output')).toBe(0);
+    expect(await countInterfaces(page, 'Filter2D', 'input')).toBe(1);
+    expect(await countInterfaces(page, 'Filter2D', 'output')).toBe(2);
 });
 
 test('show ids', async ({ page }) => {
@@ -96,4 +96,23 @@ descriptions.forEach((value, key) => {
         await expect(option).toBeVisible();
         await expect(option).toHaveAttribute('title', value);
     });
+});
+
+test('test settings panel scroll', async ({ page }) => {
+    await openSettingsPanel(page);
+    const settingPanel = page.locator('.settings-panel');
+    const terminalBarTop = await page.locator('.terminal-wrapper').evaluate((el) => el.getBoundingClientRect().top);
+
+    const { isScrollable, shouldBeScrollable } = await settingPanel.evaluate((el, terminalTop) => {
+        const bbox = el.getBoundingClientRect();
+        return {
+            // check if panel has scroll
+            isScrollable: el.scrollHeight > el.clientHeight,
+            // check if panel ends before terminal bar
+            shouldBeScrollable: bbox.bottom > terminalTop,
+        };
+    }, terminalBarTop);
+
+    test.skip(!shouldBeScrollable, 'Settings panel does not have to be scrollable');
+    expect(isScrollable).toBeTruthy();
 });
