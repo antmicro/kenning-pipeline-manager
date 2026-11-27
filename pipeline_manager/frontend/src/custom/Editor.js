@@ -1486,6 +1486,16 @@ export default class PipelineManagerEditor extends Editor {
         this.updateNodesPosition(updatedGraph);
         this.graph.nodes.filter((n) => !n.position)
             .forEach((n) => { n.position = { x: 0, y: 0 }; });
+        // Only remove anchors on connections from or to nodes
+        // which position were updated
+        const updatedNodeIds = new Set(updatedGraph.nodes.map((n) => n.id));
+        this.graph.connections.forEach((conn) => {
+            const touchesUpdatedNode = [conn.from, conn.to]
+                .some((intf) => intf && updatedNodeIds.has(intf.nodeId));
+            if (conn.anchors && !touchesUpdatedNode) {
+                conn.anchors.length = 0;
+            }
+        });
 
         if (swapInterfaces) {
             await this.swapInterfaces();
