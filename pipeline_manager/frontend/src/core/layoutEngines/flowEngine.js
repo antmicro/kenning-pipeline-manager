@@ -568,20 +568,163 @@ function isDag(graph) {
  *   map of positions that should be assigned to nodes
  */
 function dagCreationApproach(graph, coreLayout) {
+    nodeHeights = undefined;
     const normalized = {
         ...graph,
         connections: graph.connections.filter((con) => con.from !== con.to),
     };
-    if (isDag(normalized)) {
+
+    if (isDag(normalized) && normalized.connections.length !== 0) {
         return coreLayout(normalized);
     }
     const center = computeEigenvectorCenter(normalized);
     const dag = createDagByBfsNumbering(normalized, center);
     return coreLayout(dag);
 }
+/**
+ * Compute the positions of nodes. Treats each group as separate node, performing
+ * coreLayout algorithm recursively for each group spearately.
+ *
+ * @param {Graph} graph
+ * @param {(g: Graph) => Map<string, {x: number, y: number}>} coreLayout
+ * @returns {Map<string, {x: number, y: number}>} -
+ *   map of positions that should be assigned to nodes
+ */
+function layoutGroups(graph, coreLayout) {
+    nodeHeights = undefined;
+    const normalized = {
+        ...graph,
+        connections: graph.connections.filter((con) => con.from !== con.to),
+    };
+    const allPositions = new Map();
+    const groupMetaPositions = new Map();
+    const groupDims = new Map();
+    const groupLayouts = new Map();
+
+    normalized.groups.forEach((group) => {
+        const groupNodeIds = new Set(group.nodes);
+        const groupNodes = normalized.nodes.filter((n) => groupNodeIds.has(n.id));
+        const groupConnections = normalized.connections.filter(
+            (con) => groupNodeIds.has(con.from) && groupNodeIds.has(con.to),
+        );
+
+        if (groupNodes.length > 0) {
+            const subgraph = {
+                nodes: groupNodes,
+                connections: groupConnections,
+                groups: [],
+            };
+            // eslint-disable-next-line no-use-before-define
+            const subLayout = dagCreationApproach(subgraph, coreLayout);
+            groupLayouts.set(group.id, subLayout);
+        }
+    });
+
+    const dummyNodeWidth = 300;
+    // calculate groupDims
+    normalized.groups.forEach((group) => {
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+
+        group.nodes.forEach((nodeId) => {
+            const tmpPos = groupLayouts.get(group.id).get(nodeId);
+            if (tmpPos) {
+                const node = normalized.nodes.find((n) => n.id === nodeId);
+                const nodeWidth = node?.width || dummyNodeWidth;
+                const nodeHeight = node?.height || dummyNodeHeight;
+                minX = Math.min(minX, tmpPos.x);
+                minY = Math.min(minY, tmpPos.y);
+                maxX = Math.max(maxX, tmpPos.x + nodeWidth);
+                maxY = Math.max(maxY, tmpPos.y + nodeHeight);
+            }
+        });
+
+        if (minX === Infinity) {
+            minX = 0;
+            minY = 0;
+            maxX = dummyNodeWidth;
+            maxY = dummyNodeHeight;
+        }
+
+        groupDims.set(group.id, {
+            width: maxX - minX,
+            height: maxY - minY,
+        });
+    });
+
+    // convert groups to nodes
+    const groupNodes = normalized.groups.map((group) => ({
+        id: group.id,
+        width: groupDims.get(group.id)?.width || dummyNodeWidth,
+        height: groupDims.get(group.id)?.height || dummyNodeHeight,
+    }));
+
+    const nonGroupNodes = normalized.nodes.filter(
+        (n) => !normalized.groups.some((g) => g.nodes.includes(n.id)),
+    );
+    const individualNodes = [...groupNodes, ...nonGroupNodes];
+
+    const groupConnections = [];
+    // convert connections to lead to group nodes
+    normalized.connections.forEach((con) => {
+        let fromGroup = normalized.groups.find((g) => g.nodes.includes(con.from));
+        if (fromGroup === undefined) {
+            fromGroup = nonGroupNodes.find((n) => n.id === con.from);
+        }
+        let toGroup = normalized.groups.find((g) => g.nodes.includes(con.to));
+        if (toGroup === undefined) {
+            toGroup = nonGroupNodes.find((n) => n.id === con.to);
+        }
+        if (fromGroup && toGroup && fromGroup.id !== toGroup.id) {
+            const edgeKey = `${fromGroup.id}->${toGroup.id}`;
+            if (!groupConnections.find((c) => `${c.from}->${c.to}` === edgeKey)) {
+                groupConnections.push({
+                    from: fromGroup.id,
+                    to: toGroup.id,
+                });
+            }
+        }
+    });
+
+    const metaGraph = {
+        nodes: individualNodes,
+        connections: groupConnections,
+    };
+
+    // eslint-disable-next-line no-use-before-define
+    const metaLayout = dagCreationApproach(metaGraph, coreLayout);
+    metaLayout.forEach((p, groupId) => {
+        groupMetaPositions.set(groupId, p);
+    });
+
+    normalized.groups.forEach((group) => {
+        const metaPos = groupMetaPositions.get(group.id);
+        if (metaPos) {
+            const layout = groupLayouts.get(group.id);
+            group.nodes.forEach((nodeId) => {
+                const layoutPos = layout.get(nodeId);
+                allPositions.set(nodeId, {
+                    x: metaPos.x + layoutPos.x,
+                    y: metaPos.y + layoutPos.y,
+                });
+            });
+        }
+    });
+    nonGroupNodes.forEach((n) => {
+        const metaPos = groupMetaPositions.get(n.id);
+
+        allPositions.set(n.id, {
+            x: metaPos.x,
+            y: metaPos.y,
+        });
+    });
+    return allPositions;
+}
 
 export default class FlowEngine extends BaseLayoutEngine {
-    availableAlgorithms = ['size-port-aware'];
+    availableAlgorithms = ['size-port-aware', 'size-port-group-aware'];
 
     requireDag = [true, false, true];
 
@@ -595,6 +738,9 @@ export default class FlowEngine extends BaseLayoutEngine {
             switch (this.activeAlgorithm) {
                 case 'size-port-aware':
                     positions = dagCreationApproach(graph, sizePortApproach);
+                    break;
+                case 'size-port-group-aware':
+                    positions = layoutGroups(graph, sizePortApproach);
                     break;
                 default:
                     positions = undefined;

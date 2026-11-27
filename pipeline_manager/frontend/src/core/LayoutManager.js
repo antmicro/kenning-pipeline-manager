@@ -51,7 +51,11 @@ function stripPositionedNodes(dataflow) {
             from: interfaceToNodeId.get(connection.from),
             to: interfaceToNodeId.get(connection.to),
         }));
-    return { nodes, connections };
+    const groups = dataflow.groups
+        .filter((g) => g.nodes
+            .some((nid) => nodes.find((n) => n.id === nid)),
+        );
+    return { nodes, connections, groups };
 }
 
 function addPositionedNodes(graph, dataflow) {
