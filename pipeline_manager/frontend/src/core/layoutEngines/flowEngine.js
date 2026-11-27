@@ -570,17 +570,17 @@ function isDag(graph) {
  * @returns {Map<string, Object<number, number>>} -
       map of positions that should be assigned to nodes
  */
-function dagCreationApproach(graph) {
+function dagCreationApproach(graph, coreLayout) {
     const normalized = {
         ...graph,
         connections: graph.connections.filter((con) => con.from !== con.to),
     };
     if (isDag(normalized)) {
-        return sizePortApproach(normalized);
+        return coreLayout(normalized);
     }
     const center = computeEigenvectorCenter(normalized);
     const dag = createDagByBfsNumbering(normalized, center);
-    return sizePortApproach(dag);
+    return coreLayout(dag);
 }
 
 export default class FlowEngine extends BaseLayoutEngine {
@@ -590,17 +590,6 @@ export default class FlowEngine extends BaseLayoutEngine {
 
     async calculate(graph) {
         if (graph?.nodes?.length === 0) return graph;
-        const curIndxChoice = this.availableAlgorithms.indexOf(this.activeAlgorithm);
-        if (!isDag(graph) && this.requireDag[curIndxChoice]) {
-            NotificationHandler.showToast('warning', 'This graph is not a DAG, this layout engine won\'t work.');
-            return {
-                ...graph,
-                nodes: graph.nodes.map((node) => ({
-                    ...node,
-                    position: { x: 0, y: 0 },
-                })),
-            };
-        }
         if (!this.availableAlgorithms.includes(this.activeAlgorithm)) {
             return graph;
         }
@@ -608,7 +597,7 @@ export default class FlowEngine extends BaseLayoutEngine {
         try {
             switch (this.activeAlgorithm) {
                 case 'size-port-aware':
-                    positions = dagCreationApproach(graph);
+                    positions = dagCreationApproach(graph, sizePortApproach);
                     break;
                 default:
                     positions = undefined;
@@ -623,6 +612,7 @@ export default class FlowEngine extends BaseLayoutEngine {
                 ),
             };
         } catch (err) {
+            NotificationHandler.showToast('warning', 'This graph is not a DAG, this layout engine won\'t work.');
             return {
                 ...graph,
                 nodes: graph.nodes.map((node) => ({
