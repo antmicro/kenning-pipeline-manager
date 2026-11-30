@@ -1039,16 +1039,16 @@ export default defineComponent({
          * and provides error messages for erroneous content.
          *
          * @param dataflow The object holding the parsed dataflow file
-         * @param centerAtTop determines whether to center the editor
-         * at the topmost node after loading
+         * @param centerAt {'left' | 'right' | 'top' | 'bottom' | null} determines where to
+         * center the graph.
          */
-        async function updateDataflow(dataflow, centerAtTop = false) {
+        async function updateDataflow(dataflow, centerAt = null) {
             const { errors, warnings, info } = await editorManager.loadDataflow(
                 dataflow,
                 false,
                 false,
                 null,
-                centerAtTop,
+                centerAt,
                 true, // Mark that this is dataflow specifically
             );
 
@@ -1124,10 +1124,9 @@ export default defineComponent({
                 props.viewModel.editor.preview = setting;
             }
 
-            let centerAtTop = false;
-            if (urlParams.has('center_at_top')) {
-                const setting = urlParams.get('center_at_top') === 'true';
-                centerAtTop = setting;
+            let centerAt = null;
+            if (urlParams.has('center_at')) {
+                centerAt = urlParams.get('center_at');
             }
 
             let specText;
@@ -1182,7 +1181,7 @@ export default defineComponent({
                     dataflow = require(process.env.VUE_APP_DATAFLOW_PATH); // eslint-disable-line global-require,max-len,import/no-dynamic-require
                 }
                 if (dataflow) {
-                    await updateDataflow(dataflow, centerAtTop);
+                    await updateDataflow(dataflow, centerAt);
                 }
             } else if (urlParams.has('graph') && externalApplicationManager.usesBackend()) {
                 // The specification comes from the backend once it connects

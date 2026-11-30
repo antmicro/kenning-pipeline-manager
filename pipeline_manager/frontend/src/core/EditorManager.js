@@ -2548,14 +2548,15 @@ export default class EditorManager {
      * @param templateName {string|null} name of the template, if the graph is a template
      * the graph rendering. Can be used when validating graphs without their browser
      * representation
-     * @param centerAtTop determines whether to center the editor at the topmost node
+     * @param centerAt {string|null} determines where to center the graph.
+     * Possible values are: `left`, `right`, `top`, `bottom`.
      * after loading.
      * @returns An array of errors that occurred during the dataflow loading.
      * If the array is empty, the loading was successful.
      */
     async loadDataflow(
         dataflow, preventCentering = false, loadOnly = false, templateName = null,
-        centerAtTop = false, isDataflowOnly = false,
+        centerAt = null, isDataflowOnly = false,
     ) {
         let { notifyWhenChanged } = this;
 
@@ -2647,7 +2648,7 @@ export default class EditorManager {
                         preventCentering,
                         loadOnly,
                         templateName,
-                        centerAtTop,
+                        centerAt,
                         isDataflowOnly,
                     );
 

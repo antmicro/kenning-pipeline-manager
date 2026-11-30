@@ -123,7 +123,7 @@ FEATURED_EXAMPLES = [
     "sample-include-subgraph",
     "sample-with-shape",
 ]
-EXAMPLES_ADDITIONAL_PARAMS = {"sample-network": [":center_at_top:"]}
+EXAMPLES_ADDITIONAL_PARAMS = {"sample-network": [":center_at: left"]}
 exampleentries = [
     "Take a look at the examples below which demonstrate different Pipeline Manager features and use cases:\n"  # noqa: E501
 ]

@@ -45,7 +45,7 @@ class KPMNode(nodes.container):
         height: Optional[str] = None,
         alt: Optional[str] = None,
         width: Optional[str] = None,
-        center_at_top: Optional[bool] = None,
+        center_at: Optional[bool] = None,
     ) -> None:
         """Constructor for KPMNode."""
         # we're leveraging the builtin download_reference node
@@ -73,7 +73,7 @@ class KPMNode(nodes.container):
         self.height = height
         self.width = width
         self.alt = alt if alt is not None else DEFAULT_ALT_TEXT
-        self.center_at_top = center_at_top
+        self.center_at = center_at
 
     def _node_to_target(self, node: download_reference) -> str:
         if "filename" in node:
@@ -95,8 +95,8 @@ class KPMNode(nodes.container):
             params["graph"] = node._node_to_target(node.graph_node)
         if node.preview:
             params["preview"] = str(bool(node.preview)).lower()
-        if node.center_at_top:
-            params["center_at_top"] = str(bool(node.center_at_top)).lower()
+        if node.center_at:
+            params["center_at"] = str(node.center_at).lower()
 
         trans.body.append(
             f"""
@@ -132,7 +132,7 @@ class KPMDirective(SphinxDirective):
         "height": unchanged,
         "alt": unchanged,
         "width": unchanged,
-        "center_at_top": unchanged,
+        "center_at": unchanged,
     }
 
     def run(self) -> list[nodes.Node]:
@@ -148,7 +148,7 @@ class KPMDirective(SphinxDirective):
         # For these builders create interactive preview
         if self.env.app.builder.name in {"html", "linkcheck"}:
             # by default None is returned if flag is correct
-            for option in ("preview", "center_at_top"):
+            for option in "preview":
                 if option in self.options:
                     self.options[option] = True
 

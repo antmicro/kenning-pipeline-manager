@@ -437,8 +437,8 @@ export default class PipelineManagerEditor extends Editor {
      * the graph rendering. Can be used when validating graphs without their browser
      * representation.
      * @param templateName {string|null} name of the template, if the graph is a template
-     * @param centerAtTop determines whether to center the editor at the topmost node
-     * after loading
+     * @param centerAt {'left' | 'right' | 'top' | 'bottom' | null} determines where to
+     * center the graph.
      * @returns list of errors that occurred during loading
      */
     async load(
@@ -446,7 +446,7 @@ export default class PipelineManagerEditor extends Editor {
         preventCentering = false,
         loadOnly = false,
         templateName = null,
-        centerAtTop = false,
+        centerAt = null,
         markEdited = false,
     ) {
         this.noShapeNotified = [];
@@ -625,6 +625,7 @@ export default class PipelineManagerEditor extends Editor {
 
         // We need graph switched and sidebar rendered for autozoom
         await nextTick();
+
         if (panning !== undefined) {
             this._graph.panning = panning;
         }
@@ -634,29 +635,75 @@ export default class PipelineManagerEditor extends Editor {
         if (!preventCentering &&
             scaling === undefined &&
             panning === undefined &&
-            !centerAtTop) {
+            centerAt === null) {
             this.centerZoom();
         }
-        if (centerAtTop) {
-            let topY = this.graph.nodes[0].position.y;
-            let topNode = this.graph.nodes[0];
-            this.graph.nodes.forEach((node) => {
-                if (node.position.y < topY) {
-                    topY = node.position.y;
-                    topNode = node;
+        if (centerAt !== null) {
+            if (['top', 'bottom', 'right', 'left'].includes(centerAt)) {
+                const coordinate = (node) => {
+                    if (centerAt === 'top' || centerAt === 'bottom') {
+                        return node.position.y + (centerAt === 'bottom' ? node.height : 0);
+                    }
+                    return node.position.x + (centerAt === 'right' ? node.width : 0);
+                };
+
+                const ignoredNodes = this.getIgnoredNodes(this.graph.id);
+                const nodes = this.graph.nodes.filter((n) => !ignoredNodes.has(n.layer));
+
+                const nodeSizes = nodes.map((node) => {
+                    const HTMLelement = document.getElementById(node.id);
+                    return {
+                        width: HTMLelement.offsetWidth,
+                        height: HTMLelement.offsetHeight,
+                        position: node.position,
+                    };
+                });
+
+                let top = coordinate(nodeSizes[0]);
+                let topNode = nodeSizes[0];
+                const multiplier = (centerAt === 'bottom' || centerAt === 'right') ? -1 : 1;
+                nodeSizes.forEach((node) => {
+                    if (coordinate(node) * multiplier < top * multiplier) {
+                        top = coordinate(node);
+                        topNode = node;
+                    }
+                });
+
+                const {
+                    editorWidth,
+                    sideBarWidth,
+                    editorHeight,
+                    navbarHeight,
+                } = PipelineManagerEditor.editorSize();
+
+                // Due to scaling editor coordinates are also scaled (in this case by a factor of 2)
+                const editorCenterWidth = editorWidth;
+                const editorCenterHeight = editorHeight;
+                const editorCenterWidthOffset = editorCenterWidth * multiplier * 0.8;
+                const editorCenterHeightOffset = editorCenterHeight * multiplier * 0.8;
+
+                this._graph.scaling = 0.5;
+
+                if (centerAt === 'left' || centerAt === 'right') {
+                    this._graph.panning = {
+                        x: -topNode.position.x + 2 * sideBarWidth
+                            + editorCenterWidth - editorCenterWidthOffset
+                            - (centerAt === 'right' ? topNode.width : 0),
+                        y: -topNode.position.y + editorCenterHeight
+                            + 2 * navbarHeight - topNode.height / 2,
+                    };
+                } else {
+                    this._graph.panning = {
+                        x: -topNode.position.x + editorCenterWidth
+                            + 2 * sideBarWidth - topNode.width / 2,
+                        y: -topNode.position.y + 2 * navbarHeight
+                            + editorCenterHeight - editorCenterHeightOffset
+                            - (centerAt === 'bottom' ? topNode.height : 0),
+                    };
                 }
-            });
-
-            const { editorWidth, sideBarWidth } = PipelineManagerEditor.editorSize();
-
-            // Due to scaling editor coordinates are also scaled (in this case by a factor of 2)
-            const editorCenter = editorWidth;
-
-            this._graph.scaling = 0.5;
-            this._graph.panning = {
-                x: -topNode.position.x + editorCenter + sideBarWidth,
-                y: -topNode.position.y + 75,
-            };
+            } else {
+                this.centerZoom();
+            }
         }
         this.graphs.forEach((graph) => {
             if (state.graphs.some((grph) => grph.id === graph.id)) {
