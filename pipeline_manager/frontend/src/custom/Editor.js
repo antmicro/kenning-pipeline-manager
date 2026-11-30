@@ -1600,14 +1600,9 @@ export default class PipelineManagerEditor extends Editor {
     }
 
     async showHiddenInterfaces() {
-        let interfaces = [];
         this.graph.nodes.forEach((n) => {
-            interfaces = interfaces.concat(
-                Object.entries(n.inputs).filter(([name, ni]) => ni.hidden && !name.startsWith('property_')).map(([, ni]) => ni),
-                Object.values(n.outputs).filter((ni) => ni.hidden),
-            );
+            showHiddenInterfaces(n);
         });
-        showHiddenInterfaces(interfaces);
     }
 
     clear() {
