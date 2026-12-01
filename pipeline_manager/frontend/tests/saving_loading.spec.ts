@@ -222,6 +222,17 @@ examples.forEach(({
         await expectNoErrors(page);
         const filepath = await saveDataflowAs(page, testInfo, 'temp');
         await expectNoErrors(page);
+
+        // IDs of the loaded dataflow are kept
+        const ids = (df: any) => df.graphs.flatMap((g: any) => [
+            g.id,
+            ...g.nodes.flatMap((n: any) => [n.id, ...(n.interfaces ?? []).map((i: any) => i.id)]),
+            ...g.connections.map((c: any) => `${c.from} -> ${c.to}`),
+        ]);
+        const savedIds = new Set(ids(JSON.parse(readFileSync(filepath, 'utf-8'))));
+        const loadedIds = ids(JSON.parse(readFileSync(getPathToJsonFile(dataflow), 'utf-8')));
+        expect(loadedIds.filter((id: string) => !savedIds.has(id))).toEqual([]);
+
         await loadDatflowFromFile(page, filepath);
         await expectNoErrors(page);
     });
