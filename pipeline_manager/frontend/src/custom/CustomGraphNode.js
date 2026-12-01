@@ -246,6 +246,35 @@ export function listUnbuiltGraphNodes(editor, ownerId, template, subgraphState) 
 }
 
 /**
+ * Finds an unbuilt subgraph of the given ID and builds it, together with the subgraphs
+ * on the way to it.
+ *
+ * @param {object} editor PipelineManagerEditor instance
+ * @param {string} graphId ID of the subgraph
+ * @returns {object | undefined} The subgraph, if found
+ */
+export function buildSubgraphById(editor, graphId) {
+    const find = (nodes, buildParent) => {
+        for (const node of nodes) {
+            const build = () => buildParent()?.nodes
+                .find((n) => n.id === node.id)?.buildSubgraph();
+            if ((node.subgraphState?.id ?? deriveId(node.id, 'graph')) === graphId) return build();
+            const found = find(
+                listUnbuiltGraphNodes(editor, node.id, node.template, node.subgraphState),
+                build,
+            );
+            if (found !== undefined) return found;
+        }
+        return undefined;
+    };
+    for (const graph of editor.graphs) {
+        const found = find(graph.nodes.filter((node) => node.lazySubgraph), () => graph);
+        if (found !== undefined) return found;
+    }
+    return undefined;
+}
+
+/**
  * Updates summaries of unbuilt subgraphs after node types changed.
  *
  * @param {object} editor PipelineManagerEditor instance

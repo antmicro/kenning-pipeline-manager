@@ -30,7 +30,7 @@ import {
 import getExternalApplicationManager from './ExternalApplicationManager';
 import { checkTerminalExistence, TerminalView } from './utils';
 import { ConnectionStyles, loadingScreen, sleep } from '../utils';
-import { prepareSubgraphInstance } from '../../custom/CustomGraphNode';
+import { prepareSubgraphInstance, buildSubgraphById } from '../../custom/CustomGraphNode';
 import PipelineManagerEditor from '../../custom/Editor.js';
 
 /* eslint-disable import/prefer-default-export */
@@ -48,7 +48,8 @@ const editorManager = EditorManager.getEditorManagerInstance();
  */
 function getGraph(graph_id: string): any {
     const { viewModel } = useViewModel();
-    const graph = [...viewModel.value.editor.graphs].find((g) => g.id === graph_id);
+    const graph = [...viewModel.value.editor.graphs].find((g) => g.id === graph_id)
+        ?? buildSubgraphById(viewModel.value.editor, graph_id);
     if (graph === undefined) {
         throw new Error(`Graph with id '${graph_id}' does not exist.`);
     }
