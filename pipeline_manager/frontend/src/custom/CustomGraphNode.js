@@ -213,12 +213,13 @@ function computeSummary(editor, state) {
  */
 function templateSummary(template) {
     if (!templateSummaries.has(template.nodes)) {
-        const { state, errors } = prepareSubgraphInstance(template);
-        templateSummaries.set(template.nodes, errors.length
-            ? {
-                inputs: [], outputs: [], properties: [], errors,
-            }
-            : computeSummary(template.editor, state));
+        // The built graph is only inspected, so it keeps IDs of the template
+        templateSummaries.set(template.nodes, computeSummary(template.editor, {
+            id: uuidv4(),
+            name: template.name,
+            nodes: template.nodes.map((node) => ({ ...node })),
+            connections: template.connections.map((connection) => ({ ...connection })),
+        }));
     }
     return templateSummaries.get(template.nodes);
 }
