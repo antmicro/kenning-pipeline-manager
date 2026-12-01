@@ -23,12 +23,52 @@ import {
     type IVEntry,
 } from './types';
 import usePalette from './base';
+import { deriveId, listUnbuiltGraphNodes } from '../../custom/CustomGraphNode';
 
 export default function useGraphPalette(
     nameFilterRef: Ref<string>, opts: { tree: boolean } = { tree: false },
 ): Reactive<IEntry[]> {
     const { viewModel } = useViewModel();
     const editor = viewModel.value.editor as unknown as PipelineManagerEditor;
+
+    /**
+     * Creates entries of unbuilt subgraphs of given graph nodes from their states.
+     * A subgraph is built, together with the ones on the way to it, when it is selected.
+     *
+     * @param nodes Graph nodes, as listed by `listUnbuiltGraphNodes`
+     * @param showIds Whether to show IDs of graphs
+     * @param buildParent Returns the graph containing the nodes, building it if needed
+     * @returns Entries of the subgraphs
+     */
+    const gatherUnbuilt = (
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        nodes: any[],
+        showIds: boolean,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        buildParent: () => any,
+    ): IVEntry[] => nodes.map((node) => {
+        const graphId = node.subgraphState?.id ?? deriveId(node.id, 'graph');
+        const build = () => buildParent()?.nodes
+            .find((n: { id: string }) => n.id === node.id)?.buildSubgraph();
+        return {
+            id: graphId,
+            data: {
+                title: `${node.template.name} ${showIds ? `(${graphId})` : ''}`,
+                onClick: () => {
+                    build();
+                    editor.switchToRelatedGraph(graphId);
+                },
+            },
+            computed: computed(() => ({
+                active: viewModel.value.displayedGraph.id === graphId,
+            })),
+            children: gatherUnbuilt(
+                listUnbuiltGraphNodes(editor, node.id, node.template, node.subgraphState),
+                showIds,
+                build,
+            ),
+        };
+    });
 
     const gatherGraphs = (
         graphs: Graph[],
@@ -61,11 +101,17 @@ export default function useGraphPalette(
         if (!opts.tree) return [baseEntry];
 
         // Add children
-        const subgraphs = customGraph.nodes
-            .map((node) => (node as unknown as CustomNodeTypeInformation).subgraph)
-            .filter((subgraph) => subgraph !== undefined);
+        const children = customGraph.nodes.flatMap((n) => {
+            const node = n as unknown as CustomNodeTypeInformation;
+            if (node.subgraph !== undefined) return gatherGraphs([node.subgraph], showIds, visited);
+            if (!node.lazySubgraph) return [];
+            return gatherUnbuilt(
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                [node as any], showIds, () => customGraph,
+            );
+        });
 
-        return [{ ...baseEntry, children: gatherGraphs(subgraphs, showIds, visited) }];
+        return [{ ...baseEntry, children }];
     });
 
     const entries = computed(() => gatherGraphs(

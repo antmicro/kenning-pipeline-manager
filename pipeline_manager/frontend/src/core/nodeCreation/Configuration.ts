@@ -24,6 +24,7 @@ import {
 } from '../NodeFactory.js';
 import NotificationHandler from '../notifications.js';
 import { suppressHistoryLogging } from '../History.ts';
+import { refreshUnbuiltGraphNodes } from '../../custom/CustomGraphNode.js';
 
 type CreatedInterfaces = {
     [key: string]: () => (CustomNodeInterface)
@@ -156,6 +157,7 @@ function commitTypeToSpecification() {
         NotificationHandler.terminalLog('error', 'Error when registering the node', ret.errors);
         return;
     }
+    refreshUnbuiltGraphNodes(viewModel.value.editor);
     suppressHistoryLogging(false);
     const editorManagerReactive = (<any>viewModel.value.editor).editorManager;
     notifyEvents.specificationUpdate.emit({

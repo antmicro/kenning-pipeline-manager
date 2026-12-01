@@ -261,7 +261,9 @@ const nodeURLs = viewModel.value.editor.getNodeURLs(props.node.type);
 const nodeColor = computed(() => viewModel.value.editor.getNodeColor(node.value));
 const nodeTitleColor = computed(() => viewModel.value.editor.getTextColor(nodeColor.value));
 const nodeCategory = viewModel.value.editor.getNodeCategory(props.node.type);
-const isGraphNode = computed(() => props.node?.subgraph !== undefined);
+const isGraphNode = computed(
+    () => props.node?.subgraph !== undefined || props.node?.lazySubgraph === true,
+);
 const nodeHasRelatedGraphs
     = computed(() => viewModel.value.editor.nodeHasRelatedGraphs(node.value));
 const pillText = computed(() => viewModel.value.editor.getPillText(node.value));
@@ -529,6 +531,7 @@ const openSidebar = () => {
 };
 
 const getSubgraphInterfaces = () => {
+    node.value.buildSubgraph?.();
     if (!node.value.subgraph) {
         return [];
     }
@@ -547,6 +550,7 @@ const getSubgraphInterfaces = () => {
 };
 
 const getSubgraphProperties = () => {
+    node.value.buildSubgraph?.();
     if (!node.value.subgraph) {
         return [];
     }

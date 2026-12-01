@@ -141,6 +141,10 @@ export const toInternal = <T extends IEntryData>(
 export interface CustomNodeTypeInformation extends INodeTypeInformation {
     isCategory: boolean,
     subgraph?: Graph,
+    id?: string,
+    lazySubgraph?: boolean,
+    template?: { name: string },
+    buildSubgraph?: () => Graph | undefined,
 }
 
 export interface CustomViewSettings extends IViewSettings {

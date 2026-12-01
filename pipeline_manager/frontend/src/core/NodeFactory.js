@@ -1429,10 +1429,11 @@ function updateInterfaceRegistry(intf, graphId) {
  * @param nodes Nodes of the subgraph
  * @param inputs List of inputs of the subgraph
  * @param outputs List of outputs of the subgraph
+ * @param register Whether to register the interfaces in the InterfaceRegistry
  *
  * @returns List of errors or new inputs and outputs
  */
-export function updateSubgraphInterfaces(nodes, inputs = [], outputs = []) {
+export function updateSubgraphInterfaces(nodes, inputs = [], outputs = [], register = true) {
     // Interfaces that are not connected to any other interface
     const INTERFACE_PREFIXES = ['input_', 'inout_', 'output_'];
 
@@ -1464,8 +1465,7 @@ export function updateSubgraphInterfaces(nodes, inputs = [], outputs = []) {
     // Create new inputs and outputs
     const newInterfaces = [];
     externalInterfaces.forEach((intf) => {
-        const graphId = nodes[0].graph.id;
-        updateInterfaceRegistry(intf, graphId);
+        if (register) updateInterfaceRegistry(intf, nodes[0].graph.id);
 
         const container = intf.direction === 'output' ? outputs : inputs;
         const idx = container.findIndex((x) => x.id === intf.id);
@@ -1506,10 +1506,11 @@ export function updateSubgraphInterfaces(nodes, inputs = [], outputs = []) {
  * If the operation was successful, the new properties are returned.
  *
  * @param nodes Nodes of the subgraph
+ * @param register Whether to register the properties in the InterfaceRegistry
  *
  * @returns List of errors or new properties
  */
-export function updateSubgraphProperties(nodes) {
+export function updateSubgraphProperties(nodes, register = true) {
     const exposedProperties = nodes.map((node) => Object.entries(node.inputs)).flat()
         .filter(([key]) => key.startsWith('property_'))
         .filter(([, prop]) => prop.externalName);
@@ -1523,8 +1524,7 @@ export function updateSubgraphProperties(nodes) {
 
     const newProperties = [];
     externalProperties.forEach((property) => {
-        const graphId = nodes[0].graph.id;
-        updateInterfaceRegistry(property, graphId);
+        if (register) updateInterfaceRegistry(property, nodes[0].graph.id);
 
         newProperties.push({
             name: property.externalName,

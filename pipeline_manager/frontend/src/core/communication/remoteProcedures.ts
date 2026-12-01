@@ -686,14 +686,17 @@ export async function specification_expand({ specification }: { specification: a
     const processingQueue = subgraphIds.map((id: string) => ({
         subgraphId: id,
         instanceId: id,
+        outerIds: new Map(),
     }));
 
     while (processingQueue.length) {
-        const { subgraphId, instanceId } = processingQueue.shift();
+        const { subgraphId, instanceId, outerIds } = processingQueue.shift();
 
         // Prepare graph
         const graph: any = specGraphMap.get(subgraphId);
-        const { state, errors } = prepareSubgraphInstance(graph, { mode: 'spec' });
+        const { state, errors } = prepareSubgraphInstance(
+            graph, { mode: 'spec', ownerId: instanceId, outerIds },
+        );
         assertNoErrors(errors);
 
         // Add nested graphs to the queue
@@ -706,11 +709,14 @@ export async function specification_expand({ specification }: { specification: a
                 processingQueue.push({
                     subgraphId: nestedSubgraphId,
                     instanceId: nestedInstanceId,
+                    // Exposed interfaces of the nested graph take IDs of the node interfaces
+                    outerIds: new Map((node.interfaces ?? [])
+                        .map((intf: any) => [`${intf.direction}_${intf.name}`, intf.id])),
                 });
             });
 
         // Save graph
-        delete state.graphLoadingState;
+        delete state.specIds;
         finalGraphs.push({ ...state, id: instanceId });
     }
 

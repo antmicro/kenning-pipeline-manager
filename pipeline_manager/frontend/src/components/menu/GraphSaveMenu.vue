@@ -27,6 +27,7 @@ import {
 
 import VirtualPaletteList from '../VirtualPaletteList.vue';
 import usePalette from '../../core/palette/base.ts';
+import { deriveId, listUnbuiltGraphNodes } from '../../custom/CustomGraphNode.js';
 
 export default defineComponent({
     components: {
@@ -48,6 +49,32 @@ export default defineComponent({
                 }
             });
         };
+
+        // Unbuilt subgraphs follow their parent graph, they are built when selected
+        const gatherUnbuilt = (editor, nodes, buildParent, parentToSave) => nodes.map((node) => {
+            const build = () => buildParent()?.nodes
+                .find((n) => n.id === node.id)?.buildSubgraph();
+            return {
+                id: node.subgraphState?.id ?? deriveId(node.id, 'graph'),
+                data: {
+                    title: node.template.name,
+                    onClick: () => {
+                        const graph = build();
+                        if (graph !== undefined) setToSaveInGraph(!graph.toSave, graph);
+                    },
+                },
+                computed: computed(() => ({
+                    active: parentToSave(),
+                    showChildren: !parentToSave(),
+                })),
+                children: gatherUnbuilt(
+                    editor,
+                    listUnbuiltGraphNodes(editor, node.id, node.template, node.subgraphState),
+                    build,
+                    parentToSave,
+                ),
+            };
+        });
 
         const gatherGraphs = (
             graphs,
@@ -76,11 +103,18 @@ export default defineComponent({
                 computed: computedValue,
             };
 
-            const subgraphs = graph.nodes
-                .map((node) => node.subgraph)
-                .filter((subgraph) => subgraph !== undefined);
+            const children = graph.nodes.flatMap((node) => {
+                if (node.subgraph !== undefined) return gatherGraphs([node.subgraph], visited);
+                if (!node.lazySubgraph) return [];
+                return gatherUnbuilt(
+                    graph.editor,
+                    [node],
+                    () => graph,
+                    () => graph.toSave,
+                );
+            });
 
-            return [{ ...baseEntry, children: gatherGraphs(subgraphs, visited) }];
+            return [{ ...baseEntry, children }];
         },
         );
 

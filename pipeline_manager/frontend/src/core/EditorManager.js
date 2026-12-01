@@ -37,6 +37,7 @@ import Specification from './Specification.js';
 import validateJSON, { parseJSON } from './validate-json.js';
 import { setInterfaceCompositeTypes, clearInterfaceCompositeTypes } from './interfaceCompositeTypes.js';
 import { updateInterfacePosition } from '../custom/CustomNode.js';
+import { refreshUnbuiltGraphNodes } from '../custom/CustomGraphNode.js';
 
 import globalProperties from '../globalProperties.ts';
 import { textColorToHex, isTextColor, hexToRGB } from './nodeCreation/nodeColors.js';
@@ -303,6 +304,7 @@ export default class EditorManager {
 
         graphs.forEach((graph) => graph.nodes.filter((n) => n?.subgraph)
             .forEach((n) => n.updateExposedInterfaces(undefined, undefined)));
+        refreshUnbuiltGraphNodes(this.editor);
     }
 
     /**

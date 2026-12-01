@@ -133,7 +133,7 @@ export default class PipelineManagerEditor extends Editor {
             this.switchToGraph(graphSpec.spec);
         } else {
             const graphObject = new Graph(this);
-            const errors = graphObject.load(graphSpec.spec, true);
+            const errors = graphObject.load(graphSpec.spec);
 
             if (errors.length === 0) {
                 graphObject.setSpecGraph(true);
@@ -241,6 +241,17 @@ export default class PipelineManagerEditor extends Editor {
             checkParents(graph);
         });
 
+        // Saves states of unbuilt subgraphs as they were loaded
+        const saveGraphState = (graphState) => {
+            if (visitedGraphs.has(graphState.id)) return;
+            visitedGraphs.add(graphState.id);
+            const nodes = graphState.nodes.map(({ graphState: nested, ...node }) => {
+                if (nested !== undefined) saveGraphState(nested);
+                return node;
+            });
+            dataflowState.graphs.push({ ...graphState, nodes });
+        };
+
         const saveGraph = (graph) => {
             if (graph.toSave && !visitedGraphs.has(graph.id)) {
                 const currentGraphState = graph.save();
@@ -263,6 +274,8 @@ export default class PipelineManagerEditor extends Editor {
                             graphFound.toSave = true;
                             saveGraph(graphFound);
                             graphFound.toSave = lastoSave;
+                        } else if (node.graphState !== undefined) {
+                            saveGraphState(node.graphState);
                         }
                         delete node.graphState;
                     }
@@ -493,7 +506,7 @@ export default class PipelineManagerEditor extends Editor {
             state.graphs?.forEach((graph) => {
                 if (!usedSubgraphs.has(graph.id) && graphRootLoad.id !== graph.id) {
                     const graphObject = new Graph(this);
-                    result.errors.push(...graphObject.load(graph, true));
+                    result.errors.push(...graphObject.load(graph));
                     this.registerGraph(graphObject);
                 }
             });
@@ -514,8 +527,7 @@ export default class PipelineManagerEditor extends Editor {
                 }
                 const noErrors = !result.errors.length || globalProperties.softLoad;
                 if (noErrors && !usedSubgraphs.has(graphToLoad.id)) {
-                    const loadAll = (graphRootLoad === graphToLoad);
-                    result.errors.push(...this._graph.load(graphToLoad, loadAll));
+                    result.errors.push(...this._graph.load(graphToLoad));
                 }
             }
             this.graphs.forEach((graph) => {
@@ -548,35 +560,19 @@ export default class PipelineManagerEditor extends Editor {
         // as it changes the way the graph is rendered in the browser
         if (typeof window === 'undefined' || loadOnly) return result;
 
-        const dfs = (subgraph, path) => {
-            if (subgraph?.nodes !== undefined) {
-                for (let i = 0; i < subgraph.nodes.length; i += 1) {
-                    if (subgraph.nodes[i].subgraph !== undefined) {
-                        if (subgraph.nodes[i].subgraph.id === entryGraph.id) {
-                            return [...path, subgraph.nodes[i]];
-                        }
-                        const returnedPath = dfs(
-                            subgraph.nodes[i].subgraph,
-                            [...path, subgraph.nodes[i]],
-                        );
-                        if (returnedPath.length) {
-                            return returnedPath;
-                        }
-                    }
-                }
-            }
-            return [];
-        };
-
-        // Finding a path to the defined entry and switching to it sequentially
-        const path = dfs(this._graph, []);
-
+        // Switching sequentially to the entry graph, building subgraphs on the way
+        const path = [];
+        let graphId = entryGraph.id;
+        while (usedSubgraphParent[graphId] !== undefined) {
+            path.unshift(graphId);
+            graphId = usedSubgraphParent[graphId];
+        }
         try {
-            if (this._graph.id !== entryGraph.id) {
-                path.forEach((node) => {
-                    this.switchToSubgraph(node);
-                });
-            }
+            path.forEach((id) => {
+                const node = this._graph.nodes.find((n) => n.subgraphInstanceId === id);
+                if (node === undefined) throw new Error(`No graph node found for the entry graph '${id}'`);
+                this.switchToSubgraph(node);
+            });
         } catch (err) {
             result.errors.push(err);
         }
@@ -623,83 +619,7 @@ export default class PipelineManagerEditor extends Editor {
             };
         }
         this.graphs.forEach((graph) => {
-            if (graph.graphNode !== undefined) {
-                const node = graph.graphNode;
-                const inputs = { ...node.inputs };
-                const outputs = { ...node.outputs };
-
-                const interfaces = [
-                    ...Object.values(inputs),
-                    ...Object.values(outputs),
-                ];
-
-                const connections = node.graphInstance.connections.filter(
-                    (c) => interfaces.includes(c.from) || interfaces.includes(c.to),
-                );
-
-                node.updateExposedInterfaces(undefined, undefined, true);
-
-                const newInputs = node.inputs;
-                const newOutputs = node.outputs;
-
-                const externalNameMap = new Map();
-                const idMap = new Map();
-                Object.keys(newInputs).forEach((key) => {
-                    idMap[newInputs[key].id] = inputs[key].id ?? newInputs[key].id;
-                    externalNameMap[idMap[newInputs[key].id]] =
-                        inputs[key].externalName ?? newInputs[key].externalName;
-                });
-                Object.keys(newOutputs).forEach((key) => {
-                    idMap[newOutputs[key].id] = outputs[key].id ?? newOutputs[key].id;
-                    externalNameMap[idMap[newOutputs[key].id]] =
-                        outputs[key].externalName ?? newOutputs[key].externalName;
-                });
-                node.subgraph.nodes.forEach((n) => {
-                    Object.values(n.inputs).forEach((intf) => {
-                        intf.id = idMap[intf.id] ?? intf.id;
-                    });
-                    Object.values(n.outputs).forEach((intf) => {
-                        intf.id = idMap[intf.id] ?? intf.id;
-                    });
-                });
-                // restore ids described in configuration, not generated ones
-                node.updateExposedInterfaces(undefined, undefined, true);
-
-                const newInterfaces = [...Object.values(node.inputs),
-                    ...Object.values(node.outputs)];
-                // restore old external names
-                newInterfaces.forEach((intf) => {
-                    intf.externalName = externalNameMap[intf.id];
-                });
-                // restore connections that might have disconnected after the first update
-                connections.forEach((conn) => {
-                    conn.from = newInterfaces.find((intf) => intf.id === conn.from.id) ?? conn.from;
-                    conn.to = newInterfaces.find((intf) => intf.id === conn.to.id) ?? conn.to;
-                    node.graphInstance.addConnection(conn.from, conn.to);
-                });
-            }
-            const stateGraph = state.graphs.find((grph) => grph.id === graph.id);
-            if (stateGraph !== undefined) {
-                graph._nodes.forEach((node) => {
-                    const outputs = Object.values(node.outputs);
-                    let stateNode = stateGraph.nodes.find((sNode) => sNode.id === node.id);
-                    outputs.forEach((intf) => {
-                        const stateInterface = stateNode.interfaces.find((inter) =>
-                            inter.id === intf.id);
-                        if (stateInterface !== undefined) {
-                            intf.hidden = stateInterface.hidden;
-                        }
-                    });
-                    const inputs = Object.entries(node.inputs).filter(([name, _]) => !name.startsWith('property_')).map(([, ni]) => ni);
-                    stateNode = stateGraph.nodes.find((sNode) => sNode.id === node.id);
-                    inputs.forEach((intf) => {
-                        const stateInterface = stateNode.interfaces.find((inter) =>
-                            inter.id === intf.id);
-                        if (stateInterface !== undefined) {
-                            intf.hidden = stateInterface.hidden;
-                        }
-                    });
-                });
+            if (state.graphs.some((grph) => grph.id === graph.id)) {
                 state = this.hooks.load.execute(state);
             }
         });
@@ -1227,6 +1147,7 @@ export default class PipelineManagerEditor extends Editor {
         // disable history logging for the switch - don't push nodes being created here
         suppressHistoryLogging(true);
 
+        subgraphNode.buildSubgraph?.();
         if (subgraphNode.subgraph === undefined) {
             throw Error(
                 `Node "${subgraphNode.name}" does contain a subgraph.`,
@@ -1263,6 +1184,7 @@ export default class PipelineManagerEditor extends Editor {
     * to which a layout should be switched.
     * */
     switchToSubgraph(subgraphNode) {
+        subgraphNode?.buildSubgraph?.();
         if (subgraphNode && subgraphNode.subgraph) {
             this.subgraphStack.push(subgraphNode.graph);
             this.switchGraph(subgraphNode);

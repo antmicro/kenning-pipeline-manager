@@ -467,7 +467,7 @@ export default function createPipelineManagerGraph(graph) {
         return res;
     };
 
-    graph.addNode = function addNode(node, graphLoadingState, nodeId) {
+    graph.addNode = function addNode(node, nodeId) {
         if (this.events.beforeAddNode.emit(node).prevented) {
             return;
         }
@@ -486,7 +486,7 @@ export default function createPipelineManagerGraph(graph) {
         // However, our current reference is the non-reactive version.
         // Therefore, we need to get the reactive version from the array.
         node = this.nodes[this.nodes.length - 1];
-        node.onPlaced(graphLoadingState, nodeId);
+        node.onPlaced(nodeId);
         node.events.propertyEdit.subscribe(this, (tuple) => {
             const curNode = this.nodes.find((n) => n.id === tuple[0].id);
             this.editNode(curNode);
@@ -653,7 +653,7 @@ export default function createPipelineManagerGraph(graph) {
         });
         return result;
     };
-    graph.load = function load(state, loadAll = false) {
+    graph.load = function load(state) {
         const errors = [];
         // Optimization to let saved and rendered graph use shared `groups` to avoid deepcopy
         // If it caused a bug, please remove it and add deepcopy for `groups` at
@@ -691,44 +691,10 @@ export default function createPipelineManagerGraph(graph) {
                 // The node state may not have an id, so we it has to be assigned manually
                 // if needed
                 n.id ??= uuidv4();
-                // eslint-disable-next-line prefer-destructuring
-                let graphLoadingState = state.graphLoadingState;
-                if (!graphLoadingState) {
-                    const interfacesEntries = n.interfaces
-                        .filter((intf) => intf.id)
-                        .map((intf) => [intf.name, intf.id]);
-                    graphLoadingState = {
-                        newToSpecNodeIds: new Map([[n.id, n.id]]),
-                        newInterfaceIds: new Map([[n.id, new Map(interfacesEntries)]]),
-                        newToSpecConnIds: new Map(),
-                        newToSpecIntfIds: new Map(),
-                    };
-                }
-                graphLoadingState.loadAll = loadAll;
-
-                if (n.subgraph && node.template) {
-                    // Remove new graphs except current one since they become dangling after
-                    // CustomGraphNode.load
-                    const graphsBefore = new Set([...this.editor.graphs].map(toRaw));
-
-                    this.addNode(node, graphLoadingState, n.id);
-
-                    if (!loadAll) {
-                        [...this.editor.graphs]
-                            .map(toRaw)
-                            .filter((g) => !graphsBefore.has(g))
-                            .filter((g) => g !== node.subgraph)
-                            .forEach((g) => {
-                                this.editor.unregisterGraph(g);
-                                g.destroy?.();
-                            });
-                    }
-                } else {
-                    this.addNode(node, state.graphLoadingState, n.id);
-                }
+                this.addNode(node, n.id);
                 const nodeErrors = node.load(n);
                 if (Array.isArray(nodeErrors) && nodeErrors.length) {
-                    nodesErrors.push(new CombinedError(`Node '${node.type}' with id ${specOrGenerated(state.graphLoadingState?.newToSpecNodeIds, n.id)} is invalid:`, nodeErrors));
+                    nodesErrors.push(new CombinedError(`Node '${node.type}' with id ${specOrGenerated(state.specIds, n.id)} is invalid:`, nodeErrors));
                 }
                 // check for bus stubs not connected to anything
                 n.interfaces?.filter((i) => i.bus?.stubs !== undefined).forEach((intf) => {
@@ -771,7 +737,7 @@ export default function createPipelineManagerGraph(graph) {
 
             const reportIfMissing = (direction, intf, id) => {
                 if (intf) return;
-                connectionErrors.push(new Error(`Missing ${direction} ${specOrGenerated(state.graphLoadingState?.newToSpecIntfIds, id)}`));
+                connectionErrors.push(new Error(`Missing ${direction} ${specOrGenerated(state.specIds, id)}`));
             };
 
             reportIfMissing('src', fromIf, c.from);
@@ -782,9 +748,9 @@ export default function createPipelineManagerGraph(graph) {
                     if (!intf) return;
                     const node = this.nodes.find(({ id }) => id === intf.nodeId);
                     const intfIdLabel =
-                        specOrGenerated(state.graphLoadingState?.newToSpecIntfIds, intf.id);
+                        specOrGenerated(state.specIds, intf.id);
                     const nodeIdLabel =
-                        specOrGenerated(state.graphLoadingState?.newToSpecNodeIds, node.id);
+                        specOrGenerated(state.specIds, node.id);
                     connectionErrors.push(new Error(`Found   ${direction} ${intfIdLabel} '${intf.name}' in node '${node.type}' with id ${nodeIdLabel}`));
                 };
 
@@ -792,7 +758,7 @@ export default function createPipelineManagerGraph(graph) {
                 reportIfFound('dst', toIf);
 
                 const connIdLabel =
-                    specOrGenerated(state.graphLoadingState?.newToSpecConnIds, c.id);
+                    specOrGenerated(state.specIds, c.id);
                 connectionsErrors.push(new CombinedError(`Connection ${connIdLabel} is invalid:`, connectionErrors));
             } else {
                 // Manually adding connections instead of using `addConnection` from baklavajs
@@ -843,6 +809,18 @@ export default function createPipelineManagerGraph(graph) {
         });
 
         if (connectionsErrors.length) errors.push(new CombinedError('Connection errors:', connectionsErrors));
+
+        // Restore hidden interfaces from the saved state
+        state.nodes.forEach((n) => {
+            const node = this.getNode(n.id);
+            if (node === undefined || n.interfaces === undefined) return;
+            Object.entries({ ...node.inputs, ...node.outputs })
+                .filter(([name]) => !name.startsWith('property_'))
+                .forEach(([, intf]) => {
+                    const stateInterface = n.interfaces.find((i) => i.id === intf.id);
+                    if (stateInterface !== undefined) intf.hidden = stateInterface.hidden;
+                });
+        });
 
         this.hooks.load.execute(state);
         return errors;

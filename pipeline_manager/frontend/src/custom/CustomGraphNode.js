@@ -6,7 +6,7 @@
  */
 
 import { Graph } from '@baklavajs/core';
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import { parseInterfaces, generateProperties } from '../core/interfaceParser.js';
 import { updateInterfacePosition } from './CustomNode.js';
 import { CustomNodeInterface } from './CustomNodeInterface.js';
@@ -61,149 +61,200 @@ function prepareInterfaces(intfs) {
     return createBaklavaInterfaces(parsedInterfaces);
 }
 
+// Namespace of IDs derived for subgraph instances
+const INSTANCE_ID_NAMESPACE = '6f3c1f0e-8a1d-4f5e-9b5c-2d7e4a9c1b30';
+
 /**
- * The function uses its internal static template to create a new graph state
- * based on the template. It creates a new graph node ID and maps all interfaces
- * to new IDs. The function is used to create a new graph state that can be loaded
- * by the graph node.
+ * Derives an ID of an element of a subgraph instance, so that the same instance
+ * always gets the same IDs.
+ *
+ * @param {string} ownerId ID of the graph node owning the instance
+ * @param {string} id ID of the element in the template
+ * @returns {string} Derived ID
+ */
+export const deriveId = (ownerId, id) => uuidv5(`${ownerId}/${id}`, INSTANCE_ID_NAMESPACE);
+
+/**
+ * Creates a state of a subgraph instance based on the template. IDs of nodes, interfaces
+ * and connections are derived from the template IDs and `ownerId`. Exposed interfaces and
+ * properties take IDs of the matching interfaces of the graph node, given in `outerIds`.
  *
  * @param {object} template - Graph template
  * @param {object} opts
- * @param {object | undefined} [opts.graphLoadingState] - Information about loaded graphs.
- * @param {string | undefined} [opts.newSubgraphNodeId] - New ID of the subgraph node.
- * @param {'resolved' | 'spec'} opts.mode - New ID of the subgraph node.
+ * @param {string} [opts.ownerId] - ID of the graph node owning the instance.
+ * @param {Map<string, string>} [opts.outerIds] - Graph node interface key
+ * (e.g. `input_clk`, `property_width`) -> its ID.
+ * @param {'resolved' | 'spec'} [opts.mode] - Whether template nodes are parsed
+ * or in the specification format.
  *
  * @returns {any} graph state ready to be loaded
  */
 export function prepareSubgraphInstance(
     template,
-    { graphLoadingState, newSubgraphNodeId, mode } = {},
+    { ownerId = uuidv4(), outerIds = new Map(), mode = 'resolved' } = {},
 ) {
-    // eslint-disable-next-line no-param-reassign
-    mode ??= 'resolved';
-
-    const errors = [];
-
     // Ensure subgraph nodes have IDs to distinguish instances in nested layers
     const predicate = (node) => node.subgraph !== undefined && node.id === undefined;
-    if (template.nodes.some(predicate)) errors.push(new Error('Node defining a nested graph in a subgraph template should have their own ID'));
-    if (errors.length) return { errors };
+    if (template.nodes.some(predicate)) {
+        return { errors: [new Error('Node defining a nested graph in a subgraph template should have their own ID')] };
+    }
 
-    const isRoot = graphLoadingState === undefined;
-    // eslint-disable-next-line no-param-reassign
-    graphLoadingState ??= {
-        // New subgraph node ID -> Specification subgraph node ID
-        newToSpecNodeIds: new Map(),
-        // Subgraph node ID -> (Exposed Interface name -> New Interface ID)
-        newInterfaceIds: new Map(),
-        // New connection ID -> Specification connection ID
-        newToSpecConnIds: new Map(),
-        // New interface ID -> Specification interface ID
-        newToSpecIntfIds: new Map(),
+    const derive = (id) => deriveId(ownerId, id);
+    // Template interface ID -> instance interface ID
+    const newIntfIds = new Map();
+    // Instance ID -> template ID, used to label errors
+    const specIds = new Map();
+
+    const mapInterface = (intf, key, nodeId) => {
+        const outerKey = key.startsWith('property_')
+            ? `property_${intf.externalName}`
+            : `${intf.direction}_${intf.externalName}`;
+        const id = (intf.externalName !== undefined && outerIds.get(outerKey))
+            || derive(intf.id ?? `${nodeId}/${key}`);
+        if (intf.id !== undefined) {
+            newIntfIds.set(intf.id, id);
+            specIds.set(id, intf.id);
+        }
+        return { ...intf, id };
     };
 
-    /* Nodes */
-
-    const { newToSpecNodeIds } = graphLoadingState;
-    const specSubgraphNodeId = newToSpecNodeIds.get(newSubgraphNodeId);
-
-    const createNewNodeId = (node) => {
-        const newId = uuidv4();
-        if (node.id) newToSpecNodeIds.set(newId, node.id);
-        return newId;
-    };
-
-    const addNewNodeId = (node) => ({ ...node, id: createNewNodeId(node) });
-
-    /* Interfaces and connections */
-
-    const connections = template.connections.map((c) => {
-        const newId = uuidv4();
-        if (c.id) graphLoadingState.newToSpecConnIds.set(newId, c.id);
-        return { ...c, id: newId };
+    const nodes = template.nodes.map((node, i) => {
+        const id = derive(node.id ?? `node-${i}`);
+        if (node.id !== undefined) specIds.set(id, node.id);
+        const mapInterfaces = (interfaces) => Object.fromEntries(Object.entries(interfaces)
+            .map(([key, intf]) => [key, mapInterface(intf, key, node.id ?? i)]));
+        return mode === 'resolved'
+            ? {
+                ...node,
+                id,
+                inputs: mapInterfaces(node.inputs),
+                outputs: mapInterfaces(node.outputs),
+            } : {
+                ...node,
+                id,
+                interfaces: node.interfaces
+                    .map((intf) => mapInterface(intf, `${intf.direction}_${intf.name}`, node.id ?? i)),
+            };
     });
-    // Interface ID -> connections using it, as [connection, 'from' | 'to'] pairs
-    const connectionEnds = new Map();
-    connections.forEach((c) => ['from', 'to'].forEach((end) => {
-        if (!connectionEnds.has(c[end])) connectionEnds.set(c[end], []);
-        connectionEnds.get(c[end]).push([c, end]);
-    }));
-    const { newInterfaceIds } = graphLoadingState;
 
-    const getOrGenerate = (map, key, factory = uuidv4) => {
-        if (!map.has(key)) map.set(key, factory());
-        return map.get(key);
-    };
-
-    const getOrGenerateInterfaceId = (node, intf) => {
-        // Exposed interface - generate and store
-        // Note: All interfaces in a subgraph node are treated as exposed,
-        // therefore all of them are looked up in the subgraph.
-        // This may be subject to change in future
-        const nodeId = node.subgraph !== undefined ? node.id : specSubgraphNodeId;
-        const idMap = getOrGenerate(newInterfaceIds, nodeId, () => new Map());
-
-        // Regular interface
-        const nonExposed = node.subgraph === undefined && intf.externalName === undefined;
-
-        const interfaceName = `${intf.externalName ?? intf.name}_${intf.side ?? 'left'}`;
-        // Exposed interface is not indicated in the nested subgraph node
-        const exposedNotInSubgraphNode = !isRoot
-            && intf.externalName !== undefined
-            && (specSubgraphNodeId === undefined || !idMap.has(interfaceName));
-
-        return (nonExposed || exposedNotInSubgraphNode)
-            ? uuidv4()
-            : getOrGenerate(idMap, interfaceName);
-    };
-
-    const createNewInterfaceId = (oldId, node) => {
-        const interfaces = mode === 'resolved'
-            ? Object.values(node.inputs).concat(Object.values(node.outputs))
-            : node.interfaces;
-
-        const intf = interfaces.find((i) => i.id === oldId);
-
-        const newId = getOrGenerateInterfaceId(node, intf);
-        if (intf.id) graphLoadingState.newToSpecIntfIds.set(newId, intf.id);
-
-        // Side-effect: modify connections to have new interface IDs
-        /* eslint-disable no-param-reassign */
-        connectionEnds.get(oldId)?.forEach(([c, end]) => { c[end] = newId; });
-        connectionEnds.delete(oldId);
-        /* eslint-enable no-param-reassign */
-
-        return newId;
-    };
-
-    const addNewId = (intf, node) => ({ ...intf, id: createNewInterfaceId(intf.id, node) });
-
-    const mapNodeInterfaces = (interfaces, node) => Object.fromEntries(Object.entries(interfaces)
-        .map(([name, intf]) => [name, addNewId(intf, node)]));
-
-    const addNewInterfaceIds = mode === 'resolved'
-        ? (node) => ({
-            ...node,
-            inputs: mapNodeInterfaces(node.inputs, node),
-            outputs: mapNodeInterfaces(node.outputs, node),
-        }) : (node) => ({
-            ...node,
-            interfaces: node.interfaces.map((intf) => addNewId(intf, node)),
-        });
-
-    // Apply changes
+    const connections = template.connections.map((c, i) => {
+        const id = derive(c.id ?? `connection-${i}`);
+        if (c.id !== undefined) specIds.set(id, c.id);
+        return {
+            ...c, id, from: newIntfIds.get(c.from) ?? c.from, to: newIntfIds.get(c.to) ?? c.to,
+        };
+    });
 
     return {
         state: {
-            id: uuidv4(),
+            id: derive('graph'),
             name: template.name,
             additionalData: template.additionalData,
-            nodes: template.nodes.map(addNewInterfaceIds).map(addNewNodeId),
+            nodes,
             connections,
-            graphLoadingState,
+            specIds,
         },
-        errors,
+        errors: [],
     };
+}
+
+// Summaries of templates, keyed by template nodes, which are shared between template copies
+let templateSummaries = new WeakMap();
+
+/**
+ * Builds a subgraph state one level deep to find interfaces and properties it exposes,
+ * together with the state that the graph node interfaces share with them.
+ * Nested graph nodes are not built, they use their own summaries.
+ *
+ * @param {object} editor PipelineManagerEditor instance
+ * @param {object} state Subgraph state
+ * @returns {{inputs: Array, outputs: Array, properties: Array, errors: Array}} Summary
+ */
+function computeSummary(editor, state) {
+    const graph = new Graph(editor);
+    const errors = graph.load(state);
+    const summary = {
+        inputs: [], outputs: [], properties: [], errors,
+    };
+    const interfaces = updateSubgraphInterfaces(graph.nodes, [], [], false);
+    const properties = updateSubgraphProperties(graph.nodes, false);
+    if (Array.isArray(interfaces)) {
+        errors.push(...interfaces);
+    } else {
+        const inner = new Map(graph.nodes
+            .flatMap((n) => [...Object.values(n.inputs), ...Object.values(n.outputs)])
+            .map((intf) => [intf.id, intf]));
+        const withSharedState = (entry) => {
+            const {
+                type, maxConnectionsCount, connectionCount, bus,
+            } = inner.get(entry.id);
+            return {
+                ...entry,
+                type,
+                maxConnectionsCount,
+                connectionCount,
+                bus: bus && { size: bus.size, type: bus.type },
+            };
+        };
+        summary.inputs = interfaces.inputs.map(withSharedState);
+        summary.outputs = interfaces.outputs.map(withSharedState);
+    }
+    errors.push(...properties.filter((p) => typeof p === 'string'));
+    summary.properties = properties.filter((p) => typeof p !== 'string');
+    graph.destroy();
+    return summary;
+}
+
+/**
+ * Returns a summary of the template, see `computeSummary`.
+ *
+ * @param {object} template Graph template
+ * @returns {object} Summary
+ */
+function templateSummary(template) {
+    if (!templateSummaries.has(template.nodes)) {
+        const { state, errors } = prepareSubgraphInstance(template);
+        templateSummaries.set(template.nodes, errors.length
+            ? {
+                inputs: [], outputs: [], properties: [], errors,
+            }
+            : computeSummary(template.editor, state));
+    }
+    return templateSummaries.get(template.nodes);
+}
+
+/**
+ * Lists graph nodes of an unbuilt subgraph without building it, with IDs
+ * that they get when it is built.
+ *
+ * @param {object} editor PipelineManagerEditor instance
+ * @param {string} ownerId ID of the graph node owning the subgraph
+ * @param {object} template Template of the subgraph
+ * @param {object | undefined} subgraphState State of the subgraph, if it differs from the template
+ * @returns {object[]} Graph nodes, as `{id, template, subgraphState}`
+ */
+export function listUnbuiltGraphNodes(editor, ownerId, template, subgraphState) {
+    return (subgraphState ?? template).nodes.flatMap((n, i) => {
+        const nodeTemplate = editor.nodeTypes.get(n.name)?.type.template;
+        if (nodeTemplate === undefined) return [];
+        return [{
+            id: subgraphState === undefined ? deriveId(ownerId, n.id ?? `node-${i}`) : n.id,
+            template: nodeTemplate,
+            subgraphState: n.graphState,
+        }];
+    });
+}
+
+/**
+ * Updates summaries of unbuilt subgraphs after node types changed.
+ *
+ * @param {object} editor PipelineManagerEditor instance
+ */
+export function refreshUnbuiltGraphNodes(editor) {
+    templateSummaries = new WeakMap();
+    [...editor.graphs].flatMap((graph) => graph.nodes)
+        .filter((node) => node.lazySubgraph)
+        .forEach((node) => node.refreshSummary());
 }
 
 export default function CreateCustomGraphNodeType(template, graphNode, editorManager) {
@@ -228,6 +279,8 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
     };
 
     return class CustomGraphNodeType extends CustomNode {
+        static template = template;
+
         type = graphNode.name;
 
         title = graphNode.name;
@@ -235,6 +288,19 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
         template = template;
 
         nodeInterfaces = { ...newNodeInputs, ...newNodeOutputs };
+
+        // Set while the subgraph is not built. Exposed interfaces and properties come from
+        // `subgraphSummary` then, the subgraph is built by `buildSubgraph` when needed.
+        lazySubgraph = false;
+
+        subgraphSummary = undefined;
+
+        // State of the subgraph instance if it differs from the template, e.g. it was edited
+        subgraphState = undefined;
+
+        get subgraphInstanceId() {
+            return this.subgraph?.id ?? this.subgraphState?.id ?? deriveId(this.id, 'graph');
+        }
 
         constructor() {
             super(
@@ -255,9 +321,9 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
         save() {
             const state = super.save();
             // if subgraph was not edited, use the id from type specification
-            if (this?.subgraph?.isEdited ?? true) {
-                state.subgraph = this.subgraph?.id;
-                state.graphState = this.subgraph?.save();
+            if (this.subgraph?.isEdited ?? this.subgraphState !== undefined) {
+                state.subgraph = this.subgraphInstanceId;
+                state.graphState = this.subgraph?.save() ?? this.subgraphState;
             }
             return state;
         }
@@ -275,14 +341,14 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
             outputs = Object.values(outputs);
 
             if (state.graphState !== undefined) {
-                delete state.graphState.interfaces;
-                delete state.subgraph;
-
-                // Loading the subgraph of the graph node first, before creating
-                // interfaces based on the nodes in the subgraph. Thanks to that
-                // the originally exposed interfaces (coming from regular nodes)
-                // are found first.
-                const errors = this.subgraph.load(state.graphState);
+                // The instance differs from the template, its own state is used instead
+                // eslint-disable-next-line no-unused-vars
+                const { interfaces, ...graphState } = state.graphState;
+                this.subgraph?.destroy();
+                this.subgraphState = graphState;
+                const errors = this.applySummary(
+                    computeSummary(this.template.editor, graphState), state.id, privatize,
+                );
                 if (errors.length) {
                     return errors;
                 }
@@ -311,6 +377,9 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
          * @param {boolean} privatize whether to check for privatized (removed) interfaces
          */
         updateExposedInterfaces(inputs = undefined, outputs = undefined, privatize = false) {
+            // Interfaces of an unbuilt subgraph come from its summary
+            if (this.lazySubgraph) return;
+
             // when subgraph is detached remove all exposed interfaces
             if (this.subgraph === undefined) {
                 const currentInterfaces = { ...this.inputs, ...this.outputs };
@@ -348,52 +417,181 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
         /**
          * Function called when the node is created using the nodePalette
          *
-         * @param {Object | undefined} graphLoadingState Information about loaded graphs.
-         * @param {string | undefined} nodeId New ID of the subgraph node.
+         * @param {string | undefined} nodeId ID of the graph node, if it is loaded.
          */
-        onPlaced(graphLoadingState, nodeId) {
-            this.initialize(graphLoadingState, nodeId);
+        onPlaced(nodeId) {
+            this.initialize(nodeId);
         }
 
         /**
-         * Creates a new graph node instance based on the template, loads its graph state
-         * and updates exposed interfaces based on the nodes in the subgraph.
+         * Sets up the graph node from its template, without building the subgraph.
          *
-         * @param {Object | undefined} graphLoadingState  Information about loaded graphs.
-         * @param {string | undefined} nodeId New ID of the subgraph node.
+         * @param {string | undefined} nodeId ID of the graph node, if it is loaded.
          */
-        initialize(graphLoadingState, nodeId) {
-            if (this.subgraph) {
-                this.subgraph.destroy();
-            }
-            const graph = new Graph(this.template.editor);
-            const { state, errors } = prepareSubgraphInstance(
-                this.template,
-                { graphLoadingState, newSubgraphNodeId: nodeId },
-            );
-
-            if (!errors.length) {
-                errors.push(...graph.load(state, graphLoadingState?.loadAll ?? false));
-            }
+        initialize(nodeId) {
+            this.subgraph?.destroy();
+            this.subgraphState = undefined;
+            // Interfaces of a previous subgraph may share its state, they are created anew
+            this.privatizeInterfaces([], { ...this.inputs, ...this.outputs });
+            const errors = this.applySummary(templateSummary(this.template), nodeId);
             // When soft load is enabled ignore it
             if (errors.length && !globalProperties.softLoad) {
                 throw new CombinedError(
-                    `Internal error occurred while initializing ${graph.type} graph.`,
+                    `Internal error occurred while initializing ${this.type} graph.`,
                     errors,
                 );
             } else if (errors.length) {
-                terminalStore.addParsed(`Internal error occurred while initializing ${graph.type} graph.`,
+                terminalStore.addParsed(`Internal error occurred while initializing ${this.type} graph.`,
                     `Reason: ${errors.join('. ')}`);
             }
 
-            graph.template = this.template;
-            this.subgraph = graph;
-            graph.graphNode = this;
-
-            this.updateExposedInterfaces([], []);
-
             this._title = this.template.name; // eslint-disable-line no-underscore-dangle
             this.events.update.emit(null);
+        }
+
+        /**
+         * Updates exposed interfaces and properties to the ones from the summary
+         * of an unbuilt subgraph. State of the existing ones, such as positions,
+         * connections and values, is kept.
+         *
+         * @param {object} summary Summary of the subgraph, see `computeSummary`
+         * @param {string} nodeId ID of the graph node, used to derive interface IDs
+         * @param {boolean} privatize whether to remove interfaces missing in the summary
+         * @returns {Array} Errors of the summary
+         */
+        applySummary(summary, nodeId = this.id, privatize = true) {
+            const current = new Map(Object.values({ ...this.inputs, ...this.outputs })
+                .map((intf) => [intf.id, intf]));
+            // Connections inside the subgraph counted by the previous summary
+            const previousCounts = new Map(
+                [...this.subgraphSummary?.inputs ?? [], ...this.subgraphSummary?.outputs ?? []]
+                    .map((entry) => [`${entry.direction}_${entry.name}`, entry.connectionCount]),
+            );
+            const interfaces = [...summary.inputs, ...summary.outputs].map((entry) => {
+                const key = `${entry.direction}_${entry.name}`;
+                const id = deriveId(nodeId, key);
+                const intf = current.get(id);
+                const updated = { ...entry, id, bus: entry.bus && { ...entry.bus } };
+                return intf === undefined ? updated : {
+                    ...updated,
+                    side: intf.side,
+                    sidePosition: intf.sidePosition,
+                    connectionCount: entry.connectionCount
+                        + intf.connectionCount - (previousCounts.get(key) ?? 0),
+                };
+            });
+            const exposedProperties = summary.properties.map((p) => {
+                const id = deriveId(nodeId, `property_${p.name}`);
+                return { ...p, id, value: current.get(id)?.value ?? p.value };
+            });
+            this.subgraphSummary = summary;
+            this.lazySubgraph = true;
+            if (privatize) {
+                this.privatizeInterfaces(
+                    [...interfaces, ...exposedProperties], { ...this.inputs, ...this.outputs },
+                );
+            }
+            this.updateGraphNodeInterfaces(interfaces, []);
+            this.updateProperties(exposedProperties);
+            return summary.errors;
+        }
+
+        /**
+         * Updates the summary of an unbuilt subgraph using the currently registered template,
+         * e.g. after node types changed.
+         */
+        refreshSummary() {
+            this.template = this.graph?.editor?.nodeTypes.get(this.type)?.type.template
+                ?? this.template;
+            const errors = this.applySummary(this.subgraphState === undefined
+                ? templateSummary(this.template)
+                : computeSummary(this.template.editor, this.subgraphState));
+            if (errors.length) {
+                terminalStore.addParsed(`Internal error occurred while updating ${this.type} graph.`,
+                    `Reason: ${errors.join('. ')}`);
+            }
+        }
+
+        /**
+         * Builds the subgraph if it is not built yet. Its own graph nodes stay unbuilt.
+         * Exposed interfaces of the subgraph take IDs of the graph node interfaces
+         * and take over the state shared with them.
+         *
+         * @returns {object | undefined} The subgraph
+         */
+        buildSubgraph() {
+            if (!this.lazySubgraph) return this.subgraph;
+            const interfaces = { ...this.inputs, ...this.outputs };
+            let state = this.subgraphState;
+            const errors = [];
+            if (state === undefined) {
+                const outerIds = new Map(Object.entries(interfaces)
+                    .map(([key, intf]) => [key, intf.id]));
+                const prepared = prepareSubgraphInstance(
+                    this.template, { ownerId: this.id, outerIds },
+                );
+                errors.push(...prepared.errors);
+                ({ state } = prepared);
+            }
+            const graph = new Graph(this.template.editor);
+            if (!errors.length) errors.push(...graph.load(state));
+            if (errors.length && !globalProperties.softLoad) {
+                graph.destroy();
+                throw new CombinedError(`Internal error occurred while building ${this.type} graph.`, errors);
+            } else if (errors.length) {
+                terminalStore.addParsed(`Internal error occurred while building ${this.type} graph.`,
+                    `Reason: ${errors.join('. ')}`);
+            }
+            graph.template = this.template;
+            graph.graphNode = this;
+            graph.isEdited = this.subgraphState !== undefined;
+            // Follows the parent graph when choosing graphs to save
+            graph.toSave = this.graph?.toSave ?? true;
+            graph.groups = (state.groups ?? []).map((group) => ({ ...group }));
+            this.subgraph = graph;
+            this.lazySubgraph = false;
+
+            const exposed = new Map(graph.nodes
+                .flatMap((n) => [...Object.values(n.inputs), ...Object.values(n.outputs)])
+                .filter((intf) => intf.externalName !== undefined)
+                .map((intf) => [intf.id, intf]));
+            // Connections inside the subgraph, already counted in the summary
+            const innerCounts = new Map(
+                [...this.subgraphSummary.inputs, ...this.subgraphSummary.outputs]
+                    .map((entry) => [`${entry.direction}_${entry.name}`, entry.connectionCount]),
+            );
+            Object.entries(interfaces).forEach(([key, outer]) => {
+                const inner = exposed.get(outer.id);
+                if (inner === undefined) return;
+                const isProperty = key.startsWith('property_');
+                if (isProperty) {
+                    inner.value = outer.value;
+                } else {
+                    inner.connectionCount += outer.connectionCount - (innerCounts.get(key) ?? 0);
+                }
+                // Interfaces of the graph node may already share state of its parent graph
+                if (ir.isRegistered(inner.id)) {
+                    Object.assign(ir.getRegisteredInterface(inner.id), {
+                        sharedInterface: inner, sharedInterfaceGraphId: graph.id,
+                    });
+                } else {
+                    ir.registerInterface(inner, graph.id);
+                }
+                // Graph IDs are ordered from the innermost one
+                ir.getRegisteredInterface(inner.id).graphIds.unshift(graph.id);
+                if (!isProperty) {
+                    // The graph node interface held the shared state itself until now
+                    /* eslint-disable no-param-reassign */
+                    delete outer.type;
+                    delete outer.maxConnectionsCount;
+                    delete outer.connectionCount;
+                    delete outer.bus?.type;
+                    delete outer.bus?.size;
+                    /* eslint-enable no-param-reassign */
+                    ir.createSharedInterface(outer);
+                }
+            });
+            return graph;
         }
 
         /**
@@ -442,8 +640,11 @@ export default function CreateCustomGraphNodeType(template, graphNode, editorMan
 
                 if (foundIntf === undefined) {
                     const ni = new CustomNodeInterface(nodeIntf.name, nodeIntf);
-                    ir.pushGraphIdToRegistry(ni.id, this.subgraph.id);
-                    ir.createSharedInterface(ni);
+                    // Interfaces of an unbuilt subgraph hold the shared state themselves
+                    if (this.subgraph !== undefined) {
+                        ir.pushGraphIdToRegistry(ni.id, this.subgraph.id);
+                        ir.createSharedInterface(ni);
+                    }
 
                     const container = nodeIntf.direction === 'output' ? 'output' : 'input';
                     this.addInterface(container, `${nodeIntf.direction}_${nodeIntf.name}`, ni);
