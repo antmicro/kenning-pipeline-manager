@@ -95,7 +95,10 @@ const sectionNames = computed(() => {
 
 const nodePalette = useNodePalette(paletteSearch);
 const nodeListPalette = createNodeListPalette(paletteSearch, sectionNames);
-const graphPalette = useGraphPalette(paletteSearch, { tree: true });
+const graphPalette = useGraphPalette(paletteSearch, {
+    tree: true,
+    active: computed(() => currentTab.value === Tabs.value.graphsTree),
+});
 
 const paletteEntries = computed(() => ({
     [Tabs.value.nodes]: nodePalette,

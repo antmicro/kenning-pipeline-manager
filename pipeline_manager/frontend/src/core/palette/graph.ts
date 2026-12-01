@@ -26,7 +26,9 @@ import usePalette from './base';
 import { deriveId, listUnbuiltGraphNodes } from '../../custom/CustomGraphNode';
 
 export default function useGraphPalette(
-    nameFilterRef: Ref<string>, opts: { tree: boolean } = { tree: false },
+    nameFilterRef: Ref<string>,
+    // Entries are gathered only while `active` is set, e.g. the palette tab is shown
+    opts: { tree: boolean, active?: Ref<boolean> } = { tree: false },
 ): Reactive<IEntry[]> {
     const { viewModel } = useViewModel();
     const editor = viewModel.value.editor as unknown as PipelineManagerEditor;
@@ -114,10 +116,10 @@ export default function useGraphPalette(
         return [{ ...baseEntry, children }];
     });
 
-    const entries = computed(() => gatherGraphs(
+    const entries = computed(() => (opts.active?.value === false ? [] : gatherGraphs(
         Array.from(viewModel.value.editor.graphs).filter((g:any) => g?.specGraph === undefined
         || !g.specGraph),
         Boolean((viewModel.value as CustomViewModel).settings.showIds),
-    ));
+    )));
     return usePalette(entries, nameFilterRef, undefined, false);
 }

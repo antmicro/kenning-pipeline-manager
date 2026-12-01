@@ -85,6 +85,7 @@ export default defineComponent({
                     v-model="saveMenuShow"
                 />
                 <GraphSaveMenu
+                    v-if="saveMenuShow"
                     :graphs="baklavaView.editor.graphs"
                     v-show="saveConfiguration.graph || saveConfiguration?.graphName !== undefined"
                 />
