@@ -176,7 +176,7 @@ export default defineComponent({
         );
 
         const labelPosition = computed(() => {
-            if ((props.connectionStyle === 'orthogonal' || props.connectionStyle === 'alternativeOrthogonal') && props.connection?.anchors?.length) {
+            if ((props.connectionStyle === 'orthogonal' || props.connectionStyle === 'alternativeOrthogonal') && props.connection?.anchors?.length && props?.unparsedPath !== undefined) {
                 const points = props.unparsedPath;
                 const pointsLength = points.length;
 
