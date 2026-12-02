@@ -18,6 +18,7 @@ Popup menu for choosing save options.
         <component
             :is="save.component"
             :intf="save"
+            :tabindex="0"
         />
     </div>
 </template>

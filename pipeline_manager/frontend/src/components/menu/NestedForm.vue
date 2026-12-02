@@ -19,6 +19,7 @@ Component for generating nested form.
                     :is="CustomForm"
                     :saveConfigurationTemplate="intf.template"
                     :saveConfiguration="intf.config"
+                    :tabindex="tabindex"
                 />
             </div>
         </div>
@@ -41,6 +42,10 @@ export default defineComponent({
         intf: {
             type: Object,
             required: true,
+        },
+        tabindex: {
+            type: Number,
+            default: 0,
         },
     },
     setup() {

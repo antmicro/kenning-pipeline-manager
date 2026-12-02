@@ -11,11 +11,12 @@ Component for generating forms based on generic template.
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
     <div class="create-menu">
-        <div v-for="[option, label] in options" :key="option.id" class="option">
+        <div v-for="[option, label] in options" :key="option.id" class="option" tabindex="-1">
             <component
                 :is="option.component"
                 :intf="option"
                 v-model="saveConfiguration[label]"
+                :tabindex="0"
             />
         </div>
     </div>
@@ -45,6 +46,10 @@ export default defineComponent({
         saveConfiguration: {
             required: true,
             type: Object,
+        },
+        tabindex: {
+            default: 0,
+            type: Number,
         },
     },
     setup(props) {
