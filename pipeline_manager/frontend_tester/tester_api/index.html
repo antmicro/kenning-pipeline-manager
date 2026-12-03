@@ -138,7 +138,7 @@
           response = { type: 0, content: defaultSpecification };
           break;
         case 'app_capabilities_get':
-          response = {};
+          response = [];
           break
         case 'frontend_on_connect':
           sendPM({ method: "graph_change", params: { dataflow: defaultDataflow } })
