@@ -1448,6 +1448,33 @@
             "returns": {
                 "$ref": "common_types#/$defs/null_or_empty"
             }
+        },
+        "dialog_button_click": {
+            "description": "Request for handling dialog button events.",
+            "params": {
+                "type": "object",
+                "properties": {
+                    "requestName": {
+                        "description": "Name of the button request.",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "requestName"
+                ]
+            },
+            "returns": {
+                "type": "object",
+                "properties": {
+                    "result": {
+                        "description": "Result message.",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "result"
+                ]
+            }
         }
     }
 }
