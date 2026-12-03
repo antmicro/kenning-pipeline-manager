@@ -9,6 +9,7 @@
 import { Node } from '@baklavajs/core';
 import { BaklavaEvent } from '@baklavajs/events';
 
+import { toRaw } from 'vue';
 import { useViewModel } from '@baklavajs/renderer-vue';
 import { v4 as uuidv4 } from 'uuid';
 import { updateInterfacePosition } from '../custom/CustomNode.js';
@@ -807,6 +808,7 @@ export class CustomNode extends Node {
 
     save() {
         const savedState = super.save();
+        savedState.additionalData = this.additionalData;
         const newProperties = [];
         const newInterfaces = [];
         const enabledInterfaceGroups = [];
@@ -933,6 +935,7 @@ export class CustomNode extends Node {
     }
 
     load(state) {
+        this.additionalData = structuredClone(toRaw(state.additionalData));
         let parsedState;
 
         // `parsed` determines whether the state was already parsed before loading
@@ -1552,9 +1555,10 @@ export function updateSubgraphProperties(nodes) {
  * @param connections Connections inside the subgraph
  * @param name Default name that will be displayed in editor
  * @param editor PipelineManagerEditor instance
+ * @param additionalData Application data of the graph
  * @returns Graph template that will be used to define the subgraph node
  */
-export function GraphFactory(nodes, connections, name, editor) {
+export function GraphFactory(nodes, connections, name, editor, additionalData) {
     const parsedState = nodes.map((node) => parseNodeState(node));
     // parseNodeState returns an array of errors on failure, not a single error
     const errorMessages = parsedState.filter((n) => Array.isArray(n)).flat();
@@ -1564,6 +1568,7 @@ export function GraphFactory(nodes, connections, name, editor) {
 
     const state = {
         name,
+        additionalData,
         nodes: parsedState,
         connections,
         inputs: [],

@@ -390,6 +390,7 @@ class Node(JsonConvertible):
     _subgraph: Any = None  # Optional[DataflowGraph]
     enabled_interface_groups: List[Interface] = field(default_factory=list)
     views: List[View] = field(default_factory=list)
+    additional_data: Any = None
 
     def set_property(self, property_name: str, property_value: Any) -> None:
         """
@@ -1084,6 +1085,10 @@ class Node(JsonConvertible):
                 continue
 
             if field_value is None:
+                continue
+
+            if field_name == "additional_data":
+                output["additionalData"] = copy.deepcopy(field_value)
                 continue
 
             # Custom object

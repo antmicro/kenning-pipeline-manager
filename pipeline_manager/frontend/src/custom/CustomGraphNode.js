@@ -191,6 +191,7 @@ export function prepareSubgraphInstance(
         state: {
             id: uuidv4(),
             name: template.name,
+            additionalData: template.additionalData,
             nodes: template.nodes.map(addNewInterfaceIds).map(addNewNodeId),
             connections,
             graphLoadingState,

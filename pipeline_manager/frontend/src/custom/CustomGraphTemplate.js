@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { toRaw } from 'vue';
 import { GraphTemplate as BaklavaGraphTemplate } from '@baklavajs/core';
 
 export default class GraphTemplate extends BaklavaGraphTemplate {
@@ -12,5 +13,10 @@ export default class GraphTemplate extends BaklavaGraphTemplate {
     constructor(state, editor) {
         super(state, editor);
         if (state.name) this.name = state.name;
+        this.additionalData = structuredClone(toRaw(state.additionalData));
+    }
+
+    save() {
+        return { ...super.save(), additionalData: this.additionalData };
     }
 }

@@ -887,6 +887,7 @@ export default class EditorManager {
                 subgraph.connections,
                 subgraph.name,
                 this.baklavaView.editor,
+                subgraph.additionalData,
             );
 
             this.baklavaView.editor.addGraphTemplate(
@@ -1797,6 +1798,7 @@ export default class EditorManager {
                     graph.connections,
                     graphName,
                     this.baklavaView.editor,
+                    graph.additionalData,
                 );
 
                 // If `myGraph` is any array then it is an array of errors

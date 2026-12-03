@@ -52,6 +52,9 @@
                         "description": "Unique identifier of a node",
                         "type": "string"
                     },
+                    "additionalData": {
+                        "description": "Opaque application data belonging to this node, retained when cloning graph templates"
+                    },
                     "instanceName": {
                         "description": "Optional field defining a node name rendered to the user",
                         "type": "string"

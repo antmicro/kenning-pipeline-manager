@@ -74,6 +74,8 @@ Each node has:
   * `name` - name of the alternative view
   * `position` - position of the node in alternative view
   * `style` - style of the node in alternative view
+* `additionalData` - any JSON-like data that provides additional information regarding the node.
+  It is kept when a graph template is instantiated.
 
 ##### Property
 
