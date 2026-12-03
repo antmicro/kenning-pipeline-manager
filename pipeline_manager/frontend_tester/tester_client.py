@@ -284,7 +284,7 @@ class RPCMethods:
 
     def dialog_boxes_get(self) -> object:
         """
-        RPC method that responses to dialog boxes request.
+        RPC method that responds to dialog boxes request.
 
         Returns
         -------
@@ -342,7 +342,7 @@ class RPCMethods:
 
     def app_capabilities_get(self) -> List:
         """
-        RPC method that responses to App Capabalities request.
+        RPC method that responds to app capabilities request.
 
         Returns
         -------
@@ -408,7 +408,7 @@ class RPCMethods:
         base64: bool,
     ) -> Dict:
         """
-        RPC method that responses to Import request.
+        RPC method that responds to import request.
 
         Parameters
         ----------
@@ -437,7 +437,7 @@ class RPCMethods:
 
     def specification_get(self) -> Dict:
         """
-        RPC method that responses to Specification request.
+        RPC method that responds to specification request.
 
         Returns
         -------
@@ -452,7 +452,7 @@ class RPCMethods:
 
     def dataflow_run(self, dataflow: Dict) -> Dict:
         """
-        RPC method that responses to Run request.
+        RPC method that responds to run request.
 
         Parameters
         ----------
@@ -472,7 +472,7 @@ class RPCMethods:
 
     def dataflow_stop(self, method: str) -> Dict:
         """
-        RPC method that responses to Run request.
+        RPC method that responds to stop request.
 
         Parameters
         ----------
@@ -514,7 +514,7 @@ class RPCMethods:
 
     def dataflow_validate(self, dataflow: Dict) -> Dict:
         """
-        RPC method that responses to Validate request.
+        RPC method that responds to validate request.
 
         Parameters
         ----------
@@ -590,7 +590,7 @@ class RPCMethods:
 
     def custom_api_test(self, dataflow: Dict) -> Dict:
         """
-        RPC method that responses to custom button Run API.
+        RPC method that responds to custom button run API.
 
         Parameters
         ----------
@@ -734,7 +734,7 @@ class RPCMethods:
         method_name: str,
     ) -> Dict:
         """
-        Method that responses to Run and Validation requests.
+        Method that responds to run and validation requests.
 
         Parameters
         ----------
@@ -865,7 +865,7 @@ class RPCMethods:
         dataflow: Dict,
     ) -> Dict:
         """
-        RPC method that responses to Export requests.
+        RPC method that responds to export requests.
 
         Parameters
         ----------
@@ -908,7 +908,7 @@ class RPCMethods:
 
     async def frontend_on_connect(self) -> Dict:
         """
-        RPC method that responses to frontend_on_connect request.
+        RPC method that responds to frontend_on_connect request.
 
         Initialize default dataflow.
 
