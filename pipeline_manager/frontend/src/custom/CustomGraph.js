@@ -671,6 +671,7 @@ export default function createPipelineManagerGraph(graph) {
         // Load state
         this.id = state.id ?? uuidv4();
         this.name = state.name ?? undefined;
+        this.additionalData = structuredClone(toRaw(state.additionalData));
 
         const specOrGenerated = (mapping, id) => {
             if (!mapping) return id;
@@ -876,6 +877,7 @@ export default function createPipelineManagerGraph(graph) {
         const state = {
             id: this.id,
             name: this.name !== '' ? this.name : undefined,
+            additionalData: this.additionalData,
             nodes: this.nodes.map((n) => n.save()),
             groups: this.groups,
             connections: this.connections.map((c) => {
