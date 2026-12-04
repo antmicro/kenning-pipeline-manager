@@ -63,6 +63,32 @@ SEND_REQUEST = "SendRequestToFrontend"
 STRESS_TEST_REQUEST = "TerminalStressTest"
 
 
+def get_nodes(node_type: str, dataflow: Dict) -> list:
+    """
+    Function that get nodes from dataflow with selected node type.
+
+    Parameters
+    ----------
+    node_type : str
+        Name of node type.
+    dataflow : Dict
+        Dataflow that was sent by Pipeline Manager.
+
+    Returns
+    -------
+    list
+        List with found nodes of node_type.
+    """
+    nodes = [
+        node
+        for graph in dataflow["graphs"]
+        for node in graph["nodes"]
+        if node["name"] == node_type
+    ]
+
+    return nodes
+
+
 def get_node_properties(node_type: str, dataflow: Dict) -> Dict:
     """
     Function that reads properties of a `name` node in `dataflow`.
@@ -81,13 +107,12 @@ def get_node_properties(node_type: str, dataflow: Dict) -> Dict:
     Dict
         Dictionary that has all properties of a `name` node.
     """
-    nodes = [node for graph in dataflow["graphs"] for node in graph["nodes"]]
-    description_node = None
+    nodes = get_nodes(node_type, dataflow)
 
-    for node in nodes:
-        if node["name"] == node_type:
-            description_node = node
-            break
+    if len(nodes) == 0:
+        return None
+
+    description_node = nodes[-1]
 
     properties = {}
     for prop in description_node["properties"]:
@@ -876,17 +901,16 @@ class RPCMethods:
         -------
         Dict
             Method's response
-
-        Raises
-        ------
-        Exception
-            Raised when no data for exporting is provided
         """
         node_type = "ExportBehaviour"
-        try:
-            properties = get_node_properties(node_type, dataflow)
-        except Exception:
-            raise Exception("No description for dataflow_export provided")
+        properties = get_node_properties(node_type, dataflow)
+
+        if properties is None:
+            return {
+                "type": _text_to_message_type("ERROR").value,
+                "content": f"Please add node {node_type} to editor.",
+            }
+
         if properties["Disconnect"]:
             self.client.disconnect()
             return {}
