@@ -33,6 +33,7 @@ export default class CustomMenusManager {
             ['select', ''],
             ['dynamic', []],
             ['nested', {}],
+            ['button', ''],
         ],
     );
 
