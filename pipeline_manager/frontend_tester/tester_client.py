@@ -379,6 +379,7 @@ class RPCMethods:
                 "name": "Run",
                 "iconName": "Run",
                 "procedureName": "dataflow_run",
+                "requireResponse": True,
                 "allowToRunInParallelWith": [
                     "dataflow_validate",
                     "custom_create_writable_terminal",
@@ -388,6 +389,7 @@ class RPCMethods:
                 "name": "Run API test",
                 "iconName": "Run",
                 "procedureName": "custom_api_test",
+                "requireResponse": True,
                 "allowToRunInParallelWith": [
                     "dataflow_validate",
                     "custom_create_writable_terminal",
@@ -398,6 +400,7 @@ class RPCMethods:
                 "stopName": "Stop terminal stress test",
                 "iconName": "Run",
                 "procedureName": "custom_terminal_stress_test",
+                "requireResponse": True,
                 "allowToRunInParallelWith": [
                     "dataflow_validate",
                     "custom_create_writable_terminal",
@@ -407,6 +410,7 @@ class RPCMethods:
                 "name": "Validate",
                 "iconName": "Validate",
                 "procedureName": "dataflow_validate",
+                "requireResponse": True,
                 "openUrl": "https://json-schema.org/",
             },
             {
@@ -518,13 +522,9 @@ class RPCMethods:
                 "content": "Only dataflow_run can be stopped",
             }
         if self.last_dataflow is not None:
-            properties = None
-            try:
-                properties = get_node_properties(
-                    "StopBehaviour", self.last_dataflow
-                )
-            except Exception:
-                pass
+            properties = get_node_properties(
+                "StopBehaviour", self.last_dataflow
+            )
             type = MessageType.OK.value
             content = "Everything went fine!"
             if properties is not None:
@@ -774,11 +774,6 @@ class RPCMethods:
         -------
         Dict
             Method's response
-
-        Raises
-        ------
-        Exception
-           Raised when any of the fields in Validation node are incorrect
         """
         self.last_dataflow = data
         if not isinstance(title, List):
@@ -786,14 +781,17 @@ class RPCMethods:
         properties = None
         found = None
         for t in title:
-            try:
-                properties = get_node_properties(t, data)
-                found = t
-            except Exception:
+            properties = get_node_properties(t, data)
+            if properties is None:
                 continue
+            found = t
             break
         if not properties:
-            raise Exception(f"No description for {title} provided")
+            logging.warning(f"Please add node {title} to editor.")
+            return {
+                "type": MessageType.ERROR.value,
+                "content": f"Please add node {title} to editor.",
+            }
         if "Disconnect" in properties and properties["Disconnect"]:
             await self.client.disconnect()
             return {}
