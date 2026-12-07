@@ -60,25 +60,26 @@ from moving or deleting the nodes.
                 @keydown="(ev) => ev.stopPropagation()"
                 @keydown.enter="doneRenaming"
             />
-            <template v-if="nodeStyle.name !== undefined &&
-            nodeStyle.name !== null">
-                <component
-                    v-if="nodeStyle.icon !== undefined"
-                    class="__title-icon"
-                    :is="nodeStyle.icon"
-                    :imgURI="nodeStyle.name"
+            <div :style="subgraphStyle">
+                <template v-if="nodeStyle.name !== undefined &&
+                nodeStyle.name !== null">
+                    <component
+                        v-if="nodeStyle.icon !== undefined"
+                        class="__title-icon"
+                        :is="nodeStyle.icon"
+                        :imgURI="nodeStyle.name"
+                    />
+                    <img
+                        v-else
+                        class="__title-icon"
+                        :src="nodeStyle.name"
+                    />
+                </template>
+                <icons.Subgraph
+                    class="__subgraph-icon"
+                    v-if="isGraphNode || nodeHasRelatedGraphs"
                 />
-                <img
-                    v-else
-                    class="__title-icon"
-                    :src="nodeStyle.name"
-                />
-            </template>
-            <icons.Subgraph
-                class="__subgraph-icon"
-                :style="subgraphStyle"
-                v-if="isGraphNode || nodeHasRelatedGraphs"
-            />
+            </div>
             <!-- disable transition to avoid rendering additional redraw for viewport adjustment -->
 
         </div>
@@ -878,7 +879,9 @@ const subgraphStyle = computed(() => {
         };
     }
 
-    return {};
+    return {
+        marginLeft: 'auto',
+    };
 });
 
 const hideSubTitle = computed(() => viewModel.value.editor
