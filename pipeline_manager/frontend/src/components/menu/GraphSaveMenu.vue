@@ -14,7 +14,8 @@ Popup menu for choosing which graphs to save.
         <div class="graph_list">
             <VirtualPaletteList
                 :entries="currentEntries"
-                :clickable-arrow="true"
+                :clickable-arrow="false"
+                :disable-unrolling="true"
             />
         </div>
     </div>
@@ -58,9 +59,9 @@ export default defineComponent({
                 id: node.subgraphState?.id ?? deriveId(node.id, 'graph'),
                 data: {
                     title: node.template.name,
-                    onClick: () => {
+                    onCheckboxState: (value) => {
                         const graph = build();
-                        if (graph !== undefined) setToSaveInGraph(!graph.toSave, graph);
+                        if (graph !== undefined) setToSaveInGraph(value, graph);
                     },
                 },
                 computed: computed(() => ({
@@ -96,10 +97,11 @@ export default defineComponent({
                 id: graph.id,
                 data: {
                     title,
-                    onClick: () => {
-                        setToSaveInGraph(!graph.toSave, graph);
+                    onCheckboxState: (value) => {
+                        setToSaveInGraph(value, graph);
                     },
                 },
+                showChildren: !graph.toSave,
                 computed: computedValue,
             };
 
