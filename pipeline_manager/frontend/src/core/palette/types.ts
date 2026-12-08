@@ -38,6 +38,7 @@ export interface IEntryData {
     // Events
     onDrag?: DragCallback,
     onClick?: () => void,
+    onCheckboxState?: (value: boolean) => void,
     onContextMenu?: (...args: any) => void,
 }
 

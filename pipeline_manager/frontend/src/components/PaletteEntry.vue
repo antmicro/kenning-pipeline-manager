@@ -23,7 +23,7 @@ A single entry representing available node type in the sidebar.
             v-if="entry.show"
             class="__entry"
             :class="{ '--toggled': toggled }"
-            @click="toggleChildren"
+            @click="() => !checkbox && toggleChildren()"
             :style="{
                 top: toggled ? `${depth * 4}em` : undefined,
                 'z-index': 20 - depth,
@@ -35,7 +35,7 @@ A single entry representing available node type in the sidebar.
                 :class="{
                     draggable: Boolean(entry.data.onDrag),
                     clickable: Boolean(entry.data.onClick),
-                    '--active': Boolean(entry.computed?.active),
+                    '--active': Boolean(entry.computed?.active) && !checkbox,
                 }"
                 :style="{
                     paddingLeft: !(expandable || depth > 0) ? '1em' : undefined
@@ -77,7 +77,13 @@ A single entry representing available node type in the sidebar.
                     :class="entry.data.icon.classes"
                     :is="entry.data.icon.component"
                 />
+                <component
+                    v-if="checkbox"
+                    :is="checkboxInterface.component"
+                    :intf="checkboxInterface"
+                />
                 <div
+                    v-else
                     v-html="titleHTML"
                     :class="{
                         '__title-label': true,
@@ -122,6 +128,7 @@ import {
     isInternal,
 } from '../core/palette/types';
 import Arrow from '../icons/Arrow.vue';
+import CheckboxInterface from '../interfaces/CheckboxInterface.js';
 
 // eslint-disable-next-line no-undef
 type EntryData = T
@@ -137,6 +144,8 @@ const props =
         depth: 0,
         clickable_arrow: false,
     });
+
+const checkbox = computed(() => props.entry.data?.onCheckboxState !== undefined);
 
 // Children
 const expandable = computed(() => isInternal(props.entry) && props.entry.children.length);
@@ -210,6 +219,21 @@ const onContentClick = (e: Event) => {
         e.stopPropagation();
     }
 };
+
+const checkboxInterface = computed(() => {
+    const option = new CheckboxInterface(
+        titleHTML.value,
+        props.entry.computed?.active,
+    );
+
+    option.events.setValue.subscribe(this, (v) => {
+        if (props.entry.data?.onCheckboxState !== undefined) {
+            props.entry.data.onCheckboxState(v);
+        }
+    });
+
+    return option;
+});
 
 // Context menu
 const contextMenuEntry = inject<Ref<Reactive<Entry>> | null>('contextMenuEntry', null);
