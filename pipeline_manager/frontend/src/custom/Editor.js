@@ -47,6 +47,9 @@ export default class PipelineManagerEditor extends Editor {
 
     _readonly_before_entering = undefined;
 
+    // Depth of the subgraph stack at which a read-only graph was entered.
+    _readonly_depth = undefined;
+
     _readonly = false;
 
     get readonly() {
@@ -1188,9 +1191,10 @@ export default class PipelineManagerEditor extends Editor {
         if (subgraphNode && subgraphNode.subgraph) {
             this.subgraphStack.push(subgraphNode.graph);
             this.switchGraph(subgraphNode);
-            if (subgraphNode.extending?.length) {
+            if (subgraphNode.extending?.length || subgraphNode.subgraph.readonly) {
                 if (this._readonly_before_entering === undefined) {
                     this._readonly_before_entering = this.readonly;
+                    this._readonly_depth = this.subgraphStack.length;
                 }
                 this.readonly = true;
             }
@@ -1284,9 +1288,14 @@ export default class PipelineManagerEditor extends Editor {
 
         this._switchGraph(newGraph);
         this.graphName = this._graph.name;
-        if (this._readonly_before_entering !== undefined) {
+        // Graphs nested in a read-only graph stay read-only until it is left.
+        if (
+            this._readonly_before_entering !== undefined
+            && this.subgraphStack.length < this._readonly_depth
+        ) {
             this.readonly = this._readonly_before_entering;
             this._readonly_before_entering = undefined;
+            this._readonly_depth = undefined;
         }
 
         suppressHistoryLogging(false);

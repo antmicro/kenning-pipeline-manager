@@ -4,7 +4,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {
     getContextMenu, getNode, getPathToJsonFile, getUrl, loadDataflow, openFileChooser,
+    saveFileAs,
 } from './config.js';
+import { callFrontendRPC } from './utils/endpoints';
 
 async function enableReadOnly(spec) {
     const filePath = getPathToJsonFile(spec);
@@ -83,4 +85,60 @@ test('read only connection context menu', async ({ page }) => {
 
     const menu = getContextMenu(page);
     expect(menu).not.toBeVisible();
+});
+
+test('readonly subgraph locks its structure and the graphs nested in it', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+    await page.waitForSelector('.logo');
+    const specification = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-specification.json'), 'utf-8'),
+    );
+    const dataflow = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-dataflow.json'), 'utf-8'),
+    );
+    // The dataflow instantiates this template, so the instance inherits the flag.
+    specification.graphs.find((graph) => graph.name === 'Test subgraph #2').readonly = true;
+    const loaded = await callFrontendRPC(page, 'specification_graph_change', {
+        specification, dataflow,
+    });
+    expect(loaded.error).toBeUndefined();
+
+    const menu = getContextMenu(page);
+    const palette = page.locator('.baklava-node-palette');
+    const nodes = (name: string) => page.locator('.baklava-node').filter({ hasText: name });
+    const enter = async (name: string) => {
+        await nodes(name).first().locator('.__title').click({ button: 'right' });
+        await menu.getByText('Go to graph', { exact: true }).click();
+    };
+
+    // The palette is hidden while the editor is read-only. Node counts tell the graphs apart.
+    await expect(palette).toBeVisible();
+    await enter('Test subgraph #2');
+    await expect(nodes('Test subgraph #1')).toHaveCount(3);
+    await expect(palette).toBeHidden();
+    await enter('Test subgraph #1');
+    await expect(nodes('Test subgraph #1')).toHaveCount(0);
+    await expect(palette).toBeHidden();
+    await callFrontendRPC(page, 'return_from_subgraph');
+    await expect(nodes('Test subgraph #1')).toHaveCount(3);
+    await expect(palette).toBeHidden();
+    await callFrontendRPC(page, 'return_from_subgraph');
+    await expect(nodes('Test subgraph #2')).toHaveCount(1);
+    await expect(palette).toBeVisible();
+
+    // A subgraph stored in the dataflow keeps the flag across loading and saving.
+    const stored = structuredClone(
+        specification.graphs.find((graph) => graph.name === 'Test subgraph #1'),
+    );
+    stored.id = 'stored-readonly-graph';
+    stored.readonly = true;
+    dataflow.graphs.push(stored);
+    dataflow.graphs[0].nodes.find((node) => node.name === 'Test subgraph #1').subgraph = stored.id;
+    expect((await callFrontendRPC(page, 'graph_change', { dataflow })).error).toBeUndefined();
+    await enter('Test subgraph #1');
+    await expect(nodes('Test subgraph #1')).toHaveCount(0);
+    await expect(palette).toBeHidden();
+    const file = await saveFileAs(page, testInfo, 'dataflow', 'readonly');
+    const saved = JSON.parse(await fs.readFile(file, 'utf-8'));
+    expect(saved.graphs.find((graph) => graph.id === stored.id)?.readonly).toBe(true);
 });

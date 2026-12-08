@@ -371,6 +371,10 @@
                 "type": "string"
             }
         },
+        "readonly": {
+            "description": "Locks the structure of this subgraph and of the graphs nested in it while it is displayed",
+            "type": "boolean"
+        },
         "additionalData": {
             "description": "Any JSON data that provides additional information regarding the graph",
             "type": [

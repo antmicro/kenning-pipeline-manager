@@ -150,6 +150,7 @@ export function prepareSubgraphInstance(
             id: derive('graph'),
             name: template.name,
             additionalData: template.additionalData,
+            readonly: template.readonly,
             nodes,
             connections,
             specIds,

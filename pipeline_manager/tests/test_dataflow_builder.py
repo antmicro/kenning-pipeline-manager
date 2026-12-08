@@ -68,6 +68,18 @@ def test_creating_empty_graph(builder):
     }
 
 
+def test_graph_keeps_readonly(builder):
+    """Test if a loaded graph keeps its readonly flag."""
+    dataflow = {
+        "id": "readonly-graph",
+        "readonly": True,
+        "nodes": [],
+        "connections": [],
+    }
+    graph = DataflowGraph(builder._spec_builder, builder, dict(dataflow))
+    assert graph.to_json(as_str=False) == dataflow
+
+
 def test_adding_node_present_in_specification(builder):
     """Test if an node is added correctly to a dataflow graph."""
     graph = builder.create_graph()

@@ -10,13 +10,19 @@ import { GraphTemplate as BaklavaGraphTemplate } from '@baklavajs/core';
 export default class GraphTemplate extends BaklavaGraphTemplate {
     _name = '';
 
+    readonly = false;
+
     constructor(state, editor) {
         super(state, editor);
         if (state.name) this.name = state.name;
         this.additionalData = structuredClone(toRaw(state.additionalData));
+        if (state.readonly) this.readonly = state.readonly;
     }
 
     save() {
-        return { ...super.save(), additionalData: this.additionalData };
+        const state = super.save();
+        state.additionalData = this.additionalData;
+        if (this.readonly) state.readonly = this.readonly;
+        return state;
     }
 }

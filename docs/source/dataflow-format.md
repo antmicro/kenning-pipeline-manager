@@ -32,6 +32,7 @@ Each graph can be described with the following properties:
 * `id` - unique value that identifies the graph.
 * `name` - human-readable name of the graph.
 * `additionalData` - any JSON-like data that provides additional information regarding the graph.
+* `readonly` - boolean that locks the structure of a subgraph, and of the graphs nested in it, while it is displayed.
 * `nodes` - array that specifies all nodes in the dataflow.
   Every element is of type [Node](#node).
 * `connections` - array that specifies all connections in the dataflow.
