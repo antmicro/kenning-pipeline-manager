@@ -325,6 +325,8 @@ export default defineComponent({
 .description-rect {
     rx: v-bind('labelBorderRadius + "px"');
     fill: #333;
+    stroke: #5A5A5A;
+    stroke-width: 2px;
 }
 
 .description-textarea {
@@ -338,6 +340,8 @@ export default defineComponent({
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* older Internet Explorer */
     border-radius: v-bind('labelBorderRadius + "px"');
+    border: 2px solid #5A5A5A;
+    outline: none;
     font-size: v-bind('labelFontSize + "px"');
 }
 
