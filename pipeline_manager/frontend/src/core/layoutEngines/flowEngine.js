@@ -472,20 +472,20 @@ function computeEigenvectorCenter(graph) {
         index.set(id, i);
     });
     const size = ids.length;
-    const adjMatrix = Array.from({ length: size }, () => new Array(size).fill(0));
+    const adjList = Array.from({ length: size }, () => []);
     graph.connections.forEach((con) => {
         const from = index.get(con.from);
         const to = index.get(con.to);
         if (from === undefined || to === undefined || from === to) return;
-        adjMatrix[from][to] += 1;
-        adjMatrix[to][from] += 1;
+        adjList[from].push(to);
+        adjList[to].push(from);
     });
     let scores = new Array(size).fill(1);
     for (let iter = 0; iter < 100; iter += 1) {
         const next = new Array(size).fill(0);
         for (let i = 0; i < size; i += 1) {
-            for (let j = 0; j < size; j += 1) {
-                next[i] += adjMatrix[i][j] * scores[j];
+            for (const edge of adjList[i]) {
+                next[i] += scores[edge];
             }
         }
         const norm = Math.sqrt(next.reduce((sum, v) => sum + v * v, 0));
