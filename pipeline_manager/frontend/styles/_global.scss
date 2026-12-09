@@ -8,6 +8,12 @@
     font-family: $montserrat;
 }
 
+*:focus-visible
+{
+   outline: solid 2px $green;
+   border-radius: 3px;
+}
+
 html,
 body,
 #app,
