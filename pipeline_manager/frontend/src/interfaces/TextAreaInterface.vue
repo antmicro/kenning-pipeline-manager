@@ -130,7 +130,7 @@ export default defineComponent({
         };
 
         const enterEditMode = async () => {
-            if (props.intf.readonly || viewModel.value.editor.readonly) return;
+            if (props.intf.readonly) return;
 
             editMode.value = true;
             await nextTick();

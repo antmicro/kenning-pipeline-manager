@@ -163,3 +163,30 @@ test('readonly entry graph of a dataflow is locked and saved', async ({ page }, 
     const saved = JSON.parse(await fs.readFile(file, 'utf-8'));
     expect(saved.graphs.find((graph) => graph.id === dataflow.graphs[0].id)?.readonly).toBe(true);
 });
+
+test('properties of a readonly subgraph node stay editable in graph details', async ({ page }) => {
+    await page.goto(getUrl());
+    await page.waitForSelector('.logo');
+    const specification = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-specification.json'), 'utf-8'),
+    );
+    const dataflow = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-dataflow.json'), 'utf-8'),
+    );
+    specification.graphs.find((graph) => graph.name === 'Test subgraph #1').readonly = true;
+    const loaded = await callFrontendRPC(page, 'specification_graph_change', {
+        specification, dataflow,
+    });
+    expect(loaded.error).toBeUndefined();
+
+    const node = page.locator('.baklava-node').filter({ hasText: 'Test subgraph #1' });
+    await node.first().locator('.__title').click({ button: 'right' });
+    await getContextMenu(page).getByText('Go to graph', { exact: true }).click();
+    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+
+    await page.getByText('Show graph details').locator('..').locator('..').click();
+    const select = page.locator('.details-panel .baklava-select');
+    await select.click();
+    await select.locator('.item').getByText('Option 3', { exact: true }).click();
+    await expect(select.locator('.__selected')).toHaveText('Option 3');
+});
