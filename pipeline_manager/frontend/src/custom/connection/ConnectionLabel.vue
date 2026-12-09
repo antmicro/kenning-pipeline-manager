@@ -343,6 +343,9 @@ export default defineComponent({
     border: 2px solid #5A5A5A;
     outline: none;
     font-size: v-bind('labelFontSize + "px"');
+    padding-left: 0.4em;
+    padding-top: 0.4em;
+    line-height: v-bind('lineHeight + "px"');
 }
 
 .description-textarea::-webkit-scrollbar {
