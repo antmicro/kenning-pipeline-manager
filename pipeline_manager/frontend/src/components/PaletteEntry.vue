@@ -60,8 +60,7 @@ A single entry representing available node type in the sidebar.
                         v-if="expandable"
                         class="arrow"
                         scale="small"
-                        :rotate="(entry?.computed?.showChildren
-                            ?? entry.showChildren) ? 'left' : 'right'"
+                        :rotate="entry.showChildren ? 'left' : 'right'"
                     />
                 </div>
                 <img
@@ -114,6 +113,7 @@ import {
     ref,
     Ref,
     useTemplateRef,
+    watch,
 } from 'vue';
 import { useViewModel } from '@baklavajs/renderer-vue';
 import DOMPurify from 'dompurify';
@@ -150,7 +150,7 @@ const checkbox = computed(() => props.entry.data?.onCheckboxState !== undefined)
 // Children
 const expandable = computed(() => isInternal(props.entry) && props.entry.children.length);
 const toggled = computed(() => isInternal(props.entry) &&
-    (props.entry?.computed?.showChildren ?? props.entry.showChildren));
+    (props.entry.showChildren));
 const toggleChildren = () => {
     if (props.clickable_arrow) {
         props.entry.data.onClick?.();
@@ -160,6 +160,11 @@ const toggleChildren = () => {
     // eslint-disable-next-line vue/no-mutating-props
     props.entry.showChildren = !props.entry.showChildren;
 };
+
+watch(() => props.entry.computed?.showChildren, (value) => {
+    // eslint-disable-next-line vue/no-mutating-props
+    props.entry.showChildren = value;
+});
 
 // Offset
 const entryRef = useTemplateRef('entryRef');
