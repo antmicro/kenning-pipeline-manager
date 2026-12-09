@@ -142,3 +142,24 @@ test('readonly subgraph locks its structure and the graphs nested in it', async 
     const saved = JSON.parse(await fs.readFile(file, 'utf-8'));
     expect(saved.graphs.find((graph) => graph.id === stored.id)?.readonly).toBe(true);
 });
+
+test('readonly entry graph of a dataflow is locked and saved', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+    await page.waitForSelector('.logo');
+    const specification = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-specification.json'), 'utf-8'),
+    );
+    const dataflow = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-dataflow.json'), 'utf-8'),
+    );
+    dataflow.graphs[0].readonly = true;
+    const loaded = await callFrontendRPC(page, 'specification_graph_change', {
+        specification, dataflow,
+    });
+    expect(loaded.error).toBeUndefined();
+
+    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+    const file = await saveFileAs(page, testInfo, 'dataflow', 'readonly-entry');
+    const saved = JSON.parse(await fs.readFile(file, 'utf-8'));
+    expect(saved.graphs.find((graph) => graph.id === dataflow.graphs[0].id)?.readonly).toBe(true);
+});

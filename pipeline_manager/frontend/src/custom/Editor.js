@@ -47,17 +47,22 @@ export default class PipelineManagerEditor extends Editor {
 
     _readonly_before_entering = undefined;
 
-    // Depth of the subgraph stack at which a read-only graph was entered.
-    _readonly_depth = undefined;
-
     _readonly = false;
 
     get readonly() {
-        return this._readonly || this.preview;
+        return this.isGraphLocked();
     }
 
     set readonly(val) {
         this._readonly = val;
+    }
+
+    // A read-only graph also locks the graphs nested in it, however they are opened.
+    isGraphLocked(graph = this._graph) {
+        for (let g = graph; g; g = g.graphNode?.graph) {
+            if (g.readonly) return true;
+        }
+        return this._readonly || this.preview;
     }
 
     userMenus = new CustomMenusManager();
@@ -1191,10 +1196,9 @@ export default class PipelineManagerEditor extends Editor {
         if (subgraphNode && subgraphNode.subgraph) {
             this.subgraphStack.push(subgraphNode.graph);
             this.switchGraph(subgraphNode);
-            if (subgraphNode.extending?.length || subgraphNode.subgraph.readonly) {
+            if (subgraphNode.extending?.length) {
                 if (this._readonly_before_entering === undefined) {
                     this._readonly_before_entering = this.readonly;
-                    this._readonly_depth = this.subgraphStack.length;
                 }
                 this.readonly = true;
             }
@@ -1288,14 +1292,9 @@ export default class PipelineManagerEditor extends Editor {
 
         this._switchGraph(newGraph);
         this.graphName = this._graph.name;
-        // Graphs nested in a read-only graph stay read-only until it is left.
-        if (
-            this._readonly_before_entering !== undefined
-            && this.subgraphStack.length < this._readonly_depth
-        ) {
+        if (this._readonly_before_entering !== undefined) {
             this.readonly = this._readonly_before_entering;
             this._readonly_before_entering = undefined;
-            this._readonly_depth = undefined;
         }
 
         suppressHistoryLogging(false);
