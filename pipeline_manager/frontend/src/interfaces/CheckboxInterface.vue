@@ -5,7 +5,8 @@
         :class="{ '--checked': intf.value }"
         :style="{ cursor: intf.readonly ? 'default' : null }"
         :title="intf.description ?? intf.name"
-        @click="intf.value = intf.readonly ? intf.value : !intf.value"
+        @click="changeValue"
+        @keydown.enter="changeValue"
         :tabindex="intf.tabIndex"
     >
         <div class="__checkmark-container">
@@ -20,13 +21,22 @@
 </template>
 
 <script>
-import { defineComponent } from 'vue';
+import { defineComponent, toRef } from 'vue';
 
 export default defineComponent({
     props: {
         intf: {
             required: true,
         },
+    },
+    setup(props) {
+        const intfRef = toRef(props, 'intf');
+        const changeValue = (_) => {
+            // eslint-disable-next-line
+            intfRef.value.value = intfRef.value.readonly ? intfRef.value.value : !intfRef.value.value;
+        };
+
+        return { changeValue };
     },
 });
 </script>
