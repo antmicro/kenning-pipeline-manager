@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0
             class="baklava-select"
             :class="{ '--open': open }"
             :title="intf.description ?? intf.name" @click="open = !open"
+            :tabindex="intf.tabIndex"
         >
             <div class="__selected">
                 <div class="__text">

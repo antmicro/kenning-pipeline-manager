@@ -173,6 +173,12 @@ export function withCustomNodeFunctions(Base) {
         compositeSaved = undefined;
 
         /**
+         * Allows to set order in forms.
+         * @type {number}
+         */
+        tabIndex = -1;
+
+        /**
          * Creates a new interface instance.
          *
          * @param {...*} args - Arguments forwarded to the `Base` constructor.

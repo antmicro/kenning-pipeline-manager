@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0
             :title="intf.description ?? intf.name"
             @keypress="handleRestrictedKeys"
             @blur="handleBlur"
-            tabindex="-1"
+            :tabindex="intf.tabIndex"
             :disabled="intf.readonly"
         />
     </div>

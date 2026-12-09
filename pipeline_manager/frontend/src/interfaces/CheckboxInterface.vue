@@ -6,6 +6,7 @@
         :style="{ cursor: intf.readonly ? 'default' : null }"
         :title="intf.description ?? intf.name"
         @click="intf.value = intf.readonly ? intf.value : !intf.value"
+        :tabindex="intf.tabIndex"
     >
         <div class="__checkmark-container">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">

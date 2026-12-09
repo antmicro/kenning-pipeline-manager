@@ -9,7 +9,8 @@ SPDX-License-Identifier: Apache-2.0
         class="baklava-num-input"
         :style="{ gridTemplateColumns: intf.readonly ? '0 1fr 0' : null}"
     >
-        <div v-if="!intf.readonly" class="__button --dec" @click="decrement">
+        <div v-if="!intf.readonly" class="__button --dec" @click="decrement"
+            :tabindex="intf.tabIndex">
             <i-arrow />
         </div>
         <div
@@ -20,6 +21,7 @@ SPDX-License-Identifier: Apache-2.0
                 cursor: intf.readonly ? 'default' : null,
             }"
             @click="enterEditMode"
+            :tabindex="intf.tabIndex"
         >
             <div class="__label" :title="intf.description ?? intf.name">
                 {{ intf.name }}
@@ -38,9 +40,11 @@ SPDX-License-Identifier: Apache-2.0
                 style="text-align: right"
                 @blur="leaveEditMode"
                 @keydown.enter="leaveEditMode"
+                :tabindex="intf.tabIndex"
             >
         </div>
-        <div v-if="!intf.readonly" class="__button --inc" @click="increment">
+        <div v-if="!intf.readonly" class="__button --inc" @click="increment"
+            :tabindex="intf.tabIndex">
             <i-arrow />
         </div>
     </div>

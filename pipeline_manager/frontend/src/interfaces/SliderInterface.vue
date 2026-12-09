@@ -15,6 +15,7 @@ SPDX-License-Identifier: Apache-2.0
         @pointerup=   "e => !intf.readonly && mouseup(e)"
         @pointermove= "e => !intf.readonly && mousemove(e)"
         @pointerleave="e => !intf.readonly && mouseleave(e)"
+        :tabindex="intf.tabIndex"
     >
         <div class="__slider" :style="{ width: percentageFixed + '%' }" />
         <div v-if="!editMode || intf.readonly" class="__content">
@@ -35,7 +36,7 @@ SPDX-License-Identifier: Apache-2.0
                 style="text-align: right"
                 @blur="leaveEditMode"
                 @keydown.enter="leaveEditMode"
-                tabindex="-1"
+                :tabindex="intf.tabIndex"
             />
         </div>
     </div>

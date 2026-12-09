@@ -17,7 +17,7 @@ SPDX-License-Identifier: Apache-2.0
             class="baklava-input"
             :placeholder="intf.name"
             :title="intf.description ?? intf.name"
-            tabindex="-1"
+            :tabindex="intf.tabIndex"
             :style="styles"
             v-click-outside="leaveEditMode"
             @input="handleInput"
@@ -27,6 +27,7 @@ SPDX-License-Identifier: Apache-2.0
             class="__markdown-content baklava-input"
             style="overflow-y: auto"
             @dblclick="enterEditMode"
+            :tabindex="intf.tabIndex"
         >
             <span v-html="renderedMarkdown" />
         </div>
