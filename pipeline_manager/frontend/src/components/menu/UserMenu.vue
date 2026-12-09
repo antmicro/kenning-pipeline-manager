@@ -18,7 +18,6 @@ Popup menu for choosing save options.
         <component
             :is="save.component"
             :intf="save"
-            :tabindex="0"
         />
     </div>
 </template>
@@ -55,10 +54,14 @@ export default defineComponent({
 
         const saveConfiguration = toRef(props, 'saveConfiguration');
 
-        const save = computed(() => new ButtonInterface(`${props.buttonTitle}`, () => {
-            // send API response
-            externalApplicationManager.requestUserDialogRead(saveConfiguration.value);
-        }));
+        const save = computed(() => {
+            const button = new ButtonInterface(`${props.buttonTitle}`, () => {
+                // send API response
+                externalApplicationManager.requestUserDialogRead(saveConfiguration.value);
+            });
+            button.tabIndex = 0;
+            return button;
+        });
 
         return { save };
     },

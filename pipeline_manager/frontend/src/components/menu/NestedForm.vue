@@ -11,7 +11,7 @@ Component for generating nested form.
 <!-- eslint-disable vue/no-mutating-props -->
  <!-- eslint-disable no-param-reassign -->
 <template>
-    <div class="create-menu">
+    <div class="create-menu" tabindex="-1">
         <div>{{intf.name}}:</div>
         <div class="dynamic-list">
             <div class="dynamic-list-view">
@@ -19,7 +19,6 @@ Component for generating nested form.
                     :is="CustomForm"
                     :saveConfigurationTemplate="intf.template"
                     :saveConfiguration="intf.config"
-                    :tabindex="tabindex"
                 />
             </div>
         </div>

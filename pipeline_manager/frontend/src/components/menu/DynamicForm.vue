@@ -11,25 +11,23 @@ Component for generating dynamic form.
 <!-- eslint-disable vue/no-mutating-props -->
  <!-- eslint-disable no-param-reassign -->
 <template>
-    <div class="create-menu">
+    <div class="create-menu" tabindex="-1">
         <div>{{intf.name}}:</div>
         <div class="dynamic-list">
             <div class="dynamic-list-view">
                 <div v-for="([name,template], index) in dynamicTemplates"
-                    :key="name" class="dynamic-element" tabindex="-1">
+                    :key="name" class="dynamic-element">
                     <div>{{name}}:</div>
                     <component
                         :is="CustomForm"
                         :saveConfigurationTemplate="template"
                         :saveConfiguration="config[index]"
-                        :tabindex="0"
                     />
                 </div>
             </div>
             <component
                 :is="amountOfProp.component"
                 :intf="amountOfProp"
-                :tabindex="0"
             />
         </div>
     </div>
@@ -102,6 +100,7 @@ export default defineComponent({
             option.events.setValue.subscribe(this, (v) => {
                 update(v);
             });
+            option.tabIndex = 0;
             option.setDefaultComponent();
             return option;
         });

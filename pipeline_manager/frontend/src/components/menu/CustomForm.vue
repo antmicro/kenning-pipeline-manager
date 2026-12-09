@@ -10,13 +10,12 @@ Component for generating forms based on generic template.
 
 <!-- eslint-disable vue/no-mutating-props -->
 <template>
-    <div class="create-menu">
+    <div class="create-menu" tabindex="-1">
         <div v-for="[option, label] in options" :key="option.id" class="option" tabindex="-1">
             <component
                 :is="option.component"
                 :intf="option"
                 v-model="saveConfiguration[label]"
-                :tabindex="0"
             />
         </div>
     </div>
@@ -229,9 +228,10 @@ export default defineComponent({
                     return;
                 }
                 const inputConstructor = typeToComponent.get(type);
+                const constructedInput = inputConstructor(value, key);
 
                 labels.push(
-                    inputConstructor(value, key),
+                    constructedInput,
                 );
             });
             return labels;
@@ -241,6 +241,8 @@ export default defineComponent({
             const ret = [...formOptions.value]
                 .filter(([option, _]) => option?.value !== undefined)
                 .map(([option, label]) => [option.value, label]);
+                // Make all inputs selectable by tabulator
+            ret.forEach(([option, _]) => { option.tabIndex = 0; });
             return ret;
         });
 
