@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
         :style="{ gridTemplateColumns: intf.readonly ? '0 1fr 0' : null}"
     >
         <div v-if="!intf.readonly" class="__button --dec" @click="decrement"
-            :tabindex="intf.tabIndex">
+            @keydown.enter="decrement" :tabindex="intf.tabIndex">
             <i-arrow />
         </div>
         <div
@@ -21,6 +21,7 @@ SPDX-License-Identifier: Apache-2.0
                 cursor: intf.readonly ? 'default' : null,
             }"
             @click="enterEditMode"
+            @keydown.enter="enterEditMode"
             :tabindex="intf.tabIndex"
         >
             <div class="__label" :title="intf.description ?? intf.name">
@@ -44,7 +45,7 @@ SPDX-License-Identifier: Apache-2.0
             >
         </div>
         <div v-if="!intf.readonly" class="__button --inc" @click="increment"
-            :tabindex="intf.tabIndex">
+            @keydown.enter="increment" :tabindex="intf.tabIndex">
             <i-arrow />
         </div>
     </div>
