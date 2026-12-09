@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0
             class="baklava-select"
             :class="{ '--open': open }"
             :title="intf.description ?? intf.name" @click="open = !open"
+            @keydown.enter="open = !open"
             :tabindex="intf.tabIndex"
         >
             <div class="__selected">
@@ -34,6 +35,8 @@ SPDX-License-Identifier: Apache-2.0
                         :key="i"
                         :class="['item', { '--active': item === selectedItem }]"
                         @click="setSelected(item)"
+                        @keydown.enter="setSelected(item)"
+                        tabindex="0"
                     >
                         {{ typeof item === "string" ? item : item.text }}
                     </div>
