@@ -795,7 +795,12 @@ export default class PipelineManagerEditor extends Editor {
      * It is assumed that the view is rendered in the browser,
      * otherwise an error will be thrown.
      *
-     * @returns {Object} object with calculated sizes
+     * @returns {{
+     *   editorWidth: number,
+     *   editorHeight: number,
+     *   sideBarWidth: number,
+     *   navbarHeight: number
+     * }} object with calculated sizes
      */
     static editorSize() {
         if (typeof document === 'undefined') {
@@ -819,6 +824,7 @@ export default class PipelineManagerEditor extends Editor {
             editorWidth,
             editorHeight,
             sideBarWidth,
+            navbarHeight,
         };
     }
 
@@ -877,43 +883,47 @@ export default class PipelineManagerEditor extends Editor {
             editorWidth,
             editorHeight,
             sideBarWidth,
+            navbarHeight,
         } = PipelineManagerEditor.editorSize();
 
         const {
             graphHeight,
             graphWidth,
             leftmostX,
-            topmostY,
+            topmostY: topY,
         } = this._graph.size();
 
         const margin = 100;
 
+        // Select scaling
         const scalingY = editorHeight / (graphHeight + 2 * margin);
         const scalingX = editorWidth / (graphWidth + 2 * margin);
+        const scaleWidth = scalingX > scalingY;
+        const scaling = (scaleWidth) ? scalingY : scalingX;
 
-        if (scalingX > scalingY) {
-            const graphCenter = (graphWidth + 2 * margin) / 2;
-            const editorCenter = (editorWidth / 2) * (1 / scalingY);
+        // Calculate panning
+        const topmostY = topY - (this.preview ? 0 : (navbarHeight / scaling));
+        const panning = {
+            x: -(leftmostX - margin - sideBarWidth / scaling),
+            y: -(topmostY - margin),
+        };
 
-            const translationX = editorCenter - graphCenter;
+        // Shift panning to the center
+        const graphDim = (scaleWidth) ? graphWidth : graphHeight;
+        const editorDim = (scaleWidth) ? editorWidth : editorHeight;
 
-            this._graph.panning = {
-                x: -(leftmostX - margin - translationX - sideBarWidth / scalingY),
-                y: -(topmostY - margin),
-            };
-            this._graph.scaling = scalingY;
+        const graphCenter = (graphDim + 2 * margin) / 2;
+        const editorCenter = (editorDim / 2) / scaling;
+        const translation = editorCenter - graphCenter;
+        if (scaleWidth) {
+            panning.x += translation;
         } else {
-            const graphCenter = (graphHeight + 2 * margin) / 2;
-            const editorCenter = (editorHeight / 2) * (1 / scalingX);
-
-            const translationY = editorCenter - graphCenter;
-
-            this._graph.panning = {
-                x: -(leftmostX - margin - sideBarWidth / scalingX),
-                y: -(topmostY - margin - translationY),
-            };
-            this._graph.scaling = scalingX;
+            panning.y += translation;
         }
+
+        // Set final values
+        this._graph.panning = panning;
+        this._graph.scaling = scaling;
     }
 
     nodeURLsEmpty() {
