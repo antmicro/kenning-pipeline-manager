@@ -139,10 +139,12 @@ const props =
     withDefaults(defineProps<{
         depth?: number,
         entry: Reactive<Entry>,
-        clickable_arrow?: boolean
+        clickable_arrow?: boolean,
+        disable_unrolling?: boolean
     }>(), {
         depth: 0,
         clickable_arrow: false,
+        disable_unrolling: false,
     });
 
 const checkbox = computed(() => props.entry.data?.onCheckboxState !== undefined);
@@ -157,8 +159,10 @@ const toggleChildren = () => {
     }
 
     if (!isInternal(props.entry)) return;
-    // eslint-disable-next-line vue/no-mutating-props
-    props.entry.showChildren = !props.entry.showChildren;
+    if (!props.disable_unrolling) {
+        // eslint-disable-next-line vue/no-mutating-props
+        props.entry.showChildren = !props.entry.showChildren;
+    }
 };
 
 watch(() => props.entry.computed?.showChildren, (value) => {

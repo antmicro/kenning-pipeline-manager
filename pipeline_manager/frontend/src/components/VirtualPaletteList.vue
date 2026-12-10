@@ -32,6 +32,7 @@ SPDX-License-Identifier: Apache-2.0
             :entry="item.data.entry"
             :depth="item.data.depth"
             :clickable-arrow="clickableArrow"
+            :disable_unrolling="disableUnrolling"
         />
         <div v-bind="wrapperProps" >
             <PaletteEntry
@@ -40,6 +41,7 @@ SPDX-License-Identifier: Apache-2.0
                 :entry="item.data.entry"
                 :depth="item.data.depth"
                 :clickable-arrow="clickableArrow"
+                :disable_unrolling="disableUnrolling"
             />
         </div>
     </div>
@@ -64,8 +66,10 @@ type Entry = IEntry<IPaletteEntryDataT>;
 const props = withDefaults(defineProps<{
     entries: Entry[],
     clickableArrow?: boolean,
+    disableUnrolling?: boolean
 }>(), {
     clickableArrow: false,
+    disableUnrolling: false,
 });
 
 const itemHeight = 49;
