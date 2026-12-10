@@ -77,6 +77,11 @@ export default class PipelineManagerEditor extends Editor {
         return lock;
     }
 
+    // Lock of the displayed graph, marked only when the whole dataflow is editable.
+    get markedGraphLock() {
+        return this._readonly ? undefined : this.graphLock();
+    }
+
     // Properties follow the graph containing their node, so the graph details
     // of a locked subgraph stay editable from inside it.
     arePropertiesLocked(graph) {

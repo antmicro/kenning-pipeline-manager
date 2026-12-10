@@ -10,8 +10,12 @@ Title part of navigation top app bar. Lets the user rename editor title.
 
 <script>
 import InputInterface from '../../interfaces/InputInterface.js';
+import Lock from '../../icons/Lock.vue';
 
 export default {
+    components: {
+        Lock,
+    },
     model: {
         prop: 'graphName',
         event: 'update:graphName',
@@ -43,6 +47,12 @@ export default {
         },
         graphId() {
             return this.editorManager.baklavaView.displayedGraph.id;
+        },
+        lockDescription() {
+            return {
+                readonly: 'Read-only graph',
+                predefinedGraph: 'Predefined graph: nodes and connections are locked',
+            }[this.editorManager.baklavaView.editor.markedGraphLock];
         },
     },
     methods: {
@@ -89,6 +99,7 @@ export default {
         v-if="!editTitle && openPanel"
         :class="['editorTitle', mobileClasses]"
         @dblclick="setEditTitle">
+            <span v-if="lockDescription" class="lock" :title="lockDescription"><Lock /></span>
             {{ editorTitle }}
     </span>
     <span
@@ -116,6 +127,17 @@ export default {
 
     &.compressed-mobile {
         display: none;
+    }
+}
+
+.lock {
+    margin-right: $spacing-s;
+    cursor: default;
+
+    svg {
+        height: 1em;
+        width: auto;
+        vertical-align: -0.125em;
     }
 }
 

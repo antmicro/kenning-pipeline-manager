@@ -113,9 +113,11 @@ test('readonly subgraph locks its structure and the graphs nested in it', async 
 
     // The palette is hidden while the editor is read-only. Node counts tell the graphs apart.
     await expect(palette).toBeVisible();
+    await expect(page.getByTitle('Read-only graph')).toHaveCount(0);
     await enter('Test subgraph #2');
     await expect(nodes('Test subgraph #1')).toHaveCount(3);
     await expect(palette).toBeHidden();
+    await expect(page.getByTitle('Read-only graph')).toBeVisible();
     await enter('Test subgraph #1');
     await expect(nodes('Test subgraph #1')).toHaveCount(0);
     await expect(palette).toBeHidden();
@@ -210,6 +212,7 @@ test('predefined subgraph locks nodes and connections but not properties', async
     await node.first().locator('.__title').click({ button: 'right' });
     await getContextMenu(page).getByText('Go to graph', { exact: true }).click();
     await expect(page.locator('.baklava-node-palette')).toBeHidden();
+    await expect(page.getByTitle(/^Predefined graph/)).toBeVisible();
 
     const select = page.locator('.baklava-node')
         .filter({ hasText: 'Test node #2' }).locator('.baklava-select');
