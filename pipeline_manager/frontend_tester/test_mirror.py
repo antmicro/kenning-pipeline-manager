@@ -182,10 +182,10 @@ def test_select_change_is_mirrored(mirrored_pages: tuple[Page, Page]):
     """
     original, copy = mirrored_pages
     original_select = get_node(original).locator(
-        '.baklava-select[title="MessageType"]'
+        '.baklava-select[placeholder="MessageType"]'
     )
     copy_select = get_node(copy).locator(
-        '.baklava-select[title="MessageType"]'
+        '.baklava-select[placeholder="MessageType"]'
     )
     expect(copy_select.locator(".__selected")).to_have_text("OK")
 
@@ -205,10 +205,10 @@ def test_checkbox_change_is_mirrored(mirrored_pages: tuple[Page, Page]):
     """
     original, copy = mirrored_pages
     original_checkbox = get_node(original).locator(
-        '.baklava-checkbox[title="Disconnect"]'
+        '.baklava-checkbox[placeholder="Disconnect"]'
     )
     copy_checkbox = get_node(copy).locator(
-        '.baklava-checkbox[title="Disconnect"]'
+        '.baklava-checkbox[placeholder="Disconnect"]'
     )
     checked = re.compile(r"(^|\s)--checked(\s|$)")
     expect(copy_checkbox).not_to_have_class(checked)

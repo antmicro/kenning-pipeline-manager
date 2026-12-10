@@ -35,7 +35,7 @@ def open_and_override_dialog_box(page: Page):
     popup_menu.wait_for(state="visible")
     popup_menu = popup_menu.locator("..").locator("..")
 
-    popup_input = popup_menu.get_by_title("task")
+    popup_input = popup_menu.get_by_placeholder("task")
     popup_input.fill(TASK_NAME)
 
     button = popup_menu.get_by_role("button")
@@ -43,7 +43,6 @@ def open_and_override_dialog_box(page: Page):
 
     popup_menu = page.locator(".popup_menu")
     popup_menu.wait_for(state="hidden")
-    popup_menu = popup_menu.locator("..").locator("..")
 
     # replace dialog box
     change_button = page.locator(
@@ -57,10 +56,11 @@ def open_and_override_dialog_box(page: Page):
     popup_menu.wait_for(state="visible")
     popup_menu = popup_menu.locator("..").locator("..")
 
-    popup_input = popup_menu.get_by_title("new task")
+    popup_input = popup_menu.get_by_placeholder("new task")
     expect(popup_input).to_be_visible()
     popup_input.fill(ANOTHER_TASK_NAME)
-    popup_input = popup_menu.get_by_title("count")
+    popup_input = popup_menu.get_by_placeholder("count")
+
     expect(popup_input).to_be_visible()
 
     button = popup_menu.get_by_role("button")
@@ -93,7 +93,7 @@ def add_remove_dialog_box(page: Page):
     open_box.click()
     expect(popup_menu).to_be_visible()
     popup_menu = popup_menu.locator("..").locator("..")
-    popup_input = popup_menu.get_by_title("task")
+    popup_input = popup_menu.get_by_placeholder("task")
     popup_input.fill(TASK_NAME)
 
     button = popup_menu.get_by_role("button")
