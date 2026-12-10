@@ -372,11 +372,11 @@
             }
         },
         "readonly": {
-            "description": "Locks the structure of this subgraph and of the graphs nested in it while it is displayed",
+            "description": "Locks the whole graph and the graphs nested in it",
             "type": "boolean"
         },
         "predefinedGraph": {
-            "description": "Locks the nodes and connections of this subgraph and of the graphs nested in it, while property values stay editable",
+            "description": "Locks the nodes, connections and positions of the graph and of the graphs nested in it, while property values stay editable",
             "type": "boolean"
         },
         "additionalData": {
