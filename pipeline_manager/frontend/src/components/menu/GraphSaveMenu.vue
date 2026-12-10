@@ -130,16 +130,50 @@ export default defineComponent({
 });
 </script>
 
-<style lang="css">
+<style lang="scss">
 
 .graph_list
 {
     overflow-y: auto;
     max-height:300px;
     margin-left: 0px;
-    margin-right: 25px;
     margin-top: 5px;
-    margin-bottom: 10px;
+    width: 100%;
+    height: fit-content;
+
+    .virtual-palette-list
+    {
+        width: 100%;
+    }
+
+    .__entry
+    {
+        border: none;
+        background-color: transparent;
+    }
+
+    .__entry-content
+    {
+        background-color: transparent;
+
+        & > .indent
+        {
+            border: none !important;
+        }
+
+        & > .baklava-checkbox {
+            padding: 0;
+            height: 100%;
+
+            .__label {
+                font-size: $fs-medium;
+            }
+        }
+
+        &:hover {
+            color: $white;
+        }
+    }
 }
 
 </style>
