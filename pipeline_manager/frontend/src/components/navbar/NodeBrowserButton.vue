@@ -26,7 +26,7 @@ export default {
             required: true,
             type: Boolean,
         },
-        readonly: {
+        hidePalette: {
             required: true,
             type: Boolean,
         },
@@ -48,7 +48,7 @@ export default {
 <template>
     <div
         ref="container"
-        v-if="!hideHud && !readonly"
+        v-if="!hideHud && !hidePalette"
         :class="['hoverbox', mobileClasses]"
         role="button"
         @click="() => this.$emit('onClicked')"

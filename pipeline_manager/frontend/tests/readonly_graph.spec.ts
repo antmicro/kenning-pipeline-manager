@@ -8,6 +8,9 @@ import {
 } from './config.js';
 import { callFrontendRPC } from './utils/endpoints';
 
+const nodesTab = (page) => page.locator('.baklava-node-palette .tab')
+    .getByText('Nodes', { exact: true });
+
 async function enableReadOnly(spec) {
     const filePath = getPathToJsonFile(spec);
     const outFilePath = `/tmp/readonly${crypto.randomBytes(4).readUInt32LE(0)}.json`;
@@ -107,20 +110,22 @@ test('readonly subgraph locks its structure and the graphs nested in it', async 
     expect(loaded.error).toBeUndefined();
 
     const menu = getContextMenu(page);
-    const palette = page.locator('.baklava-node-palette');
+    const palette = nodesTab(page);
     const nodes = (name: string) => page.locator('.baklava-node').filter({ hasText: name });
     const enter = async (name: string) => {
         await nodes(name).first().locator('.__title').click({ button: 'right' });
         await menu.getByText('Go to graph', { exact: true }).click();
     };
 
-    // The palette is hidden while the editor is read-only. Node counts tell the graphs apart.
+    // Locked graphs hide the Nodes tab of the palette. Node counts tell the graphs apart.
     await expect(palette).toBeVisible();
     await expect(page.getByTitle('Read-only graph')).toHaveCount(0);
     await enter('Test subgraph #2');
     await expect(nodes('Test subgraph #1')).toHaveCount(3);
     await expect(palette).toBeHidden();
     await expect(page.getByTitle('Read-only graph')).toBeVisible();
+    await expect(page.locator('.baklava-node-palette .tab').getByText('Graphs')).toBeVisible();
+    await expect(page.getByLabel('node-palette')).toBeVisible();
     const select = nodes('Test node #2').locator('.baklava-select');
     await select.click({ force: true });
     await expect(select).not.toHaveClass(/--open/);
@@ -169,7 +174,7 @@ test('readonly entry graph of a dataflow is locked and saved', async ({ page }, 
     });
     expect(loaded.error).toBeUndefined();
 
-    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+    await expect(nodesTab(page)).toBeHidden();
     const file = await saveFileAs(page, testInfo, 'dataflow', 'readonly-entry');
     const saved = JSON.parse(await fs.readFile(file, 'utf-8'));
     expect(saved.graphs.find((graph) => graph.id === dataflow.graphs[0].id)?.readonly).toBe(true);
@@ -193,7 +198,7 @@ test('properties of a readonly subgraph node stay editable in graph details', as
     const node = page.locator('.baklava-node').filter({ hasText: 'Test subgraph #1' });
     await node.first().locator('.__title').click({ button: 'right' });
     await getContextMenu(page).getByText('Go to graph', { exact: true }).click();
-    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+    await expect(nodesTab(page)).toBeHidden();
 
     await page.getByText('Show graph details').locator('..').locator('..').click();
     const select = page.locator('.details-panel .baklava-select');
@@ -220,7 +225,7 @@ test('predefined subgraph locks nodes and connections but not properties', async
     const node = page.locator('.baklava-node').filter({ hasText: 'Test subgraph #2' });
     await node.first().locator('.__title').click({ button: 'right' });
     await getContextMenu(page).getByText('Go to graph', { exact: true }).click();
-    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+    await expect(nodesTab(page)).toBeHidden();
     await expect(page.getByTitle(/^Predefined graph/)).toBeVisible();
 
     const select = page.locator('.baklava-node')

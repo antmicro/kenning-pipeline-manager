@@ -79,7 +79,12 @@ export default class PipelineManagerEditor extends Editor {
 
     // Lock of the displayed graph, marked only when the whole dataflow is editable.
     get markedGraphLock() {
-        return this._readonly ? undefined : this.graphLock();
+        return this._readonly || this.preview ? undefined : this.graphLock();
+    }
+
+    // Locked graphs keep the palette, which then lists only graphs.
+    get hidePalette() {
+        return this.readonly && !this.markedGraphLock;
     }
 
     // Properties follow the graph containing their node, so the graph details

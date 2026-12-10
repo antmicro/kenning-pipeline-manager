@@ -79,6 +79,9 @@ export default {
         readonly() {
             return this.editorManager.editor.readonly;
         },
+        hidePalette() {
+            return this.editorManager.editor.hidePalette;
+        },
         leftButtonsQuantity() {
             return this.$refs.leftButtons.children.length;
         },
@@ -516,7 +519,7 @@ export default {
                         :mobileClasses="mobileClasses"
                         :hover="isHovered('palette')"
                         :hideHud="hideHud"
-                        :readonly="readonly"
+                        :hidePalette="hidePalette"
                         :openPanel="this.panels.palette.isOpen"
                         @onClicked="()=> togglePanel(panels.palette)"
                         @hover="() => updateHoverInfo(panels.palette.iconRef)"

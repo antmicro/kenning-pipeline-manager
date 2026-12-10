@@ -62,9 +62,11 @@ const Tabs = computed(() => ({
     graphsTree: 'Graphs',
 }));
 
+// Nodes cannot be added to a locked graph.
+const locked = computed(() => viewModel.value.editor.readonly);
 const visibilities = computed(() => ({
-    nodes: true,
-    nodeLists: [...(nodeLists.value?.keys() ?? [])].length !== 0,
+    nodes: !locked.value,
+    nodeLists: !locked.value && [...(nodeLists.value?.keys() ?? [])].length !== 0,
     graphsTree: true,
 }));
 
@@ -75,12 +77,14 @@ const visibleTabs = computed(() =>
 // update nodeListPalette in reaction to changed specification
 
 const paletteRef = useTemplateRef('paletteRef');
-const currentTab = ref(Tabs.value.nodes);
+const selectedTab = ref(Tabs.value.nodes);
+const currentTab = computed(() => (Object.values(visibleTabs.value).includes(selectedTab.value)
+    ? selectedTab.value : Tabs.value.graphsTree));
 const paletteSearch = ref('');
 
 const switchTab = async (newTab) => {
     await loadingScreen(async () => {
-        currentTab.value = newTab;
+        selectedTab.value = newTab;
     }, viewModel.value.editor.events.setLoad);
 };
 

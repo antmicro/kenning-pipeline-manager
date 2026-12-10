@@ -40,7 +40,7 @@ Hovered connections are calculated and rendered with an appropriate `isHighlight
         <template v-if="!validating">
             <slot
                 name="palette"
-                v-if="!(readonly || hideHud)"
+                v-if="!(hidePalette || hideHud)"
             >
                 <Palette />
             </slot>
@@ -249,6 +249,7 @@ export default defineComponent({
         const draggedNode = ref(null);
 
         const readonly = computed(() => props.viewModel.editor.readonly);
+        const hidePalette = computed(() => props.viewModel.editor.hidePalette);
         const hideHud = computed(() => props.viewModel.editor.hideHud);
 
         const rectangleSelection = ref(null);
@@ -1361,6 +1362,7 @@ export default defineComponent({
             connRefs,
             clearHighlight,
             readonly,
+            hidePalette,
             hideHud,
             scale,
             visibleConnections,
