@@ -51,6 +51,7 @@ import getExternalApplicationManager from '../core/communication/ExternalApplica
 import ExternalNameInput from './ExternalNameInput.vue';
 import { CustomNodeInterface } from './CustomNodeInterface.js';
 import { CustomNode } from '../core/NodeFactory.js';
+import ButtonInterface from '../interfaces/ButtonInterface.js';
 
 const props = defineProps({
     intf: { type: CustomNodeInterface, required: true },
@@ -78,6 +79,10 @@ const spanClasses = computed(() => ({
     '--input': props.intf.direction === 'input' && props.positioned,
     '--output': props.intf.direction === 'output' && props.positioned,
     '--inout': props.intf.direction === 'inout' && props.positioned,
+    // Controls of locked properties do not react to the pointer, except
+    // buttons, which only trigger actions.
+    'baklava-ignore-mouse': !(props.intf instanceof ButtonInterface)
+        && viewModel.value.editor.arePropertiesLocked(props.node?.graph),
 }));
 
 const reportedValues = new Map();

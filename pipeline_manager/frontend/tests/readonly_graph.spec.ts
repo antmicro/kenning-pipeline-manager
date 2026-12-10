@@ -98,6 +98,9 @@ test('readonly subgraph locks its structure and the graphs nested in it', async 
     );
     // The dataflow instantiates this template, so the instance inherits the flag.
     specification.graphs.find((graph) => graph.name === 'Test subgraph #2').readonly = true;
+    specification.nodes.find((node) => node.name === 'Test node #2').properties.push(
+        { name: 'Docs', type: 'button-url', default: 'about:blank' },
+    );
     const loaded = await callFrontendRPC(page, 'specification_graph_change', {
         specification, dataflow,
     });
@@ -118,6 +121,12 @@ test('readonly subgraph locks its structure and the graphs nested in it', async 
     await expect(nodes('Test subgraph #1')).toHaveCount(3);
     await expect(palette).toBeHidden();
     await expect(page.getByTitle('Read-only graph')).toBeVisible();
+    const select = nodes('Test node #2').locator('.baklava-select');
+    await select.click({ force: true });
+    await expect(select).not.toHaveClass(/--open/);
+    const popup = page.context().waitForEvent('page');
+    await nodes('Test node #2').getByRole('button', { name: 'Docs' }).click();
+    await popup;
     await enter('Test subgraph #1');
     await expect(nodes('Test subgraph #1')).toHaveCount(0);
     await expect(palette).toBeHidden();

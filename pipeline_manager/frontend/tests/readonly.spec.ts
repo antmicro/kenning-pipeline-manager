@@ -23,7 +23,8 @@ async function modifyProperty(page: Page, option: str) {
     const sizeSection = gaussian.locator('.baklava-num-input').getByText('size').locator('..');
     const sizeVal = sizeSection.locator('.__value').first();
     expect(await sizeVal.innerText()).toBe('5');
-    await sizeSection.locator('..').locator('.--dec').click();
+    // Locked controls ignore the pointer, so the click is forced.
+    await sizeSection.locator('..').locator('.--dec').click({ force: option === 'readonly' });
     await page.mouse.click(200, 200);
 
     if (option === 'readonly') {
