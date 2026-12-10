@@ -68,11 +68,12 @@ def test_creating_empty_graph(builder):
     }
 
 
-def test_graph_keeps_readonly(builder):
-    """Test if a loaded graph keeps its readonly flag."""
+def test_graph_keeps_locks(builder):
+    """Test if a loaded graph keeps its readonly and predefinedGraph flags."""
     dataflow = {
         "id": "readonly-graph",
         "readonly": True,
+        "predefinedGraph": True,
         "nodes": [],
         "connections": [],
     }

@@ -151,6 +151,7 @@ export function prepareSubgraphInstance(
             name: template.name,
             additionalData: template.additionalData,
             readonly: template.readonly,
+            predefinedGraph: template.predefinedGraph,
             nodes,
             connections,
             specIds,

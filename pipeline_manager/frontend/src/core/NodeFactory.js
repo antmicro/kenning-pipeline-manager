@@ -1557,9 +1557,12 @@ export function updateSubgraphProperties(nodes, register = true) {
  * @param editor PipelineManagerEditor instance
  * @param additionalData Application data of the graph
  * @param readonly Whether the structure of the subgraph is locked
+ * @param predefinedGraph Whether the nodes and connections of the subgraph are locked
  * @returns Graph template that will be used to define the subgraph node
  */
-export function GraphFactory(nodes, connections, name, editor, additionalData, readonly = false) {
+export function GraphFactory(
+    nodes, connections, name, editor, additionalData, readonly = false, predefinedGraph = false,
+) {
     const parsedState = nodes.map((node) => parseNodeState(node));
     // parseNodeState returns an array of errors on failure, not a single error
     const errorMessages = parsedState.filter((n) => Array.isArray(n)).flat();
@@ -1571,6 +1574,7 @@ export function GraphFactory(nodes, connections, name, editor, additionalData, r
         name,
         additionalData,
         readonly,
+        predefinedGraph,
         nodes: parsedState,
         connections,
         inputs: [],

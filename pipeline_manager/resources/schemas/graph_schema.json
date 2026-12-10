@@ -375,6 +375,10 @@
             "description": "Locks the structure of this subgraph and of the graphs nested in it while it is displayed",
             "type": "boolean"
         },
+        "predefinedGraph": {
+            "description": "Locks the nodes and connections of this subgraph and of the graphs nested in it, while property values stay editable",
+            "type": "boolean"
+        },
         "additionalData": {
             "description": "Any JSON data that provides additional information regarding the graph",
             "type": [

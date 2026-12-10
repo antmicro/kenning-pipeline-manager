@@ -49,20 +49,40 @@ export default class PipelineManagerEditor extends Editor {
 
     _readonly = false;
 
+    _predefinedGraph = false;
+
     get readonly() {
-        return this.isGraphLocked();
+        return this._readonly || this.preview || this.graphLock() !== undefined;
     }
 
     set readonly(val) {
         this._readonly = val;
     }
 
-    // A read-only graph also locks the graphs nested in it, however they are opened.
-    isGraphLocked(graph = this._graph) {
+    get predefinedGraph() {
+        return this._predefinedGraph || this.graphLock() === 'predefinedGraph';
+    }
+
+    set predefinedGraph(val) {
+        this._predefinedGraph = val;
+    }
+
+    // The strongest lock of a graph and of the graphs it is nested in, however it is opened.
+    graphLock(graph = this._graph) {
+        let lock;
         for (let g = graph; g; g = g.graphNode?.graph) {
-            if (g.readonly) return true;
+            if (g.readonly) return 'readonly';
+            if (g.predefinedGraph) lock = 'predefinedGraph';
         }
-        return this._readonly || this.preview;
+        return lock;
+    }
+
+    // Properties follow the graph containing their node, so the graph details
+    // of a locked subgraph stay editable from inside it.
+    arePropertiesLocked(graph) {
+        const lock = this.graphLock(graph);
+        if (lock) return lock === 'readonly';
+        return (this._readonly || this.preview) && !this._predefinedGraph;
     }
 
     userMenus = new CustomMenusManager();

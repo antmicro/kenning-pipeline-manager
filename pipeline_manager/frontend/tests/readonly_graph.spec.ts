@@ -190,3 +190,30 @@ test('properties of a readonly subgraph node stay editable in graph details', as
     await select.locator('.item').getByText('Option 3', { exact: true }).click();
     await expect(select.locator('.__selected')).toHaveText('Option 3');
 });
+
+test('predefined subgraph locks nodes and connections but not properties', async ({ page }) => {
+    await page.goto(getUrl());
+    await page.waitForSelector('.logo');
+    const specification = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-specification.json'), 'utf-8'),
+    );
+    const dataflow = JSON.parse(
+        await fs.readFile(getPathToJsonFile('sample-subgraph-dataflow.json'), 'utf-8'),
+    );
+    specification.graphs.find((graph) => graph.name === 'Test subgraph #2').predefinedGraph = true;
+    const loaded = await callFrontendRPC(page, 'specification_graph_change', {
+        specification, dataflow,
+    });
+    expect(loaded.error).toBeUndefined();
+
+    const node = page.locator('.baklava-node').filter({ hasText: 'Test subgraph #2' });
+    await node.first().locator('.__title').click({ button: 'right' });
+    await getContextMenu(page).getByText('Go to graph', { exact: true }).click();
+    await expect(page.locator('.baklava-node-palette')).toBeHidden();
+
+    const select = page.locator('.baklava-node')
+        .filter({ hasText: 'Test node #2' }).locator('.baklava-select');
+    await select.click();
+    await select.locator('.item').getByText('Option 3', { exact: true }).click();
+    await expect(select.locator('.__selected')).toHaveText('Option 3');
+});

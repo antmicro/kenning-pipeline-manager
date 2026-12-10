@@ -910,6 +910,7 @@ export default class EditorManager {
                 this.baklavaView.editor,
                 subgraph.additionalData,
                 subgraph.readonly,
+                subgraph.predefinedGraph,
             );
 
             this.baklavaView.editor.addGraphTemplate(
@@ -1842,6 +1843,7 @@ export default class EditorManager {
                     this.baklavaView.editor,
                     graph.additionalData,
                     graph.readonly,
+                    graph.predefinedGraph,
                 );
 
                 // If `myGraph` is any array then it is an array of errors

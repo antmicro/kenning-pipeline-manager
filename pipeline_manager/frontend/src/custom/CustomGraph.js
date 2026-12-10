@@ -673,6 +673,7 @@ export default function createPipelineManagerGraph(graph) {
         this.name = state.name ?? undefined;
         this.additionalData = structuredClone(toRaw(state.additionalData));
         this.readonly = state.readonly ?? false;
+        this.predefinedGraph = state.predefinedGraph ?? false;
 
         const specOrGenerated = (mapping, id) => {
             if (!mapping) return id;
@@ -869,6 +870,7 @@ export default function createPipelineManagerGraph(graph) {
             name: this.name !== '' ? this.name : undefined,
             additionalData: this.additionalData,
             readonly: this.readonly || undefined,
+            predefinedGraph: this.predefinedGraph || undefined,
             nodes: this.nodes.map((n) => n.save()),
             groups: this.groups,
             connections: this.connections.map((c) => {

@@ -12,17 +12,21 @@ export default class GraphTemplate extends BaklavaGraphTemplate {
 
     readonly = false;
 
+    predefinedGraph = false;
+
     constructor(state, editor) {
         super(state, editor);
         if (state.name) this.name = state.name;
         this.additionalData = structuredClone(toRaw(state.additionalData));
         if (state.readonly) this.readonly = state.readonly;
+        if (state.predefinedGraph) this.predefinedGraph = state.predefinedGraph;
     }
 
     save() {
         const state = super.save();
         state.additionalData = this.additionalData;
         if (this.readonly) state.readonly = this.readonly;
+        if (this.predefinedGraph) state.predefinedGraph = this.predefinedGraph;
         return state;
     }
 }

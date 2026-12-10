@@ -117,6 +117,7 @@ class DataflowGraph(JsonConvertible):
         self.name: Optional[str] = None
         self.additional_data: Optional[Dict] = None
         self.readonly: Optional[bool] = None
+        self.predefined_graph: Optional[bool] = None
         self._panning: Optional[Vector2] = None
         self._scaling: Optional[float] = None
 
@@ -129,6 +130,8 @@ class DataflowGraph(JsonConvertible):
             self.additional_data = dataflow["additionalData"]
         if "readonly" in dataflow:
             self.readonly = dataflow["readonly"]
+        if "predefinedGraph" in dataflow:
+            self.predefined_graph = dataflow["predefinedGraph"]
         if "scaling" in dataflow:
             self.scaling = dataflow["scaling"]
         if "panning" in dataflow:
