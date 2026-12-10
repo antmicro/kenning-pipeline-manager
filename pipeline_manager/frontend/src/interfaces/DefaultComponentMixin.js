@@ -4,13 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, markRaw } from 'vue';
 
 const DefaultComponentMixin = {
     setDefaultComponent() {
         delete this.defaultComponent;
+        // markRaw: the component is stored on interface objects that Vue renders
+        // through `<component :is>`, and making it reactive triggers a Vue warning.
         this.setComponent(
-            defineAsyncComponent(() => this.lazyComponent()),
+            markRaw(defineAsyncComponent(() => this.lazyComponent())),
         );
     },
 };
