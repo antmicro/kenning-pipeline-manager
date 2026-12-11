@@ -71,7 +71,7 @@ const descriptions = new Map([
     ['Connection style', 'Defines connection style'],
     ['Autolayout algorithm', 'Defines the default autolayout algorithm'],
     ['Apply autolayout', 'Apply the selected autolayout algorithm to the graph in the editor'],
-    ['Swap interfaces', 'Change interfaces sides where applicable to improve graph layout'],
+    [/^\s*Swap interfaces\s*$/, 'Change interfaces sides where applicable to improve graph layout'],
     ['Hide unconnected interfaces', 'Hide interfaces that are not connected to any other interface'],
     ['Show hidden interfaces', 'Show interfaces that were hidden previously'],
     ['Background grid size', 'Defines size of the background grid'],
