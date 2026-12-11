@@ -247,3 +247,26 @@ test('move multiple groups', async ({ page }) => {
     expect(Math.abs(groupABBoxAfter.x - groupABBoxBefore.x - 200) < 25).toBeTruthy();
     expect(Math.abs(groupBBBoxAfter.x - groupBBBoxBefore.x - 200) < 25).toBeTruthy();
 });
+test('check interface moving', async ({ page }) => {
+    await page.goto(getUrl());
+
+    await loadSpecification(page, 'sample-rectangle-grouping-specification.json');
+    await loadDataflow(page, 'sample-rectangle-grouping-dataflow.json');
+
+    const group = getGroup(page, 'Runtime Protocol - Host');
+    const node = getNode(page, 'Inference runtime evaluation');
+
+    const groupBoxBefore = await group.boundingBox();
+    const bottomBefore = (groupBoxBefore?.y ?? 0) + (groupBoxBefore?.height ?? 0);
+
+    const intf = node.getByText('Runtime statistic');
+
+    await intf.click({ button: 'right' });
+
+    await page.getByText('Move Down').click();
+
+    const groupBoxAfter = await group.boundingBox();
+    const bottomAfter = (groupBoxAfter?.y ?? 0) + (groupBoxAfter?.height ?? 0);
+
+    expect((bottomAfter - bottomBefore) > 0).toBeTruthy();
+});
