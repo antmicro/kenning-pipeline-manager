@@ -1486,6 +1486,8 @@ const dropInterface = () => {
     interfaceDragThreshold.value = null;
     assignNewPosition();
 
+    nextTick(() => transformed());
+
     chosenInterface.value = undefined;
     interfaceCursorStyle.value = {
         top: '0px',
@@ -1607,6 +1609,7 @@ const onContextMenuInterfaceClick = (action) => {
                     intf.sidePosition += 1; // eslint-disable-line no-param-reassign
                 }
             });
+            nextTick(() => transformed());
             break;
         }
         case 'MoveLeft':
