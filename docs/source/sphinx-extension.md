@@ -39,6 +39,7 @@ The `pipeline_manager` directive allows for following parameters:
 * `width` - optional, specifies width of the graph in chosen units, `px`/`%`/`em` etc. Unit has to be specified. If width was not set, 100% will be assumed.
 * `alt` - optional, changes alternative text of the graph.
 * `center_at` - determines where to center the graph. Possible values are: `left`, `right`, `top`, `bottom`.
+* `center_at_top` - deprecated - basic version of `center_at` parameter, determines whether to center at the topmost node of the graph.
 
 So for example this is a valid directive usage:
 

@@ -1125,6 +1125,12 @@ export default defineComponent({
             }
 
             let centerAt = null;
+            if (urlParams.has('center_at_top')) {
+                const setting = urlParams.get('center_at_top') === 'true';
+                if (setting) {
+                    centerAt = 'top';
+                }
+            }
             if (urlParams.has('center_at')) {
                 centerAt = urlParams.get('center_at');
             }

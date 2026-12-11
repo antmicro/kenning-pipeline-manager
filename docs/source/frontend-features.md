@@ -156,6 +156,7 @@ Available parameters are as follows:
 * `include` - allows to provide includes for the specification,
 * `backend` - connects {{project}} to the specified backend regardless of the application mode.
 * `center_at` - determines where to center the graph. Possible values are: `left`, `right`, `top`, `bottom`.
+* `center_at_top` - deprecated - basic version of `center_at` parameter, determines whether to center at the topmost node of the graph.
 
 When it comes to `spec` and `graph`, by default we can use following URI schemes:
 
