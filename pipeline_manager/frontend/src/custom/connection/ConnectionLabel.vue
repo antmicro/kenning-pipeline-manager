@@ -324,7 +324,7 @@ export default defineComponent({
 });
 </script>
 
-<style>
+<style lang="scss">
 .description-clickable {
     pointer-events: all !important;
 }
@@ -346,13 +346,18 @@ export default defineComponent({
     color: white;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* older Internet Explorer */
-    border-radius: v-bind('labelBorderRadius + "px"');
     border: 2px solid #5A5A5A;
-    outline: none;
     font-size: v-bind('labelFontSize + "px"');
     padding-left: 0.4em;
     padding-top: 0.4em;
     line-height: v-bind('lineHeight + "px"');
+    &, &:focus-visible {
+        border-radius: v-bind('labelBorderRadius + "px"');
+        outline: none;
+    }
+    &:focus-visible {
+        border-color: $green;
+    }
 }
 
 .description-textarea::-webkit-scrollbar {
