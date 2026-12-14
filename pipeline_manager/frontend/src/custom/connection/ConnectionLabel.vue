@@ -53,6 +53,7 @@ Component defining connection label containing its description
 import {
     defineComponent, computed, useId, ref, nextTick, inject,
 } from 'vue';
+import { useViewModel } from '@baklavajs/renderer-vue';
 
 export default defineComponent({
     props: {
@@ -65,6 +66,11 @@ export default defineComponent({
         y2: { required: true, type: Number },
     },
     setup(props, { expose }) {
+        const { viewModel } = useViewModel();
+        const readonly = computed(() =>
+            viewModel.value.editor.readonly,
+        );
+
         const maximize = ref(false);
 
         const editedDescription = ref(props.connection?.description ?? '');
@@ -77,6 +83,7 @@ export default defineComponent({
         const descriptionInput = ref(null);
 
         const startEditing = async () => {
+            if (readonly.value) return;
             isEditing.value = true;
             maximize.value = false;
             await nextTick();
