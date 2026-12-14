@@ -301,6 +301,15 @@
                 "$ref": "common_types#/$defs/null_or_empty"
             }
         },
+        "groups_change": {
+            "description": "Procedure to add and modify node groups",
+            "params": {
+                "$ref": "common_types#/$defs/groups_diff"
+            },
+            "returns": {
+                "$ref": "common_types#/$defs/null_or_empty"
+            }
+        },
         "graph_change": {
             "description": "Procedure to add and delete nodes",
             "params": {
@@ -1339,6 +1348,15 @@
             "description": "Request sent when connection was added or deleted and `notifyWhenChanged` option is enabled in the metadata section of specification.",
             "params": {
                 "$ref": "common_types#/$defs/connections_diff"
+            },
+            "returns": {
+                "$ref": "common_types#/$defs/null_or_empty"
+            }
+        },
+        "groups_on_change": {
+            "description": "Request sent when node groups was added or modified and `notifyWhenChanged` option is enabled in the metadata section of specification.",
+            "params": {
+                "$ref": "common_types#/$defs/groups_diff"
             },
             "returns": {
                 "$ref": "common_types#/$defs/null_or_empty"

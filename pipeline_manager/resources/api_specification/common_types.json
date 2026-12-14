@@ -453,6 +453,53 @@
                 "connections"
             ]
         },
+        "groups_diff": {
+            "description": "Schema that represent differences in node groups",
+            "type": "object",
+            "properties": {
+                "graph_id": {
+                    "description": "Id of the graph",
+                    "type": "string"
+                },
+                "nodes": {
+                    "description": "",
+                    "type": "object",
+                    "properties": {
+                        "added": {
+                            "description": "List with nodes added to the group",
+                            "type": "array",
+                            "items": {
+                                "description": "ID of node to add",
+                                "type": "string"
+                            }
+                        },
+                        "deleted": {
+                            "description": "List with nodes removed from the group",
+                            "type": "array",
+                            "items": {
+                                "description": "ID of node to delete",
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "name": {
+                    "description": "Name of the group",
+                    "type": "string"
+                },
+                "color": {
+                    "description": "Color of the group's outline",
+                    "type": "string"
+                }
+            },
+            "unevaluatedProperties": false,
+            "required": [
+                "graph_id",
+                "nodes",
+                "name",
+                "color"
+            ]
+        },
         "highlight_diff": {
             "description": "Schema that represents the difference in node selection in the editor",
             "type": "object",
