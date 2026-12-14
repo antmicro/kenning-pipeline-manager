@@ -63,7 +63,9 @@ const Tabs = computed(() => ({
 }));
 
 // Nodes cannot be added to a locked graph.
-const locked = computed(() => viewModel.value.editor.readonly);
+const locked = computed(
+    () => viewModel.value.editor.readonly || viewModel.value.editor.predefinedGraph,
+);
 const visibilities = computed(() => ({
     nodes: !locked.value,
     nodeLists: !locked.value && [...(nodeLists.value?.keys() ?? [])].length !== 0,

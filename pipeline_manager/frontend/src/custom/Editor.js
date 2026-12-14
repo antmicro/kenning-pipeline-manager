@@ -52,7 +52,7 @@ export default class PipelineManagerEditor extends Editor {
     _predefinedGraph = false;
 
     get readonly() {
-        return this._readonly || this.preview || this.graphLock() !== undefined;
+        return this._readonly || this.preview || this.graphLock() === 'readonly';
     }
 
     set readonly(val) {
@@ -67,7 +67,12 @@ export default class PipelineManagerEditor extends Editor {
         this._predefinedGraph = val;
     }
 
-    // The strongest lock of a graph and of the graphs it is nested in, however it is opened.
+    /**
+     * Returns the strongest lock of a graph and of the graphs it is nested in,
+     * however it is opened.
+     * @param {import('src/core/palette/types.ts').CustomGraph} [graph=this._graph]
+     * @returns {'readonly' | 'predefinedGraph' | undefined}
+     */
     graphLock(graph = this._graph) {
         let lock;
         for (let g = graph; g; g = g.graphNode?.graph) {
@@ -77,18 +82,16 @@ export default class PipelineManagerEditor extends Editor {
         return lock;
     }
 
-    // Lock of the displayed graph, marked only when the whole dataflow is editable.
+    /** Lock of the displayed graph, marked only when the whole dataflow is editable. */
     get markedGraphLock() {
         return this._readonly || this.preview ? undefined : this.graphLock();
     }
 
-    // Locked graphs keep the palette, which then lists only graphs.
-    get hidePalette() {
-        return this.readonly && !this.markedGraphLock;
-    }
-
-    // Properties follow the graph containing their node, so the graph details
-    // of a locked subgraph stay editable from inside it.
+    /**
+     * Properties follow the graph containing their node, so the graph details
+     * of a locked subgraph stay editable from inside it.
+     * @returns {boolean} whether nodes' properties should be locked
+     */
     arePropertiesLocked(graph) {
         const lock = this.graphLock(graph);
         if (lock) return lock === 'readonly';
@@ -580,7 +583,6 @@ export default class PipelineManagerEditor extends Editor {
             // If anything goes wrong during dataflow loading, the editor is cleaned and an
             // appropriate error is returned.
             this.cleanEditor();
-            this.readonly = readonlySetting;
             result.errors.push(err);
             return result;
         }
@@ -591,7 +593,6 @@ export default class PipelineManagerEditor extends Editor {
         }
         this.events.loaded.emit();
         this.graphName = entryGraph.name;
-        this.readonly = readonlySetting;
 
         // If the editor is run outside of a browser, then
         // all functionality that is after this line will fail,
