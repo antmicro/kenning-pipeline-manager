@@ -696,6 +696,7 @@ export default defineComponent({
                     min,
                     max,
                     ...group,
+                    nodes: [...group.nodes],
                 };
             });
             visibleGroups.value.forEach((group) => {
@@ -929,6 +930,48 @@ export default defineComponent({
                 },
             };
             await externalApplicationManager.notifyAboutChange('nodes_on_highlight', data);
+        });
+
+        watch(visibleGroups, async (value, old) => {
+            if (!externalApplicationManager.isConnected()) return;
+            if (!editorManager.notifyWhenChanged) return;
+
+            const oldGroups = Object.values(old);
+            const newGroups = Object.values(value);
+            const newIds = newGroups.map((g) => g.id);
+            const oldIds = oldGroups.map((g) => g.id);
+
+            const notifyGroup = (group, addedNodes, deletedNodes) => {
+                const data = {
+                    graph_id: graph.value.id,
+                    nodes: {
+                        added: addedNodes,
+                        deleted: deletedNodes,
+                    },
+                    name: group.name,
+                    color: group.color,
+                };
+                return externalApplicationManager.notifyAboutChange('groups_on_change', data);
+            };
+
+            const addedGroups = newGroups
+                .filter((group) => !oldIds.includes(group.id))
+                .map((group) => notifyGroup(group, Object.values(group.nodes), []));
+            const deletedGroups = oldGroups
+                .filter((group) => !newIds.includes(group.id))
+                .map((group) => notifyGroup(group, [], Object.values(group.nodes)));
+            const editedGroups = newGroups
+                .map((group) => {
+                    const previous = oldGroups.find((g) => g.id === group.id);
+                    if (!previous) return null;
+                    const addedNodes = group.nodes.filter((id) => !previous.nodes.includes(id));
+                    const deletedNodes = previous.nodes.filter((id) => !group.nodes.includes(id));
+                    if (!addedNodes.length && !deletedNodes.length) return null;
+                    return notifyGroup(group, addedNodes, deletedNodes);
+                })
+                .filter(Boolean);
+
+            await Promise.all([...addedGroups, ...deletedGroups, ...editedGroups]);
         });
 
         const filterNodes = (query) => {
