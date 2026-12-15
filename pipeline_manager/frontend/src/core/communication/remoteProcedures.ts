@@ -426,6 +426,41 @@ export async function connections_change(params: ModifyConnectionsParamsType) {
     });
 }
 
+type ModifyGroupsParamsType = {
+    graph_id: string,
+    nodes: {
+        added?: string[],
+        deleted?: string[],
+    },
+    name: string,
+    color: string,
+}
+
+/**
+ * Creates and modifies groups based on received `params`.
+ */
+export async function groups_change(params: ModifyGroupsParamsType) {
+    const graph = getGraph(params.graph_id);
+    params.nodes.added?.forEach((id) => {
+        if (!graph.nodes.some((n: any) => n.id === id)) {
+            throw new Error(`Node with id ${id} does not exist`);
+        }
+    });
+    if (params.nodes.added?.length) {
+        graph.addGroup(params.name, params.color, [...(params.nodes.added ?? [])]);
+    }
+    params.nodes.deleted?.forEach((id) => {
+        const node = graph.nodes.find((n: any) => n.id === id);
+        if (node === undefined) {
+            throw new Error(`Node with id ${id} does not exist`);
+        }
+        if (!graph.groups?.filter((g: any) => g.nodes.includes(node.id)).length) {
+            throw new Error(`Node with id ${id} is not in any group`);
+        }
+        graph.ungroupNode(node);
+    });
+}
+
 /**
  * Loads received dataflow.
  */
