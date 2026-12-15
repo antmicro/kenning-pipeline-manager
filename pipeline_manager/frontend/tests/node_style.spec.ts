@@ -5,6 +5,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import {
     getPathToJsonFile, getNode, getUrl, loadSpecification, loadDataflow, openFileChooser,
+    expectNoErrors,
 } from './config.js';
 
 function convertHexToRGB(hex) {
@@ -82,4 +83,26 @@ test('node pill is visible in minimal node', async ({ page }) => {
 
     await expect(pill).toHaveText('user');
     await expect(pill).toHaveCSS('background-color', `rgb(${color.red}, ${color.green}, ${color.blue})`);
+});
+
+test('drag custom shape node', async ({ page, viewport }) => {
+    await page.goto(getUrl());
+
+    await loadSpecification(page, 'sample-with-shape-specification.json');
+    await loadDataflow(page, 'sample-with-shape-dataflow.json');
+
+    const pnpNode = getNode(page, 'PNP').first();
+    expect(pnpNode).toBeVisible();
+
+    await pnpNode.dragTo(
+        page.locator('.inner-editor'),
+        {
+            targetPosition: {
+                x: (viewport?.width ?? 1000) / 2,
+                y: (viewport?.height ?? 1000) / 2,
+            },
+            steps: 10,
+        },
+    );
+    await expectNoErrors(page);
 });

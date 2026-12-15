@@ -1181,6 +1181,7 @@ const customShapeStyle = computed(() => {
         return {};
     }
     return {
+        pointerEvents: 'none',
         width: width.value,
         height: height.value,
         display: 'block',
