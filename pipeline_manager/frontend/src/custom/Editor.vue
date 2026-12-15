@@ -1299,7 +1299,10 @@ export default defineComponent({
             }
 
             if (isValidSpec && layout) {
-                EditorManager.importGraphLayout(props.viewModel.editor.graph, layout);
+                const errs = EditorManager.importGraphLayout(props.viewModel.editor.graph, layout);
+                if (Array.isArray(errs) && errs.length) {
+                    NotificationHandler.terminalLog('error', 'Cannot load layout file', errs);
+                }
             }
             updateVisibleGroups();
         }, setLoad);
