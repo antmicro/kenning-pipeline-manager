@@ -676,14 +676,18 @@ export default class ConnectionRenderer {
     }
 
     getNodeZoneIds(node) {
-        const initIdx = Math.floor((node.position.x - this.minMargin) / aStarConfig.zoneStep);
-        const initIdy = Math.floor((node.position.y - this.minMargin) / aStarConfig.zoneStep);
+        const initIdx = Math.floor((node?.position?.x ?? 0 - this.minMargin)
+                                   / aStarConfig.zoneStep);
+        const initIdy = Math.floor((node?.position?.y ?? 0 - this.minMargin)
+                                   / aStarConfig.zoneStep);
 
         const finalIdx = Math.floor(
-            (node.position.x + node.width + this.minMargin) / aStarConfig.zoneStep,
+            ((node?.position?.x ?? 0) + (node?.width ?? 0) + this.minMargin)
+            / aStarConfig.zoneStep,
         );
         const finalIdy = Math.floor(
-            (node.position.y + node.height + this.minMargin) / aStarConfig.zoneStep,
+            ((node?.position?.y ?? 0) + (node?.height ?? 0) + this.minMargin)
+            / aStarConfig.zoneStep,
         );
 
         return {

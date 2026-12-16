@@ -432,7 +432,8 @@
                 "orthogonal",
                 "alternativeOrthogonal",
                 "switchableOrthogonal",
-                "straight"
+                "straight",
+                "aStar"
             ],
             "description": "Defines connection style",
             "default": "curved"
