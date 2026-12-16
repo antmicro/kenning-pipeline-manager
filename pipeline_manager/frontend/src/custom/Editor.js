@@ -583,6 +583,7 @@ export default class PipelineManagerEditor extends Editor {
             // If anything goes wrong during dataflow loading, the editor is cleaned and an
             // appropriate error is returned.
             this.cleanEditor();
+            this.readonly = readonlySetting;
             result.errors.push(err);
             return result;
         }
@@ -662,6 +663,7 @@ export default class PipelineManagerEditor extends Editor {
                 state = this.hooks.load.execute(state);
             }
         });
+        this.readonly = readonlySetting;
         return result;
     }
 
