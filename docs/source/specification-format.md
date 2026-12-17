@@ -46,8 +46,9 @@ This object specifies additional editor options and contains the following optio
   This is a partial read-only mode where the user cannot create or remove nodes and connections.
   Modification of property values and editor settings is enabled.
   Default value is `false`.
-* `twoColumn` - boolean value determining the layout of the nodes.
-  If set to `true`, then input and output sockets are both rendered in the top part of the node and properties are displayed below.
+* `twoColumn` - boolean value.
+  If set to true, the interfaces on opposite sides will be arranged parallel to each other.
+  Otherwise, each interface will be positioned on a separate line.
   Default value is `false`.
 * `connectionStyle` - string value that determines the connection style.
   Can choose one out of the two options: `curved` or `orthogonal`.
