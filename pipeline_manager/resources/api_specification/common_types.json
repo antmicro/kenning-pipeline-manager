@@ -496,8 +496,7 @@
             "required": [
                 "graph_id",
                 "nodes",
-                "name",
-                "color"
+                "name"
             ]
         },
         "highlight_diff": {

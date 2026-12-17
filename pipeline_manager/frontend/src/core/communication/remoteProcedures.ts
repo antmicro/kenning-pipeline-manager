@@ -433,7 +433,12 @@ type ModifyGroupsParamsType = {
         deleted?: string[],
     },
     name: string,
-    color: string,
+    color?: string,
+}
+
+function randomColor() {
+    // eslint-disable-next-line no-bitwise
+    return `#${((1 << 24) * Math.random() | 0).toString(16).padStart(6, '0')}`;
 }
 
 /**
@@ -447,7 +452,7 @@ export async function groups_change(params: ModifyGroupsParamsType) {
         }
     });
     if (params.nodes.added?.length) {
-        graph.addGroup(params.name, params.color, [...(params.nodes.added ?? [])]);
+        graph.addGroup(params.name, params.color ?? randomColor(), [...(params.nodes.added ?? [])]);
     }
     params.nodes.deleted?.forEach((id) => {
         const node = graph.nodes.find((n: any) => n.id === id);
