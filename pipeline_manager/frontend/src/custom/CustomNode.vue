@@ -356,7 +356,6 @@ const externalApplicationManager = getExternalApplicationManager();
 
 // Send message about changed position
 const notifyPositionChanged = ({ x, y }) => {
-    nextTick(() => transformed());
     if (x === undefined || y === undefined) return;
 
     viewModel.value.connectionRenderer.refreshZoneInfo(props.node);
@@ -814,7 +813,6 @@ const onContextMenuTitleClick = async (action) => {
             graph.value.selectedNodes.forEach((n) => graph.value.ungroupNode(n));
             break;
     }
-    transformed();
 };
 
 const canOpenContextMenu = computed(() =>
@@ -935,7 +933,6 @@ let stopDrag;
 
 const cleanEvents = () => {
     document.removeEventListener('pointermove', groupDragMove.onPointerMove);
-    document.removeEventListener('pointermove', transformed);
     document.removeEventListener('keyboard.escape', abortDrag);
     document.removeEventListener('pointerup', stopDrag);
 };
@@ -948,7 +945,6 @@ stopDrag = () => {
     graph.value.refreshConnections();
     groupDragMove.onPointerUp();
     cleanEvents();
-    transformed();
     emit('stopDrag');
 };
 
@@ -958,10 +954,8 @@ const startDrag = async (ev) => {
     }
     groupDragMove.onPointerDown(ev);
     document.addEventListener('pointermove', groupDragMove.onPointerMove);
-    document.addEventListener('pointermove', transformed);
     document.addEventListener('keyboard.escape', abortDrag);
     document.addEventListener('pointerup', stopDrag);
-    transformed();
     emit('startDrag');
 };
 
@@ -970,12 +964,12 @@ const doneRenaming = () => {
     graph.value.editNode(curNode);
     curNode.title = tempName.value;
     renaming.value = false;
-    transformed();
 };
 
 const onRender = () => {
     if (nodeRef.value) {
         viewModel.value.hooks.renderNode.execute({ node: props.node, el: nodeRef.value });
+        transformed();
     }
 };
 onMounted(onRender);
@@ -1398,7 +1392,6 @@ const dragPositionedInterface = (intf, ev) => {
 
 const dropPositionedInterface = () => {
     graph.value.refreshConnections();
-    transformed();
 
     chosenInterface.value = undefined;
     interfaceCursorStyle.value = {
@@ -1485,8 +1478,6 @@ const dragInterface = (ev) => {
 const dropInterface = () => {
     interfaceDragThreshold.value = null;
     assignNewPosition();
-
-    nextTick(() => transformed());
 
     chosenInterface.value = undefined;
     interfaceCursorStyle.value = {
@@ -1609,7 +1600,6 @@ const onContextMenuInterfaceClick = (action) => {
                     intf.sidePosition += 1; // eslint-disable-line no-param-reassign
                 }
             });
-            nextTick(() => transformed());
             break;
         }
         case 'MoveLeft':
