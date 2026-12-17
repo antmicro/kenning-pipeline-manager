@@ -99,8 +99,8 @@
         "websocket-driver": "^0.8.3"
     },
     "engines": {
-        "node": ">=20.19.0",
-        "npm": ">=10.8.0"
+        "node": ">=22.24.0",
+        "npm": ">=10.9.9"
     },
     "type": "module",
     "main": "index.js"
