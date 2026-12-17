@@ -20,7 +20,7 @@ test('test notifications verbosity endpoints', async ({ page }) => {
         const getVerbosity = await callFrontendRPC(page, 'notifications_get_verbosity');
         expect(getVerbosity?.result?.verbosity).toBe(value);
 
-        await expect(page.getByTitle('Defines the verbosity of pop-up notifications')).toContainText(value);
+        await expect(page.locator('.baklava-select').and(page.getByTitle('Defines the verbosity of pop-up notifications'))).toContainText(value);
     }
 });
 
@@ -38,7 +38,7 @@ test('test connections style endpoints', async ({ page }) => {
         const getVerbosity = await callFrontendRPC(page, 'connections_get_style');
         expect(getVerbosity?.result?.style).toBe(value);
 
-        await expect(page.getByTitle('Connection style')).toContainText(value);
+        await expect(page.locator('.baklava-select').and(page.getByTitle('Defines connection style'))).toContainText(value);
     }
 });
 
@@ -49,7 +49,7 @@ test('test background grid size endpoints', async ({ page }) => {
 
     const valueSelector = page
         .locator('.__content')
-        .filter({ has: page.getByTitle('Defines size of the background grid') })
+        .and(page.getByTitle('Defines size of the background grid'))
         .locator('.__value');
 
     expect(valueSelector).toHaveText(currentValue.toString());

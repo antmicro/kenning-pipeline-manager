@@ -39,7 +39,7 @@ test('test node position across views', async ({ page }) => {
     // Switch views.
     await openSettingsPanel(page);
 
-    const selectedView = page.getByTitle('Switches between preconfigured views for the graph');
+    const selectedView = page.locator('.baklava-select').and(page.getByTitle('Switches between preconfigured views for the graph'));
     await selectedView.hover();
     await page.mouse.wheel(0, 250);
     await selectedView.click();
@@ -77,7 +77,7 @@ test('test auto layout with views', async ({ page }) => {
     // Switch views.
     await openSettingsPanel(page);
 
-    const selectedView = page.getByTitle('Switches between preconfigured views for the graph');
+    const selectedView = page.locator('.baklava-select').and(page.getByTitle('Switches between preconfigured views for the graph'));
     await selectedView.click();
     const dropdown = selectedView.locator('.__dropdown');
 
@@ -96,7 +96,7 @@ test('test auto layout with views', async ({ page }) => {
     }
 
     await openSettingsPanel(page);
-    const selectedAutoLayout = page.getByTitle('Defines the default autolayout algorithm');
+    const selectedAutoLayout = page.locator('.baklava-select').and(page.getByTitle('Defines the default autolayout algorithm'));
     await selectedAutoLayout.click();
     const dropdownLayout = selectedAutoLayout.locator('.__dropdown');
 

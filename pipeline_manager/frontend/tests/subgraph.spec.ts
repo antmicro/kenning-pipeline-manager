@@ -62,7 +62,7 @@ async function createNewNode(page: Page, location: { x: number; y: number }, nod
     await enableNavigationBar(page);
     const newNodeType = page.getByText('New Node Type').first();
     await dragAndDrop(page, newNodeType, location.x, location.y);
-    const nodeNameInput = page.getByTitle('Node name');
+    const nodeNameInput = page.getByPlaceholder('Node name');
     await nodeNameInput.fill(nodeName);
     const createButton = page.getByText('Create').first();
     await createButton.click();

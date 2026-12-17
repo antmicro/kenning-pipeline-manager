@@ -84,7 +84,7 @@ async function getNodeBox(node: Locator) {
 
 async function enableAStarConnections(page: Page) {
     await openSettingsPanel(page);
-    const connectionStyle = await page.getByTitle('Connection style');
+    const connectionStyle = await page.locator('.baklava-select').and(page.getByTitle('Defines connection style'));
     await connectionStyle.click();
     const dropdown = connectionStyle.locator('.__dropdown');
 

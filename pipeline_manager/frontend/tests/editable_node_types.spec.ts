@@ -35,7 +35,7 @@ async function renameNodeType(page: Page, oldName: string, newName: string) {
     const node = page.getByText(oldName).last();
     await node.click({ button: 'right', force: true });
     await getContextMenu(page).getByText('Configure').click();
-    await page.locator('.create-menu').getByTitle('Node name').first().fill(newName);
+    await page.locator('.create-menu').getByPlaceholder('Node name').first().fill(newName);
     await page.getByRole('button', { name: 'Configure' }).dblclick();
 }
 
@@ -590,7 +590,7 @@ test('editing properties', async ({ page }) => {
         ['constant', null, 'this is a test'],
         ['text',
             async (node) => {
-                const inp = node.getByTitle('text');
+                const inp = node.getByPlaceholder('text');
                 await inp.fill('edited cont', { timeout: TO });
                 await expect(inp).toHaveValue('edited cont');
             }, 'this is a test'],
@@ -598,13 +598,13 @@ test('editing properties', async ({ page }) => {
             async (node) => {
                 const p = node.locator('.__markdown-content');
                 await p.dblclick();
-                const inp = node.getByTitle('multiline', { timeout: TO });
+                const inp = node.getByPlaceholder('multiline', { timeout: TO });
                 await inp.fill('edited cont', { timeout: TO });
                 await expect(inp).toHaveValue('edited cont');
             }, 'this is a test'],
         ['number',
             async (node) => {
-                const inp = node.getByTitle('number').locator('../..');
+                const inp = node.getByPlaceholder('number').locator('../..');
                 const val = await inp.locator('.__value').innerHTML();
                 await inp.locator('.--inc', { timeout: TO }).click({ timeout: TO });
                 const newVal = await inp.locator('.__value').innerHTML();
@@ -612,7 +612,7 @@ test('editing properties', async ({ page }) => {
             }, 1234],
         ['integer',
             async (node) => {
-                const inp = node.getByTitle('integer').locator('../..');
+                const inp = node.getByPlaceholder('integer').locator('../..');
                 const val = await inp.locator('.__value').innerHTML();
                 await inp.locator('.--inc', { timeout: TO }).click({ timeout: TO });
                 const newVal = await inp.locator('.__value').innerHTML();
@@ -620,13 +620,13 @@ test('editing properties', async ({ page }) => {
             }, 1234],
         ['hex',
             async (node) => {
-                const inp = node.getByTitle('hex');
+                const inp = node.getByPlaceholder('hex');
                 await inp.fill('0xffffff', { timeout: TO });
                 await expect(inp).toHaveValue('0xffffff');
             }, '0x859'],
         ['select',
             async (node) => {
-                const inp = node.getByTitle('select');
+                const inp = node.getByPlaceholder('select');
                 await inp.click();
                 await inp.getByText('volition').click({ timeout: TO });
                 await expect(inp.locator('.__text')).toContainText('volition', { timeout: TO });
@@ -641,7 +641,7 @@ test('editing properties', async ({ page }) => {
             }],
         ['bool',
             async (node) => {
-                const inp = node.getByTitle('bool');
+                const inp = node.getByPlaceholder('bool');
                 await inp.click();
                 await expect(inp).toHaveClass('baklava-checkbox --checked', { timeout: TO });
                 await inp.click();
@@ -649,7 +649,7 @@ test('editing properties', async ({ page }) => {
             }, false],
         ['slider',
             async (node) => {
-                const inp = node.getByTitle('slider');
+                const inp = node.getByPlaceholder('slider');
                 const val = await inp.locator('.__value').innerHTML();
                 const box = await inp.boundingBox();
                 const startX = box.x + box.width / 2;
@@ -666,7 +666,7 @@ test('editing properties', async ({ page }) => {
             }],
         ['list',
             async (node) => {
-                const inp = node.getByTitle('list');
+                const inp = node.getByPlaceholder('list');
                 await inp.fill('d e f g', { timeout: TO });
                 await expect(inp).toHaveValue('d e f g');
             }, ['a', 'b', 'c'], {

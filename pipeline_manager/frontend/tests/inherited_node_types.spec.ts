@@ -135,7 +135,7 @@ test('override property', async ({ page }) => {
 
     // inherits from B but overrides prop-a to be a checkbox
     const nodeB = getNode(page, 'Type B');
-    const nodeBpropA = nodeB.getByTitle('prop-a');
+    const nodeBpropA = nodeB.getByPlaceholder('prop-a');
     expect(nodeBpropA).toHaveClass('baklava-input');
     await nodeB.locator('.__title').dblclick();
 
@@ -178,7 +178,7 @@ test('override child propagation', async ({ page }) => {
     contentD.properties = [];
     await setYAMLEditorContent(page, contentD);
     // expect to fall back to type A property
-    const nodeDpropA = nodeD.getByTitle('prop-a', { exact: true });
+    const nodeDpropA = nodeD.getByPlaceholder('prop-a', { exact: true });
     expect(nodeDpropA).toHaveClass('baklava-input');
 
     await nodeA.locator('.__title').dblclick();
