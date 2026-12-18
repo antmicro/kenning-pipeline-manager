@@ -215,6 +215,10 @@ function savedCompositeInterface(savedGraph: any, nodeId: string) {
     return node.interfaces.find((i: any) => i.name === 'axi');
 }
 
+function savedCompositeStubs(intf: any, name: string) {
+    return intf.composite.find((c: any) => c.name === name);
+}
+
 async function reloadDataflow(page: Page, dataflowPath: string) {
     await page.goto(getUrl());
     await loadSpecification(page, 'sample-composite-specification.json');
@@ -264,7 +268,7 @@ test('manually connected sub-interfaces kept through save and load', async ({ pa
     await reloadDataflow(page, filePath);
     // Currently information about collapsed/expanded interfaces is limited
     // so loaded graph is mostly collapsed
-    await expect(connections).toHaveCount(baseCollapsedCount + 1);
+    await expect(connections).toHaveCount(baseConnectionCount + 1);
     await expect(subRow(generator, 'W')).toHaveClass(/--connected/);
     await expect(subRow(consumer, 'W')).toHaveClass(/--connected/);
 
@@ -299,4 +303,33 @@ test('check composite interface swap interfaces', async ({ page }) => {
 
     await assertInputCount(compositeGenerator, 1, true);
     await assertOutputCount(compositeGenerator, 1, true);
+});
+
+test('unfolded and folded composite interfaces kept through save and load', async ({ page }, testInfo) => {
+    const graphId = 'a1b2c3d4-0000-4000-8000-000000000001';
+    const consumerId = 'a1b2c3d4-3333-4000-8000-000000000001';
+
+    await page.goto(getUrl());
+    await loadCompositeGraph(page);
+
+    const consumer = getNode(page, 'CompositeConsumer');
+
+    await compositeToggle(consumer, 'AW').click();
+
+    const stubCountAfterUnfold = await consumer.locator('.--composite-sub').count();
+
+    const filePath = await saveFileAs(page, testInfo, 'dataflow', 'composite-partial');
+    const saved = JSON.parse(readFileSync(filePath, 'utf-8'));
+    const savedGraph = saved.graphs.find((g: any) => g.id === graphId);
+
+    const axi = savedCompositeInterface(savedGraph, consumerId);
+    const aw = savedCompositeStubs(axi, 'AW');
+
+    expect(aw?.compositeExpanded ?? false).toBeTruthy();
+
+    await reloadDataflow(page, filePath);
+
+    const stubAfterDataflowReload = await consumer.locator('.--composite-sub').count();
+
+    expect(stubAfterDataflowReload).toEqual(stubCountAfterUnfold);
 });
