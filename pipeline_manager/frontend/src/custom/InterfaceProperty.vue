@@ -15,6 +15,7 @@ control.
         class="__port-name"
         @mouseenter="startPropertyHover"
         @mouseleave="endPropertyHover"
+        @click="onClick"
         :class="spanClasses"
     >
         <!-- @keydown.stop is added so that events are not bubbled up to the editor -->
@@ -65,6 +66,7 @@ const props = defineProps({
     sidebar: { type: Boolean, default: false },
     startPropertyHover: { type: Function, required: true },
     endPropertyHover: { type: Function, required: true },
+    onClick: { type: Function, required: false, default: undefined },
 });
 const { viewModel } = useViewModel();
 
@@ -79,6 +81,7 @@ const spanClasses = computed(() => ({
     '--input': props.intf.direction === 'input' && props.positioned,
     '--output': props.intf.direction === 'output' && props.positioned,
     '--inout': props.intf.direction === 'inout' && props.positioned,
+    '--clickable': props?.onClick !== undefined,
     // Controls of locked properties do not react to the pointer, except
     // buttons, which only trigger actions.
     'baklava-ignore-mouse': !(props.intf instanceof ButtonInterface)
