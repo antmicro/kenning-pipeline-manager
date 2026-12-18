@@ -465,7 +465,7 @@ export function compositeTreeToSave(intf, connectedIds) {
     const build = (port) => {
         if (!subtreeConnected(port, connectedIds)) return undefined;
         const raw = toRaw(port);
-        const entry = { id: raw.id, name: raw.name };
+        const entry = { id: raw.id, name: raw.name, compositeExpanded: raw.compositeExpanded };
         if (raw.isCompositeInterface()) {
             const subs = getCompositePorts(raw).map(build).filter((e) => e !== undefined);
             if (subs.length > 0) entry.composite = subs;
