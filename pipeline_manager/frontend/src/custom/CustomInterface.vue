@@ -82,6 +82,7 @@ the root element, and picks the right one for the given interface.
             :sidebar="sidebar"
             :start-property-hover="startPropertyHover"
             :end-property-hover="endPropertyHover"
+            :on-click="onClickedAction"
         />
         <InterfaceComposite
             v-if="intf.port && !intf.bus?.size && !hidePort && !positioned && isCompositeInterface"
@@ -112,6 +113,7 @@ import {
 } from '@baklavajs/renderer-vue';
 import doubleClick from '../core/doubleClick';
 import { useTemporaryConnection } from './temporaryConnection';
+import { toggleCompositeInterfaces } from './compositeInterfaces';
 import InterfaceBus from './InterfaceBus.vue';
 import InterfacePort from './InterfacePort.vue';
 import InterfaceComposite from './InterfaceComposite.vue';
@@ -291,6 +293,16 @@ export default defineComponent({
             renderTick.value += 1;
         });
 
+        const toggleCompositeIntf = () => {
+            if (isCompositeInterface.value) {
+                toggleCompositeInterfaces(props.intf, graph.value);
+            }
+        };
+
+        const onClickedAction = computed(() => (
+            isCompositeInterface.value ? toggleCompositeIntf : undefined),
+        );
+
         return {
             arrowRotation,
             displayArrow,
@@ -313,6 +325,7 @@ export default defineComponent({
             graph,
             width,
             highlighted,
+            onClickedAction,
         };
     },
 });
