@@ -1165,26 +1165,28 @@ export default class ConnectionRenderer {
             if (current.x === neighbour.x) {
                 if (
                     !(
-                        current.x <= nInfo.position.x - minMargin ||
-                        current.x >= nInfo.position.x + nInfo.width + minMargin ||
+                        current.x <= (nInfo?.position?.x ?? 0) - minMargin ||
+                            current.x >= (nInfo?.position?.x ?? 0) +
+                            (nInfo?.width ?? 0) + minMargin ||
                         Math.min(
                             current.y,
                             neighbour.y,
-                        ) >= nInfo.position.y + nInfo.height + minMargin ||
-                        Math.max(current.y, neighbour.y) <= nInfo.position.y - minMargin
+                        ) >= (nInfo?.position?.y ?? 0) + (nInfo?.height ?? 0) + minMargin ||
+                            Math.max(current.y, neighbour.y) <=
+                            (nInfo?.position?.y ?? 0) - minMargin
                     )
                 ) {
                     return true;
                 }
             } else if (
                 !(
-                    current.y <= nInfo.position.y - minMargin ||
-                    current.y >= nInfo.position.y + nInfo.height + minMargin ||
+                    current.y <= (nInfo?.position?.y ?? 0) - minMargin ||
+                    current.y >= (nInfo?.position?.y ?? 0) + nInfo.height + minMargin ||
                     Math.min(
                         current.x,
                         neighbour.x,
-                    ) >= nInfo.position.x + nInfo.width + minMargin ||
-                    Math.max(current.x, neighbour.x) <= nInfo.position.x - minMargin
+                    ) >= (nInfo?.position?.x ?? 0) + (nInfo?.width ?? 0) + minMargin ||
+                        Math.max(current.x, neighbour.x) <= (nInfo?.position?.x ?? 0) - minMargin
                 )
             ) {
                 return true;

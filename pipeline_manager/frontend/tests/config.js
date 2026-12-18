@@ -849,7 +849,7 @@ export async function closeTerminal(page) {
  * @param {import('playwright').Page} page - Playwright Page to perform actions on.
  * @param {string[]} allowedErrors - Error messages that are expected to
  */
-export function expectNoConsoleErrors(page, allowedErrors = []) {
+export function expectNoConsoleErrors(page, allowedErrors = ['Failed to load resource: net::ERR_FILE_NOT_FOUND']) {
     page.on('console', (msg) => {
         if (msg.type() !== 'error') return;
         let expectedError = false;

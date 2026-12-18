@@ -440,7 +440,7 @@
     ],
     "metadata": {
         "readonly": false,
-        "connectionStyle": "curved",
+        "connectionStyle": "aStar",
         "layout": "FlowEngine - size-port-aware"
     }
 }

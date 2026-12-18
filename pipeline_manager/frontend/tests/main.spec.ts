@@ -105,7 +105,7 @@ test('show menu by right-clicking on connection', async ({ page }) => {
 
 test('show context menu with URLs button and click it', async ({ page }) => {
     // Do not allow errors in console, apart from Failed to load resource
-    expectNoConsoleErrors(page, ['Failed to load resource: net::ERR_FILE_NOT_FOUND']);
+    expectNoConsoleErrors(page);
     // Load a website and wait until nodes are loaded.
     await page.goto(getUrl());
     await loadSpecification(page, 'sample-specification-urls.json');

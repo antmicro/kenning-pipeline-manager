@@ -18,6 +18,7 @@ import {
     saveFileAs,
     waitForSubgraph,
     verifyNodeCount,
+    expectNoConsoleErrors,
 } from './config.js';
 
 async function expectNoWarningsAndErrors(page: Page) {
@@ -84,7 +85,7 @@ async function loadSpecificationFromFile(page: Page, specificationFile: string) 
     await fileChooser.setFiles(specificationFile);
 }
 
-async function loadDatflowFromFile(page: Page, dataflowFile: string) {
+async function loadDataflowFromFile(page: Page, dataflowFile: string) {
     const fileChooser = await openFileChooser(page, 'dataflow');
     await fileChooser.setFiles(dataflowFile);
 }
@@ -103,6 +104,7 @@ const examples = [
     { specification: 'sample-with-shape-specification.json',         dataflow: 'sample-with-shape-dataflow.json'          },
     { specification: 'sample-rectangle-grouping-specification.json', dataflow: 'sample-rectangle-grouping-dataflow.json'  },
     { specification: 'sample-styling-specification.json',            dataflow: 'sample-styling-dataflow.json'             },
+    { specification: 'sample-network-specification.json',            dataflow: 'sample-network-dataflow.json'             },
     {
         specification: 'sample-huge-specification.json',
         dataflow: 'sample-huge-dataflow.json',
@@ -169,6 +171,7 @@ examples.forEach(({
     if (!dataflow) return;
 
     test(`context loading ${dataflow}, ${specification}`, async ({ page }) => {
+        expectNoConsoleErrors(page);
         if (timeout) {
             test.setTimeout(timeout);
         }
@@ -233,7 +236,7 @@ examples.forEach(({
         const loadedIds = ids(JSON.parse(readFileSync(getPathToJsonFile(dataflow), 'utf-8')));
         expect(loadedIds.filter((id: string) => !savedIds.has(id))).toEqual([]);
 
-        await loadDatflowFromFile(page, filepath);
+        await loadDataflowFromFile(page, filepath);
         await expectNoErrors(page);
     });
 });
@@ -250,7 +253,7 @@ test(`subgraph load+save with saved current view location`, async ({ page }, tes
 
     await loadSpecification(page, specification);
     await expectNoErrors(page);
-    await loadDatflowFromFile(page, filepath);
+    await loadDataflowFromFile(page, filepath);
     await expectNoErrors(page);
 
     await enableNavigationBar(page);
@@ -269,7 +272,7 @@ test('save and load graph partially', async ({ page }, testInfo) => {
         savedSub,
     ]);
     await expectNoWarningsAndErrors(page);
-    await loadDatflowFromFile(page, filepath);
+    await loadDataflowFromFile(page, filepath);
     await expectNoWarningsAndErrors(page);
     await enableNavigationBar(page);
     const paletteTitle = await page.locator('.palette-title');
