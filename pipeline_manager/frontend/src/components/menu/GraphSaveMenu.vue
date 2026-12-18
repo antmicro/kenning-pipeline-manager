@@ -150,6 +150,7 @@ export default defineComponent({
     {
         border: none;
         background-color: transparent;
+        cursor: inherit;
     }
 
     .__entry-content
