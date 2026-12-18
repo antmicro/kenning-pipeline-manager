@@ -193,7 +193,7 @@ const toggleClasses = computed(() => ({
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 1.1em;
+        width: 1.25em;
         height: 1.1em;
         padding: 0.1em;
         font-size: 0.7em;
