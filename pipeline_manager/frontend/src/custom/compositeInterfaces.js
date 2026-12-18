@@ -485,8 +485,12 @@ export function compositeTreeToSave(intf, connectedIds) {
  * @param {Object} intf - The composite interface.
  */
 export function buildCompositePortsDeep(intf) {
+    const compositeStates = intf?.compositeSaved ?? {};
     getCompositePorts(intf).forEach((port) => {
         if (port !== undefined && toRaw(port).isCompositeInterface()) {
+            const portIoState = compositeStates.find((s) => s.name === port.name);
+            // eslint-disable-next-line no-param-reassign
+            port.compositeExpanded = portIoState?.compositeExpanded ?? false;
             buildCompositePortsDeep(port);
         }
     });

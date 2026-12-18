@@ -451,6 +451,11 @@
                         "description": "Name of the sub-interface",
                         "type": "string"
                     },
+                    "compositeExpanded": {
+                        "description": "Determines whether the composite interface is unrolled into its sub-interfaces",
+                        "type": "boolean",
+                        "default": false
+                    },
                     "composite": {
                         "$ref": "#/$defs/composite"
                     }
