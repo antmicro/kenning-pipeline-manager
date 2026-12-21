@@ -16,6 +16,7 @@ import {
     openNodePalette,
     openFileChooser,
     expectNoErrors,
+    saveFileAs,
 } from './config.js';
 
 test('has title', async ({ page }) => {
@@ -287,4 +288,45 @@ test('check node\'s property description', async ({ page }) => {
 
     const description = await questionMark.getAttribute('title');
     expect(description).toBe('Path to the file');
+});
+
+test('check twoColumn override functionality', async ({ page }, testInfo) => {
+    await page.goto(getUrl());
+
+    const graphId = '78cc86c4-9ad0-4a8f-88cb-71ee28c48659';
+
+    // check if all nodes have twoColumn set
+    const nodeCount = await page.locator('.baklava-node').count();
+    const nodeTwoColumnCount = await page.locator('.baklava-node.--two-column').count();
+
+    expect(nodeCount).toEqual(nodeTwoColumnCount);
+
+    // save dataflow and remove twoColumn from Filter2D node definition
+    const filePath = await saveFileAs(page, testInfo, 'dataflow', 'two-column');
+    const saved = JSON.parse(await fs.readFile(filePath, 'utf-8'));
+    const savedGraph = saved.graphs.find((g: any) => g.id === graphId);
+
+    const filter2DNode = savedGraph.nodes.find((n: any) => n.name === 'Filter2D');
+    delete filter2DNode.twoColumn;
+
+    await fs.writeFile(filePath, JSON.stringify(saved));
+
+    const reload = async (path: string) => {
+        const fileChooser = await openFileChooser(page, 'dataflow');
+        await fileChooser.setFiles(path);
+    };
+
+    await reload(filePath);
+    const filter2D = getNode(page, 'Filter2D');
+
+    // node should be two column
+    expect(filter2D).toHaveClass('baklava-node --two-column');
+
+    // reintroduce twoColumn value to Filter2D node but this time set to false
+    filter2DNode.twoColumn = false;
+    await fs.writeFile(filePath, JSON.stringify(saved));
+    await reload(filePath);
+
+    // node should not be two column node anymore
+    expect(filter2D).toHaveClass('baklava-node');
 });
