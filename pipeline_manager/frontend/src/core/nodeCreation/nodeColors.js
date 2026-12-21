@@ -157,3 +157,6 @@ export const textColorToHex = (text) => SUPPORTED_COLORS[text.toLowerCase()];
 export const isTextColor = (text) => Object.hasOwn(SUPPORTED_COLORS, text.toLowerCase());
 
 export const hexToRGB = (color) => /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(color);
+
+// eslint-disable-next-line no-bitwise
+export const randomColor = () => `#${((1 << 24) * Math.random() | 0).toString(16).padStart(6, '0')}`;

@@ -30,6 +30,7 @@ import {
 import getExternalApplicationManager from './ExternalApplicationManager';
 import { checkTerminalExistence, TerminalView } from './utils';
 import { ConnectionStyles, loadingScreen } from '../utils';
+import { randomColor } from '../nodeCreation/nodeColors.js';
 import { prepareSubgraphInstance, buildSubgraphById } from '../../custom/CustomGraphNode';
 import PipelineManagerEditor from '../../custom/Editor.js';
 
@@ -434,11 +435,6 @@ type ModifyGroupsParamsType = {
     },
     name: string,
     color?: string,
-}
-
-function randomColor() {
-    // eslint-disable-next-line no-bitwise
-    return `#${((1 << 24) * Math.random() | 0).toString(16).padStart(6, '0')}`;
 }
 
 /**

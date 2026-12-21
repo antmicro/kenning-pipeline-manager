@@ -30,6 +30,7 @@ import {
 
 import { menuState, NodeDataConfiguration } from '../../../core/nodeCreation/ConfigurationState.ts';
 import { createGroupFromSelection } from '../../../core/nodeCreation/Configuration.ts';
+import { randomColor } from '../../../core/nodeCreation/nodeColors.js';
 
 import InputInterface from '../../../interfaces/InputInterface.js';
 import newInputInterface from './utils.ts';
@@ -42,11 +43,6 @@ interface NodeConfigurationInterface extends InputInterface {
 interface GroupConfig {
     name: string,
     color: string,
-}
-
-function randomColor() {
-    // eslint-disable-next-line no-bitwise
-    return `#${((1 << 24) * Math.random() | 0).toString(16).padStart(6, '0')}`;
 }
 
 export default defineComponent({
