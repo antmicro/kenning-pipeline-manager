@@ -952,6 +952,10 @@ export class CustomNode extends Node {
             }
         }
 
+        if (parsedState?.twoColumn === undefined) {
+            parsedState.twoColumn = this.twoColumn;
+        }
+
         let errors = [];
 
         Object.entries(parsedState.inputs).forEach(([name, intf]) => {
