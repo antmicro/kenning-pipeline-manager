@@ -21,7 +21,6 @@ SPDX-License-Identifier: Apache-2.0
             fill="#6F6F6F"
             stroke-width="0"
             />
-        <polyline points="-2.59 3 3.41 9 9.41 3"></polyline>
     </svg>
 </template>
 
