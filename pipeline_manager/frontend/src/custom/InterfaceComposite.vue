@@ -23,7 +23,7 @@ created out of an `interfaceComposites` specification entry.
                 '__port_composite_port_hidden': expanded,
             }"
             :style="nested >= 1 ?
-                { [intf.side]: `calc(-1.1em - ${nested} * var(--kpm-nested-indent))` } : {}"
+                { [intf.side]: `calc(-1.1em - ${nested} * var(--kpm-nested-port-indent))` } : {}"
             @mouseenter="startHoverWrapper"
             @mouseleave="endHoverWrapper"
             @pointerdown.left="onMouseDown"
@@ -110,6 +110,7 @@ const toggleComposite = () => {
 const toggleClasses = computed(() => ({
     __port_composite_toggle_left: props.intf.side === 'left',
     __port_composite_toggle_expanded: expanded.value,
+    __port_composite_top_most: props.nested === 0,
 }));
 </script>
 
@@ -120,6 +121,8 @@ const toggleClasses = computed(() => ({
     flex-grow: 1;
     margin-left: -0.5em;
     margin-right: -0.5em;
+
+    $top-shift: 0.0625em;
 
     & .baklava-node-interface {
         position: relative;
@@ -141,7 +144,7 @@ const toggleClasses = computed(() => ({
             display: block;
             position: absolute;
             width: var(--kpm-nested-indent);
-            top: 0;
+            top: $top-shift;
             height: calc(1em + 1px);
             border: 1px solid #{$gray-100};
             border-width: 0 0 1px 0;
@@ -168,10 +171,6 @@ const toggleClasses = computed(() => ({
         }
         & .__port_composite {
             & > .__port_composite_toggle {
-                right: var(--kpm-nested-indent);
-            }
-            & > .__port_composite_toggle_left {
-                left: var(--kpm-nested-indent);
             }
         }
     }
@@ -187,7 +186,7 @@ const toggleClasses = computed(() => ({
 
     .__port_composite_toggle {
         position: absolute;
-        top: 1em;
+        top: calc(1em + $top-shift);
         right: -0.3em;
         z-index: 2;
         display: flex;
@@ -208,6 +207,40 @@ const toggleClasses = computed(() => ({
         &.__port_composite_toggle_left {
             right: auto;
             left: -0.3em;
+        }
+
+        // Align chevron with vertical and horizontal lines
+        &:not(.__port_composite_top_most):not(.__port_composite_toggle_expanded) {
+            $shift-collapsed: 0.6em;
+            &:not(.__port_composite_toggle_left) {
+                right: $shift-collapsed;
+            }
+
+            &.__port_composite_toggle_left {
+                left: $shift-collapsed;
+            }
+        }
+        &.__port_composite_toggle_expanded {
+            $shift-expanded: 0.9em;
+            &:not(.__port_composite_toggle_left) {
+                right: $shift-expanded;
+            }
+
+            &.__port_composite_toggle_left {
+                left: $shift-expanded;
+            }
+        }
+
+        // Adjust placement of chevron for the top-most interface
+        &.__port_composite_top_most.__port_composite_toggle_expanded {
+            $shift-top-most: -0.5em;
+            &:not(.__port_composite_toggle_left) {
+                right: $shift-top-most;
+            }
+
+            &.__port_composite_toggle_left {
+                left: $shift-top-most;
+            }
         }
     }
 }

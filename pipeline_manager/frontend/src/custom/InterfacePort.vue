@@ -21,7 +21,7 @@ The normal (non-positioned) port of a node interface.
             '__square': isExposed,
         }"
         :style="nested >= 1 ?
-            { [intf.side]: `calc(-1.1em - ${nested} * var(--kpm-nested-indent))` } : {}"
+            { [intf.side]: `calc(-1.1em - ${nested} * var(--kpm-nested-port-indent))` } : {}"
     >
         <ExternalNameInput
             :intf="intf"
