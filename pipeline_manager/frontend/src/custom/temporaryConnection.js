@@ -56,9 +56,9 @@ export function provideTemporaryConnection() {
                 // eslint-disable-next-line no-bitwise
                 hoveredOut.value |= hoveringOverElement && hoveringOverElement !== element;
                 temporaryConnection.value.mx =
-                    ev.offsetX / graph.value.scaling - graph.value.panning.x;
+                    ev.clientX / graph.value.scaling - graph.value.panning.x;
                 temporaryConnection.value.my =
-                    ev.offsetY / graph.value.scaling - graph.value.panning.y;
+                    ev.clientY / graph.value.scaling - graph.value.panning.y;
             }
         }
     };
